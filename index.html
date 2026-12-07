@@ -248,11 +248,19 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .rr::-moz-range-progress{height:6px;background:var(--song)}
 .rr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:22px;margin-top:-8px;background:var(--fg);clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}
 .rr::-moz-range-thumb{width:12px;height:22px;border:0;border-radius:0;background:var(--fg)}
-.prev{position:relative;height:112px;background:var(--bg);overflow:hidden}
-.prev .ln{position:absolute;left:0;right:0;height:2px;background:var(--song);box-shadow:0 0 12px var(--song)}
-.prev .nt{position:absolute;height:12px;width:16%;animation:bob .9s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
-.prev span{position:absolute;right:12px;top:8px;font:500 11px "Chakra Petch",sans-serif;color:var(--mute)}
+.prev{position:relative;height:200px;background:var(--bg);overflow:hidden;--jb:82px}
+.prev .pg{position:absolute;left:38%;transform:translateX(-50%);top:0;bottom:0;width:184px;background:#030409;border-left:4px solid var(--song);border-right:4px solid var(--song);box-sizing:content-box;
+  background-image:linear-gradient(90deg,transparent 45px,rgb(255 255 255/.06) 45px 46px,transparent 46px 91px,rgb(255 255 255/.06) 91px 92px,transparent 92px 137px,rgb(255 255 255/.06) 137px 138px,transparent 138px)}
+.prev .gap{position:absolute;left:0;right:0;bottom:46px;height:calc(var(--jb) - 46px);background:rgb(255 255 255/.03)}
+.prev .ln{position:absolute;left:0;right:0;height:9px;bottom:calc(var(--jb) - 4.5px);background:linear-gradient(var(--song),color-mix(in srgb,var(--song) 55%,#000));box-shadow:0 0 12px var(--song)}
+.prev .keys{position:absolute;left:0;right:0;bottom:0;height:46px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px 3px;background:#0b0c12;border-top:1px solid rgb(255 255 255/.12)}
+.prev .keys i{display:grid;place-items:center;background:rgb(255 255 255/.08);font:700 11px "Chakra Petch",sans-serif;font-style:normal;color:var(--mute)}
+.prev .nt{position:absolute;height:13px;width:42px;background:var(--song);animation:fall 1.4s linear infinite}
+@keyframes fall{from{bottom:200px}to{bottom:calc(var(--jb) - 6.5px)}}
+.prev .dim{position:absolute;right:-22px;bottom:46px;height:calc(var(--jb) - 46px);width:8px;border:1px solid var(--mute);border-left:0;opacity:.8}
+.prev span{position:absolute;left:12px;top:8px;font:500 11px "Chakra Petch",sans-serif;color:var(--mute)}
+@media(max-width:480px){.prev span{display:none}}
+.prev em{position:absolute;left:calc(100% + 24px);white-space:nowrap;bottom:calc(var(--jb) / 2 + 16px);font:700 11px "Chakra Petch",sans-serif;font-style:normal;color:var(--song)}
 .tg{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500}
 .tg input{width:20px;height:20px;accent-color:var(--song)}
 .mbtn{padding:12px 20px;background:rgb(238 241 255/.1);font-weight:700;font-size:14px;transition:background .15s,color .15s,transform .15s}
@@ -308,7 +316,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <div class="pane on" id="pGame">
     <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.1"></div>
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
-    <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
+    <div class="prev cut" id="prevBox" aria-hidden="true"><div class="pg"><div class="gap"></div><div class="nt" style="left:47px"></div><div class="nt" style="left:93px;background:var(--fg);animation-delay:-.7s"></div><div class="ln"></div><div class="keys"><i>D</i><i>F</i><i>J</i><i>K</i></div><div class="dim" id="prevDim"></div><em id="prevGapT"></em></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
       <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
@@ -645,7 +653,7 @@ function syncSet(){
   const sp = (+S.speed).toFixed(1);
   const set = (id, v) => { $(id).value = v; fill($(id)); };
   set('speed', S.speed); $('vSpeed').textContent = 'x' + sp;
-  set('jgap', S.jgap); $('vJudge').textContent = S.jgap + 'px'; $('prevLn').style.bottom = (10 + S.jgap / 240 * 50) + '%';
+  set('jgap', S.jgap); $('vJudge').textContent = S.jgap + 'px'; $('prevBox').style.setProperty('--jb', (46 + S.jgap / 2) + 'px'); $('prevGapT').textContent = S.jgap ? '간격 ' + S.jgap + 'px' : '간격 없음'; $('prevDim').style.display = S.jgap ? '' : 'none';
   set('off', S.offset); $('vOff').textContent = (S.offset > 0 ? '+' : '') + S.offset + 'ms';
   set('mv', S.mv); $('vMv').textContent = S.mv;
   set('hv', S.hv); $('vHv').textContent = S.hv;
