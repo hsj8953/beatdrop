@@ -46,12 +46,16 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .ibtn{display:grid;place-items:center;width:42px;height:42px;background:rgb(238 241 255/.07);transition:background .15s,color .15s}
 .ibtn:hover{background:var(--song);color:var(--ink)}
 .ibtn svg{width:20px;height:20px}
+.fsOff{display:none}:root.fs .fsOn{display:none}:root.fs .fsOff{display:block}
+.gtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:12px 18px;background:rgb(13 17 48/.96);border:1px solid var(--song);font-size:14px;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.gtoast.on{opacity:1;transition:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rain,.shine::after{display:none}}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <div class="rain" id="rain" aria-hidden="true"></div>
+<div class="gtoast cut-sm" id="gtoast" role="status"></div>
 
 <style>
 #title{flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer}
@@ -68,6 +72,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <h1 class="logo tglow"><span style="color:var(--fg);text-shadow:none">BEAT</span><span>RAIN</span></h1>
   <div class="sub">RHYTHM ARCADE</div>
   <div class="press">PRESS ANY KEY</div>
+  <button class="tbtn cut-sm fsBtn" style="position:absolute;top:18px;right:18px" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
   <div class="tfoot"><span>VER 1.1</span><span>아무 키나 누르거나 화면을 터치하세요</span></div>
 </section>
 
@@ -154,7 +159,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <header class="shead">
     <div class="t"><button class="ibtn cut-sm" id="btnBack" aria-label="타이틀로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div><p>SONG SELECT</p><h1>곡 선택</h1></div></div>
-    <button class="tbtn cut-sm" id="btnSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+    <div style="display:flex;gap:8px"><button class="tbtn cut-sm fsBtn" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
+    <button class="tbtn cut-sm" id="btnSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></div>
   </header>
   <div class="sgrid">
     <div class="col colL"><p class="lbl" id="listLbl">곡 목록</p><ul class="list" id="list"></ul></div>
@@ -199,6 +205,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="stp cut"><div class="cut"><span>SPEED <i><kbd id="hk1">1</kbd><kbd id="hk2">2</kbd></i></span><div class="r"><button class="cut-sm" id="spDn" aria-label="노트 속도 낮추기">−</button><b id="gSpd">4.0</b><button class="cut-sm" id="spUp" aria-label="노트 속도 높이기">+</button></div></div></div>
     <div class="stp cut"><div class="cut"><span>MUSIC <i><kbd id="hk3">3</kbd><kbd id="hk4">4</kbd></i></span><div class="r"><button class="cut-sm" id="mvDn" aria-label="음악 볼륨 낮추기">−</button><b id="gVol">90</b><button class="cut-sm" id="mvUp" aria-label="음악 볼륨 높이기">+</button></div></div></div>
   </div>
+  <button class="ibtn cut-sm pbtn fsBtn" style="right:calc(clamp(12px,2.5vw,32px) + 50px)" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <button class="ibtn cut-sm pbtn" id="btnPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
   <div class="toast cut-sm" id="toast"></div>
   <div class="cd tglow" id="cd"></div>
@@ -461,6 +468,24 @@ function bgLoop(ts){
   bx.globalAlpha = 1; bx.fillStyle = c + '88'; bx.fillRect(0, hy - 1, w, 1);
 }
 requestAnimationFrame(bgLoop);
+
+/* ---------- fullscreen ---------- */
+function gToast(msg, ms = 3200){ const t = $('gtoast'); t.textContent = msg; t.classList.add('on'); clearTimeout(gToast.h); gToast.h = setTimeout(() => t.classList.remove('on'), ms); }
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fsSync(){ const on = !!fsEl(); document.documentElement.classList.toggle('fs', on); for (const b of document.querySelectorAll('.fsBtn')) { b.setAttribute('aria-label', on ? '전체화면 끝내기' : '전체화면'); const tx = b.querySelector('.fsTxt'); if (tx) tx.textContent = on ? '창 모드' : '전체화면'; } }
+const FS_HELP = '이 화면에서는 전체화면이 막혀 있어요. 게임 링크를 브라우저 탭으로 따로 열고 F11(맥은 Ctrl+Cmd+F)을 눌러주세요.';
+async function toggleFS(){
+  const d = document, el = d.documentElement;
+  try {
+    if (fsEl()) { await (d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen()); return; }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req || d.fullscreenEnabled === false || d.webkitFullscreenEnabled === false) { gToast(/iPhone|iPad/.test(navigator.userAgent) ? '아이폰은 전체화면을 지원하지 않아요. 공유 버튼 → 홈 화면에 추가로 열면 화면이 꽉 차요.' : FS_HELP); return; }
+    await req.call(el, { navigationUI: 'hide' });
+  } catch (e) { gToast(FS_HELP); }
+}
+for (const b of document.querySelectorAll('.fsBtn')) { b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); toggleFS(); }); }
+document.addEventListener('fullscreenchange', () => { fsSync(); if (R && R.keys) requestAnimationFrame(resize); });
+document.addEventListener('webkitfullscreenchange', fsSync);
 
 /* ---------- title ---------- */
 function leaveTitle(){ ensureCtx(); show('select'); renderAll(); }
