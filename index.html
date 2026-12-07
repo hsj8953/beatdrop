@@ -174,9 +174,9 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   </div>
   <footer class="sfoot">
     <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>4/6KEY</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
-    <p class="legal">기본 곡은 Claude가 코드로 만든 오리지널 테스트 곡이에요. 내 mp3는 내 기기에서만 재생돼요.</p>
+    <p class="legal">기본 곡은 Claude가 코드로 만든 오리지널 테스트 곡이에요. 불러온 곡은 내 기기에서만 재생되고, 새로고침하면 사라져요.</p>
   </footer>
-  <input type="file" id="file" accept="audio/*" hidden>
+  <input type="file" id="file" accept="audio/*,.osz,.zip" hidden>
 </section>
 
 <style>
@@ -503,7 +503,7 @@ function renderList(){
   $('list').innerHTML = songs.map(s => {
     const b = bestOf(s.id), m = meta(s.id);
     return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">내 mp3 불러오기</b><small>자동 채보 생성</small></span></button></li>`;
+  }).join('') + `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 불러오기</b><small>mp3 → 자동 채보 · osz → 채보 그대로</small></span></button></li>`;
 }
 let lastCenter = '';
 function renderSide(){
@@ -519,7 +519,7 @@ function renderSide(){
   $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff]}`;
   $('chipN').textContent = n;
   for (const b of $('keySeg').children) b.classList.toggle('on', +b.dataset.k === S.keys);
-  $('diffSeg').innerHTML = DIFFS.map(d => `<button class="df cut${d===S.diff?' on glow':''}" data-d="${d}" role="radio" aria-checked="${d===S.diff}"><span class="n"><b>${d}</b><small>${cur.charts[S.keys][d].length} NOTES</small></span><span class="lv"><i>LV</i>${cur.levels[d]}</span></button>`).join('');
+  $('diffSeg').innerHTML = DIFFS.map(d => `<button class="df cut${d===S.diff?' on glow':''}" data-d="${d}" role="radio" aria-checked="${d===S.diff}"><span class="n"><b>${d}</b><small>${cur.charts[S.keys][d].length} NOTES${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></span><span class="lv"><i>LV</i>${cur.levels[d]}</span></button>`).join('');
   const best = bestOf(cur.id);
   $('best').innerHTML = `<div><small>최고 기록 · ${S.keys}KEY ${S.diff}</small><b>${best ? score7(best.score) : '-------'}</b></div>${best ? `<span class="rk tglow">${esc(best.rank)}</span>` : '<span class="none">기록 없음</span>'}`;
   for (const el of $('list').querySelectorAll('.si[data-id]')) {
@@ -971,24 +971,125 @@ const AutoChart = (() => {
     prog(1, '완료');
     return { bpm: Math.round(A.bpm * 10) / 10, beat0: A.beat0, charts, levels, debug: { vnotes: A.vnotes.length, beats: A.beats.length } };
   }
-  return { run };
+  return { run, level };
 })();
 
+/* ---------- .osz (osu!mania) import ---------- */
+async function unzip(ab){
+  const dv = new DataView(ab), u8 = new Uint8Array(ab), dec = new TextDecoder();
+  let eo = -1; for (let i = ab.byteLength - 22; i >= Math.max(0, ab.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error('zip 형식이 아니에요');
+  const n = dv.getUint16(eo + 10, true); let p = dv.getUint32(eo + 16, true);
+  const files = new Map();
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/');
+    p += 46 + nl + el + cl;
+    const st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    files.set(name.toLowerCase(), { name, method, data: u8.subarray(st, st + csize) });
+  }
+  return files;
+}
+async function inflate(f){
+  if (f.method === 0) return f.data;
+  if (f.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('이 브라우저에서는 압축을 풀 수 없어요');
+  return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+}
+function parseOsu(text){
+  const sec = {}; let curS = null;
+  for (const raw of text.split(/\r?\n/)) { const l = raw.trim(); if (!l || l.startsWith('//')) continue; const m = l.match(/^\[(.+)\]$/); if (m) { curS = m[1]; sec[curS] = []; continue; } if (curS) sec[curS].push(l); }
+  const kv = nm => Object.fromEntries((sec[nm] || []).map(l => { const i = l.indexOf(':'); return i < 0 ? [l, ''] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+  const G = kv('General'), M = kv('Metadata'), D = kv('Difficulty');
+  if (+G.Mode !== 3) return null;
+  const K = Math.round(+D.CircleSize);
+  const tps = (sec.TimingPoints || []).map(l => l.split(',').map(Number)).filter(x => x.length >= 2 && x[1] > 0 && (x.length < 7 || x[6] === 1));
+  let bg = null; for (const l of sec.Events || []) { const m = l.match(/^(?:0|Background)\s*,\s*0\s*,\s*"?([^",]+)"?/); if (m) { bg = m[1].trim(); break; } }
+  const notes = [];
+  for (const l of sec.HitObjects || []) {
+    const x = l.split(','); if (x.length < 5) continue;
+    const t = +x[2], type = +x[3], lane = clamp(Math.floor(+x[0] * K / 512), 0, K - 1);
+    let h = 0; if (type & 128) { const end = +(x[5] || '').split(':')[0]; if (end > t) h = (end - t) / 1000; }
+    notes.push([+(t / 1000).toFixed(4), lane, +h.toFixed(4)]);
+  }
+  notes.sort((a, b2) => a[0] - b2[0] || a[1] - b2[1]);
+  return { K, audio: G.AudioFilename, title: M.TitleUnicode || M.Title || '', artist: M.ArtistUnicode || M.Artist || '', creator: M.Creator || '', version: M.Version || '', bg, bpm: tps.length ? 60000 / tps[0][1] : 0, beat0: tps.length ? tps[0][0] / 1000 : 0, notes };
+}
+function accentFrom(img){
+  const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 16, 16);
+  const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g2 = 0, b2 = 0, w = 0;
+  for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]), s2 = mx ? (mx - mn) / mx : 0, ww = s2 * s2 + 0.02; r += d[i] * ww; g2 += d[i+1] * ww; b2 += d[i+2] * ww; w += ww; }
+  r /= w; g2 /= w; b2 /= w;
+  const mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2); let h = 0;
+  if (mx !== mn) { const dd = mx - mn; h = mx === r ? ((g2 - b2) / dd) % 6 : mx === g2 ? (b2 - r) / dd + 2 : (r - g2) / dd + 4; h *= 60; if (h < 0) h += 360; }
+  const f = n => { const k = (n + h / 30) % 12, a2 = 0.85 * Math.min(0.68, 1 - 0.68); return Math.round(255 * (0.68 - a2 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+async function importOsz(file){
+  loadUI('IMPORT', '채보 불러오는 중', '압축 푸는 중'); $('ldBar').style.width = '5%';
+  const files = await unzip(await file.arrayBuffer());
+  const maps = [];
+  for (const [key, f] of files) if (key.endsWith('.osu')) { const m = parseOsu(new TextDecoder().decode(await inflate(f))); if (m && m.notes.length) maps.push(m); }
+  const usable = maps.filter(m => m.K === 4 || m.K === 6);
+  if (!usable.length) throw new Error(maps.length ? `4K나 6K 채보가 없어요 (들어 있는 것: ${[...new Set(maps.map(m => m.K + 'K'))].join(', ')})` : 'osu!mania 채보가 없어요');
+  const audioName = (usable[0].audio || '').toLowerCase();
+  const af = files.get(audioName); if (!af) throw new Error('채보에 맞는 음원 파일이 없어요');
+  $('ldM').textContent = '음원 읽는 중'; $('ldBar').style.width = '15%';
+  const buf = await actx.decodeAudioData((await inflate(af)).slice().buffer);
+  let jacket = null, accent = '#9aa4ff';
+  const bgName = (usable.find(m => m.bg) || {}).bg;
+  if (bgName && files.get(bgName.toLowerCase())) {
+    const bf = files.get(bgName.toLowerCase()), ext = bgName.split('.').pop().toLowerCase();
+    jacket = URL.createObjectURL(new Blob([await inflate(bf)], { type: ext === 'png' ? 'image/png' : 'image/jpeg' }));
+    const im = await loadImg(jacket); if (im) accent = accentFrom(im); else jacket = null;
+  }
+  const charts = { 4: {}, 6: {} }, src = { 4: {}, 6: {} };
+  const nps = m => m.notes.length / Math.max(1, (m.notes[m.notes.length - 1][0] - m.notes[0][0]));
+  for (const K of [4, 6]) {
+    const ds = usable.filter(m => m.K === K && (m.audio || '').toLowerCase() === audioName).sort((a, b2) => nps(a) - nps(b2));
+    // put each imported chart in the slot whose typical density fits it best (order kept, one chart per slot)
+    const target = [1.3, 2.6, 4.2], slot = {};
+    let best = null;
+    const pick = (i, si, acc, cost) => {
+      if (i === ds.length || si === 3) { if (acc.length === Math.min(ds.length, 3) && (!best || cost < best.cost)) best = { acc: acc.slice(), cost }; return; }
+      pick(i, si + 1, acc, cost);                                   // leave slot si empty
+      acc.push([si, ds[i]]); pick(i + 1, si + 1, acc, cost + Math.abs(Math.log(nps(ds[i]) / target[si]))); acc.pop();
+      if (ds.length - i > 3 - si) pick(i + 1, si, acc, cost);       // skip a surplus chart
+    };
+    if (ds.length) pick(0, 0, [], 0);
+    if (best) for (const [si, m] of best.acc) slot[DIFFS[si]] = m;
+    for (const d of DIFFS) if (slot[d]) { charts[K][d] = slot[d].notes; src[K][d] = slot[d].version || 'osz'; }
+  }
+  if (DIFFS.some(d => !charts[4][d] || !charts[6][d])) {
+    const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(20 + p * 75) + '%'; $('ldM').textContent = '빈 난이도 자동 채보: ' + msg; });
+    for (const K of [4, 6]) for (const d of DIFFS) if (!charts[K][d]) { charts[K][d] = r.charts[K][d]; src[K][d] = 'auto'; }
+  }
+  const base = usable.find(m => m.bpm) || usable[0];
+  const levels = {}; for (const d of DIFFS) levels[d] = AutoChart.level(charts[4][d], buf.duration, base.bpm || 120);
+  let hsh = 0; for (const ch of base.title + base.artist + base.version) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+  const id = 'osz-' + hsh.toString(36);
+  META[id] = { jacket, song: accent, ink: '#0a0c22' }; delete bgCache[id];
+  bufCache[id] = buf;
+  return { id, title: base.title || file.name.replace(/\.[^.]+$/, ''), artist: `${base.artist || '알 수 없음'} · 채보 ${base.creator || 'osz'}`, bpm: base.bpm ? Math.round(base.bpm * 10) / 10 : 0, beat0: base.beat0, duration: buf.duration, levels, charts, src };
+}
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   ensureCtx();
-  push('ovLoad'); loadUI('ANALYZING', '내 곡 분석 중', '파일 읽는 중'); $('ldBar').style.width = '3%';
+  push('ovLoad'); loadUI('ANALYZING', '곡 불러오는 중', '파일 읽는 중'); $('ldBar').style.width = '3%';
   try {
-    const buf = await actx.decodeAudioData(await f.arrayBuffer());
-    const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(p * 100) + '%'; $('ldM').textContent = msg; });
-    bufCache.mine = buf;
-    const song = { id: 'mine', title: f.name.replace(/\.[^.]+$/, ''), artist: '내 파일 · 자동 채보', bpm: r.bpm, beat0: r.beat0, duration: buf.duration, levels: r.levels, charts: r.charts };
-    songs = songs.filter(s => s.id !== 'mine'); songs.push(song);
-    S.song = 'mine'; pop(); renderAll();
+    let song;
+    if (/\.(osz|zip)$/i.test(f.name)) song = await importOsz(f);
+    else {
+      const buf = await actx.decodeAudioData(await f.arrayBuffer());
+      const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(p * 100) + '%'; $('ldM').textContent = msg; });
+      bufCache.mine = buf;
+      song = { id: 'mine', title: f.name.replace(/\.[^.]+$/, ''), artist: '내 파일 · 자동 채보', bpm: r.bpm, beat0: r.beat0, duration: buf.duration, levels: r.levels, charts: r.charts };
+    }
+    songs = songs.filter(x => x.id !== song.id); songs.push(song);
+    S.song = song.id; pop(); renderAll();
   } catch (err) {
     console.error(err);
-    loadUI('ERROR', '불러오지 못했어요', '이 파일은 재생할 수 없는 형식이에요. mp3나 wav로 시도해 주세요.');
-    setTimeout(() => { if (topOv() === 'ovLoad') pop(); }, 2500);
+    loadUI('ERROR', '불러오지 못했어요', err && err.message && /[가-힣]/.test(err.message) ? err.message : '이 파일은 읽을 수 없는 형식이에요. mp3, wav, osz 파일로 시도해 주세요.');
+    setTimeout(() => { if (topOv() === 'ovLoad') pop(); }, 3500);
   }
 };
 
