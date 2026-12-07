@@ -1656,18 +1656,18 @@ function loop(){
       g.globalAlpha = low ? 0.55 + 0.45 * Math.abs(Math.sin(now / 160)) : 0.95;
       g.shadowColor = hc; g.shadowBlur = 8; g.fillStyle = hc; g.fillRect(bx, cy - 3, bw * hpv, 6); g.shadowBlur = 0; g.globalAlpha = 1;
       g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(bx, cy - 3, bw * hpv, 1);
-      ry = cy + 24;
+      ry = cy + 21;
     }
     g.textBaseline = 'alphabetic';
-    const big = GW < 300 ? 16 : 20, small = GW < 300 ? 10 : 12;
+    const big = GW < 300 ? 14 : 17, small = GW < 300 ? 9 : 11;
     g.font = FONT(big); const valTxt = accv.toFixed(2); const vw = g.measureText(valTxt).width;
     g.font = FONT(small); const lw3 = g.measureText('RATE').width, pw = g.measureText(' %').width;
-    const total = lw3 + 12 + vw + pw, sx1 = x0 + GW / 2 - total / 2;
-    g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6;
+    const total = lw3 + 10 + vw + pw, sx1 = x0 + GW / 2 - total / 2;
+    g.globalAlpha = 0.6; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 4;
     g.textAlign = 'left'; g.font = FONT(small); g.fillStyle = 'rgba(200,210,255,.85)'; g.fillText('RATE', sx1, ry);
-    g.font = FONT(big); g.fillStyle = '#ffffff'; g.fillText(valTxt, sx1 + lw3 + 12, ry);
-    g.font = FONT(small); g.fillStyle = 'rgba(200,210,255,.85)'; g.fillText(' %', sx1 + lw3 + 12 + vw, ry);
-    g.shadowBlur = 0;
+    g.font = FONT(big); g.fillStyle = '#ffffff'; g.fillText(valTxt, sx1 + lw3 + 10, ry);
+    g.font = FONT(small); g.fillStyle = 'rgba(200,210,255,.85)'; g.fillText(' %', sx1 + lw3 + 10 + vw, ry);
+    g.shadowBlur = 0; g.globalAlpha = 1;
   }
   // notes (parallelograms)
   g.save(); g.beginPath(); g.rect(x0, top, GW, jy - top + 10); g.clip();
