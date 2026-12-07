@@ -1930,8 +1930,17 @@ function loop(){
     const white = WHITE_LANE[k][n.l], nc = wing ? (n.wc || (n.wc = Math.random() < .5 ? WP : WC)) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
     if (n.h > 0) {
       // long note = one solid bar from head to tail
-      if (n.tailJ != null || n.j === 'MISS') continue;
-      const ty = jy - (n.t + n.h - t) * pps, by0 = ty - nh/2, by1 = (n.hold ? jy : y) + nh/2;
+      // missed (head not hit, or released too early): keep falling, greyed out, instead of vanishing
+      const dead = n.j === 'MISS' || n.tailJ === 'MISS';
+      if (n.tailJ != null && !dead) continue;
+      const ty = jy - (n.t + n.h - t) * pps, by0 = ty - nh/2, by1 = (n.hold && !dead ? jy : y) + nh/2;
+      if (dead) {
+        if (ty - nh/2 > jy + 14) continue;
+        const bx = metal || wing || blade ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+        const dg = g.createLinearGradient(bx, 0, bx + bw, 0); dg.addColorStop(0, '#2a2c33'); dg.addColorStop(.5, '#6a6e7a'); dg.addColorStop(1, '#2a2c33');
+        g.globalAlpha = .55; g.fillStyle = dg; g.fillRect(bx, by0, bw, bh); g.globalAlpha = 1;
+        continue;
+      }
       if (by1 < top || by0 > H + 20) continue;
       const bx = metal || wing || blade ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
       g.fillStyle = a2(nc, n.hold ? .3 : .2); g.fillRect(bx - 3, by0 - 3, bw + 6, bh + 6);
