@@ -319,7 +319,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
     <div class="prev cut" id="prevBox" aria-hidden="true"><div class="pg"><div class="gap"></div><div class="nt" style="left:47px"></div><div class="nt" style="left:93px;background:var(--fg);animation-delay:-.7s"></div><div class="ln"></div><div class="keys"><i>D</i><i>F</i><i>J</i><i>K</i></div><div class="dim" id="prevDim"></div><em id="prevGapT"></em></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
-      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button><button class="skew" data-g="song">메탈</button><button class="skew" data-g="red">레드</button><button class="skew" data-g="neon">심플</button></div></div>
+      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
       <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
@@ -483,7 +483,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear2', 'wing'), mode: store.get('mode', 'normal') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
