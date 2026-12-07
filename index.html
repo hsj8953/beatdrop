@@ -193,6 +193,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 <style>
 #game{background:var(--bg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.gctl.r{left:auto;right:clamp(12px,2.5vw,32px)}
 .gctl{position:absolute;left:clamp(12px,2.5vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:2}
 .stp{width:160px;padding:1px;background:var(--line)}
 .stp>div{display:flex;flex-direction:column;gap:6px;padding:12px;background:rgb(13 17 48/.92)}
@@ -310,6 +311,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
       <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
+    <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
+      <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
@@ -468,7 +471,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('br:'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('br:'+k, JSON.stringify(v)); }catch(e){} }
 };
-const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72),
+const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song'), mode: store.get('mode', 'normal') };
@@ -653,6 +656,8 @@ function syncSet(){
   set('bgDim', S.bgDim); $('vBg').textContent = bgTxt; set('pBg', S.bgDim); $('pvBg').textContent = bgTxt;
   for (const b of $('hsSeg').children) b.classList.toggle('on', b.dataset.h === S.hs);
   for (const b of $('gearSeg').children) b.classList.toggle('on', b.dataset.g === S.gear);
+  for (const b of $('gposSeg').children) b.classList.toggle('on', b.dataset.p === S.gpos);
+  document.querySelector('.gctl').classList.toggle('r', S.gpos === 'left');
   $('optShake').checked = S.shake; $('optFlash').checked = S.flash;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
@@ -666,6 +671,7 @@ $('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target
 for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
+$('gposSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gpos', b.dataset.p); uiTick(); });
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
 $('optFlash').onchange = e => setS('flash', e.target.checked);
 $('hsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('hs', b.dataset.h); ensureCtx(); hitSound(); });
@@ -1546,7 +1552,9 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 const SH = 0, KEYH = 84;
 function geo(){
   const k = R.keys, metal = S.gear !== 'neon', RW = metal ? (W < 520 ? 13 : 22) : 0;
-  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), x0 = (W - lw*k)/2;
+  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + 48, W*0.1);
+  let x0 = (W - GW)/2;
+  if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
   const top = 84, kt = H - KEYH - 8, jy = Math.max(top + H*0.35, kt - S.jgap);
   return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal };
 }
@@ -1562,7 +1570,7 @@ function padPts(i, G){
 }
 let gearCache = { key: '', cv: null };
 function gearLayer(G){
-  const key = [W, H, DPR, G.k, G.lw, G.jy, G.kt, G.RW, G.gc, G.kh].join('|');
+  const key = [W, H, DPR, G.k, G.lw, G.x0, G.jy, G.kt, G.RW, G.gc, G.kh].join('|');
   if (gearCache.key === key) return gearCache.cv;
   const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
   const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1571,9 +1579,9 @@ function gearLayer(G){
   c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 36; c.fillStyle = '#07070b'; c.fillRect(L0, capTop + RW, R1 - L0, H - capTop); c.shadowBlur = 0;
   // lane bed: see-through at the top, dark near the judge line
   let gr = c.createLinearGradient(0, capTop, 0, jy);
-  gr.addColorStop(0, 'rgba(4,5,10,.22)'); gr.addColorStop(.55, 'rgba(4,5,10,.6)'); gr.addColorStop(1, 'rgba(4,5,10,.92)');
+  gr.addColorStop(0, '#060709'); gr.addColorStop(.55, '#040406'); gr.addColorStop(1, '#020203');
   c.clearRect(x0, capTop, GW, jy - capTop); c.fillStyle = gr; c.fillRect(x0, capTop, GW, jy - capTop);
-  c.clearRect(x0, jy, GW, kt - jy); c.fillStyle = 'rgba(4,5,10,.94)'; c.fillRect(x0, jy, GW, kt - jy + 4);
+  c.clearRect(x0, jy, GW, kt - jy); c.fillStyle = '#020203'; c.fillRect(x0, jy, GW, kt - jy + 4);
   c.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, capTop, 1, kt - capTop);
   // judge zone glow (static part)
   gr = c.createLinearGradient(0, jy, 0, jy - 80); gr.addColorStop(0, a2(gc, .5)); gr.addColorStop(.4, a2(gc, .14)); gr.addColorStop(1, a2(gc, 0));
@@ -1616,9 +1624,10 @@ function gearLayer(G){
   const ly = kt + 12 + SH + G.kh + 6;
   if (ly + 13 < H) {
     const pw = Math.min(96, GW * .4);
-    c.fillStyle = '#0e0e14'; poly(c, [W/2 - pw/2 + 6, ly, W/2 + pw/2 - 6, ly, W/2 + pw/2, ly + 13, W/2 - pw/2, ly + 13]); c.fill();
-    c.fillStyle = a2(gc, .6); c.fillRect(W/2 - pw/2 + 6, ly, pw - 12, 1);
-    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 8px "Chakra Petch",sans-serif'; c.textAlign = 'center'; c.fillText('B E A T   R A I N', W/2, ly + 10);
+    const mx = x0 + GW/2;
+    c.fillStyle = '#0e0e14'; poly(c, [mx - pw/2 + 6, ly, mx + pw/2 - 6, ly, mx + pw/2, ly + 13, mx - pw/2, ly + 13]); c.fill();
+    c.fillStyle = a2(gc, .6); c.fillRect(mx - pw/2 + 6, ly, pw - 12, 1);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 8px "Chakra Petch",sans-serif'; c.textAlign = 'center'; c.fillText('B E A T   R A I N', mx, ly + 10);
   }
   gearCache = { key, cv: cvs };
   return cvs;
@@ -1682,8 +1691,7 @@ function loop(){
     const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(gc, .22 * pulse)); pg2.addColorStop(1, a2(gc, 0));
     g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
   } else {
-    g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = pic ? 'rgba(6,8,22,.62)' : 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
-    g.fillStyle = 'rgba(2,3,10,.55)'; g.fillRect(x0, jy, GW, kt - jy);
+    g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = '#030409'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
     for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, kt - top); }
     g.fillStyle = a2(col, .5); g.fillRect(x0 - 2, top, 2, H - top); g.fillRect(x0 + GW, top, 2, H - top);
   }
@@ -1825,16 +1833,16 @@ function loop(){
   }
   if (R.combo >= 2) {
     const s = 1.2 - 0.2*backOut(Math.min(1, (now - R.comboT)/140));
-    g.save(); g.translate(midX, cbY); g.scale(s, s); g.globalAlpha = .9;
+    g.save(); g.translate(midX, cbY); g.scale(s, s); g.globalAlpha = .42;
     g.font = FONT(GW < 300 ? 54 : 72); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(R.combo, 0, 0);
-    g.shadowColor = metal ? gc : col; g.shadowBlur = 14; g.fillStyle = '#ffffff'; g.fillText(R.combo, 0, 0); g.shadowBlur = 0; g.restore();
-    g.globalAlpha = .9; g.font = FONT(GW < 300 ? 12 : 14); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('C O M B O', midX, cbY + 22); g.fillStyle = '#c8d2ff'; g.fillText('C O M B O', midX, cbY + 22); g.globalAlpha = 1;
+    g.shadowColor = metal ? gc : col; g.shadowBlur = 8; g.fillStyle = '#ffffff'; g.fillText(R.combo, 0, 0); g.shadowBlur = 0; g.restore();
+    g.globalAlpha = .45; g.font = FONT(GW < 300 ? 12 : 14); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('C O M B O', midX, cbY + 22); g.fillStyle = '#c8d2ff'; g.fillText('C O M B O', midX, cbY + 22); g.globalAlpha = 1;
   }
   g.restore();
   if (R.mile && now - R.mile.t < 900) {
     const p = (now - R.mile.t)/900;
     if (S.flash) { g.fillStyle = a2(col, (1 - p)*.16); g.fillRect(0, 0, W, H); }
-    g.globalAlpha = 1 - p; g.font = FONT(Math.round(26 + p*18), true); g.fillStyle = col; g.textAlign = 'center'; g.fillText(`${R.mile.n} COMBO!`, W/2, top + 26); g.globalAlpha = 1;
+    g.globalAlpha = 1 - p; g.font = FONT(Math.round(26 + p*18), true); g.fillStyle = col; g.textAlign = 'center'; g.fillText(`${R.mile.n} COMBO!`, x0 + GW/2, top + 26); g.globalAlpha = 1;
   }
   // HUD
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.done ? R.wsum / R.done * 100 : 100;
@@ -1843,18 +1851,18 @@ function loop(){
   g.fillStyle = 'rgba(238,241,255,.1)'; g.fillRect(0, 0, W, 6); g.shadowColor = col; g.shadowBlur = 12; g.fillStyle = col; g.fillRect(0, 0, W*prog, 6); g.shadowBlur = 0;
   const px = W < 600 ? 14 : Math.min(32, W*0.025), narrow = W < 600;
   g.textAlign = 'left'; g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 17 : 24, true);
-  { const maxW = Math.max(80, (narrow ? W - 2*px - 220 : x0 - RW - px - 24)); let tt = R.song.title; if (g.measureText(tt).width > maxW) { while (tt.length > 1 && g.measureText(tt + '…').width > maxW) tt = tt.slice(0, -1); tt += '…'; } g.fillText(tt, px, 42); }
+  { const maxW = Math.max(80, (narrow || x0 < W*0.3 ? W - 2*px - 220 : x0 - RW - px - 24)); let tt = R.song.title; if (g.measureText(tt).width > maxW) { while (tt.length > 1 && g.measureText(tt + '…').width > maxW) tt = tt.slice(0, -1); tt += '…'; } g.fillText(tt, px, 42); }
   const tag = `${R.diff} ${R.song.levels[R.diff] ?? ''}${R.mode === 'nofail' ? ' · 무적' : ''}`; g.font = FONT(12); const tw = g.measureText(tag).width + 26;
   g.fillStyle = col; path(px, 52, tw, 20, 8); g.fill(); g.fillStyle = R.ink; g.fillText(tag, px + 13, 66);
   g.fillStyle = '#8d96c4'; g.fillText(`${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`, px + tw + 8, 66);
   g.textAlign = 'right'; const rx = W - px - 106;
   g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 22 : 30); g.fillText(score7(R.shownScore), rx, 44);
   g.fillStyle = col; g.font = FONT(14); g.fillText(acc.toFixed(2) + '%', rx, 64);
-  if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1-f)*30), true); g.fillStyle = col; g.fillText(c, W/2, H*0.45); g.globalAlpha = 1; }
+  if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1-f)*30), true); g.fillStyle = col; g.fillText(c, x0 + GW/2, H*0.45); g.globalAlpha = 1; }
   if (R.failed) {
     const p = Math.min(1, (now - R.failT) / 500);
     g.fillStyle = `rgba(20,0,6,${0.55 * p})`; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(W / 2, H * 0.42); const sc3 = 1.6 - 0.6 * backOut(p); g.scale(sc3, sc3); g.globalAlpha = p;
+    g.save(); g.translate(x0 + GW / 2, H * 0.42); const sc3 = 1.6 - 0.6 * backOut(p); g.scale(sc3, sc3); g.globalAlpha = p;
     g.textAlign = 'center'; g.font = FONT(W < 600 ? 44 : 64, true); g.shadowColor = '#ff5a6e'; g.shadowBlur = 24; g.fillStyle = '#ff5a6e'; g.fillText('FAILED', 0, 0); g.shadowBlur = 0;
     g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText('HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
   }
