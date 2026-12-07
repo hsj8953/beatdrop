@@ -111,7 +111,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .jki img,.jki .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ph{display:grid;place-items:center;background:linear-gradient(135deg,#2a2f6e,#0d1130);font:700 72px "Chakra Petch",sans-serif;color:var(--song)}
 .jtag{position:absolute;left:0;bottom:0;padding:4px 12px;background:var(--song);color:var(--ink);font:700 12px "Chakra Petch",sans-serif}
-.center h2{margin:0;font:italic 700 clamp(36px,4.4vw,52px)/1 "Chakra Petch","Noto Sans KR",sans-serif;text-align:center;text-wrap:balance}
+.center h2{margin:0;font:italic 700 clamp(36px,4.4vw,52px)/1.05 "Chakra Petch","Noto Sans KR",sans-serif;text-align:center;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;padding:0 4px}
+.center h2.long{font-size:clamp(22px,2.3vw,30px);line-height:1.2}
 .art{margin:-6px 0 0;color:var(--mute);font-size:14px;text-align:center}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
 .chips li{display:flex;align-items:center;gap:8px;padding:6px 16px;background:rgb(238 241 255/.07)}
@@ -176,7 +177,6 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>4/6KEY</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
     <p class="legal">기본 곡은 Claude가 코드로 만든 오리지널 테스트 곡이에요. 불러온 곡은 내 기기에서만 재생되고, 새로고침하면 사라져요.</p>
   </footer>
-  <input type="file" id="file" accept="audio/*,.osz,.zip" hidden>
 </section>
 
 <style>
@@ -329,6 +329,46 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <div class="taps" id="calTaps"></div>
   <div class="calres" id="calRes"></div>
   <div class="two" style="margin-top:12px"><button class="mbtn pri cut" id="calStart">시작</button><button class="mbtn cut" id="calApply" disabled>이 값으로 적용</button></div>
+</div></div></div>
+
+<style>
+.mod.add{width:min(620px,100%)}
+.drops{display:grid;gap:10px}
+.drop{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;background:rgb(238 241 255/.05);border:1px dashed rgb(238 241 255/.22);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--song);background:color-mix(in oklab,var(--song) 10%,transparent)}
+.drop.ok{border-style:solid;border-color:color-mix(in oklab,var(--song) 60%,transparent)}
+.drop .ic{display:grid;place-items:center;width:44px;height:44px;background:rgb(238 241 255/.07);overflow:hidden}
+.drop .ic svg{width:22px;height:22px}
+.drop .ic img{width:100%;height:100%;object-fit:cover}
+.drop b{display:block;font-size:15px}
+.drop b i{font-style:normal;font-weight:500;font-size:12px;color:var(--mute);margin-left:6px}
+.drop small{display:block;font-size:12px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
+.drop small.f{color:var(--fg)}
+.drop .x{display:none;width:32px;height:32px;background:rgb(238 241 255/.08);font-size:16px}
+.drop.ok .x{display:grid;place-items:center}
+.drop .x:hover{background:var(--miss);color:#fff}
+.txt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.txt label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.txt input{min-height:44px;padding:0 12px;background:rgb(238 241 255/.06);border:1px solid var(--line);color:var(--fg);font:500 16px "Noto Sans KR",sans-serif}
+.txt input:focus{outline:none;border-color:var(--song)}
+.aerr{margin:10px 0 0;min-height:20px;font-size:13px;color:var(--miss)}
+@media(max-width:520px){.txt{grid-template-columns:1fr}.drop{grid-template-columns:40px minmax(0,1fr) auto;padding:12px}}
+</style>
+<div class="ov" id="ovAdd"><div class="mod add cut-lg"><div class="cut-lg">
+  <div class="mh"><div><p>ADD SONG</p><h3>곡 추가</h3></div><button class="ibtn cut-sm" id="addClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="drops">
+    <div class="drop cut-sm" id="dAudio" role="button" tabindex="0"><span class="ic cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <span><b>음원<i>필수 · mp3 wav ogg</i></b><small id="dAudioT">눌러서 고르거나 파일을 끌어다 놓으세요</small></span><button class="x cut-sm" data-clear="audio" aria-label="음원 비우기">✕</button></div>
+    <div class="drop cut-sm" id="dChart" role="button" tabindex="0"><span class="ic cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h3M13 11h3M8 15h3M13 18h3"/></svg></span>
+      <span><b>채보<i>선택 · JSON 여러 개 또는 osz</i></b><small id="dChartT">비워두면 자동으로 채보를 만들어요</small></span><button class="x cut-sm" data-clear="chart" aria-label="채보 비우기">✕</button></div>
+    <div class="drop cut-sm" id="dThumb" role="button" tabindex="0"><span class="ic cut-sm" id="dThumbI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span>
+      <span><b>썸네일<i>선택 · jpg png webp</i></b><small id="dThumbT">곡 선택 화면과 플레이 배경에 쓰여요</small></span><button class="x cut-sm" data-clear="thumb" aria-label="썸네일 비우기">✕</button></div>
+  </div>
+  <div class="txt"><label>제목<input id="aTitle" autocomplete="off" placeholder="채보나 파일 이름에서 자동으로 채워져요"></label><label>아티스트<input id="aArtist" autocomplete="off" placeholder="선택"></label></div>
+  <p class="aerr" id="aErr" role="alert"></p>
+  <p class="note" style="font-size:12px;margin:4px 0 14px">채보는 그 채보를 만들 때 쓴 음원과 같은 파일을 넣어야 싱크가 맞아요. 없는 난이도와 6KEY는 자동 채보로 채워요.</p>
+  <div class="two"><button class="mbtn cut" id="addCancel">취소</button><button class="mbtn pri cut" id="addGo">추가하기</button></div>
+  <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.ogg" hidden><input type="file" id="fChart" accept=".json,.osz,.zip,application/json" multiple hidden><input type="file" id="fThumb" accept="image/*" hidden>
 </div></div></div>
 
 <style>
@@ -505,7 +545,7 @@ function renderList(){
   $('list').innerHTML = songs.map(s => {
     const b = bestOf(s.id), m = meta(s.id);
     return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 불러오기</b><small>mp3 → 자동 채보 · osz → 채보 그대로</small></span></button></li>`;
+  }).join('') + `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일</small></span></button></li>`;
 }
 let lastCenter = '';
 function renderSide(){
@@ -515,7 +555,7 @@ function renderSide(){
   const n = cur.charts[S.keys][S.diff].length;
   const key = `${cur.id}`;
   const html = `<div class="jkw"><div class="jkb cut-lg"><div class="jki cut-lg">${jacketHTML(cur.id)}<span class="jtag" id="jtag"></span></div></div></div>
-    <h2 class="tglow">${esc(cur.title)}</h2><p class="art">${esc(cur.artist)}</p>
+    <h2 class="tglow${cur.title.length > 20 ? ' long' : ''}" title="${esc(cur.title)}">${esc(cur.title)}</h2><p class="art">${esc(cur.artist)}</p>
     <ul class="chips">${cur.bpm ? `<li class="skew"><span>BPM</span><b>${esc(cur.bpm)}</b></li>` : ''}<li class="skew"><span>길이</span><b>${fmtT(cur.duration)}</b></li><li class="skew"><span>노트</span><b id="chipN"></b></li></ul>`;
   if (lastCenter !== key) { const c = $('center'); c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = key; }
   $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff]}`;
@@ -534,7 +574,7 @@ function renderSide(){
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
 $('list').addEventListener('click', e => {
   const b = e.target.closest('.si'); if (!b) return;
-  if (b.id === 'addMine') { $('file').click(); return; }
+  if (b.id === 'addMine') { openAdd(); return; }
   if (S.song === b.dataset.id && e.detail >= 2) { startGame(); return; }
   S.song = b.dataset.id; renderSide(); uiTick();
 });
@@ -1075,25 +1115,165 @@ async function importOsz(file){
   bufCache[id] = buf;
   return { id, title: base.title || file.name.replace(/\.[^.]+$/, ''), artist: `${base.artist || '알 수 없음'} · 채보 ${base.creator || 'osz'}`, bpm: base.bpm ? Math.round(base.bpm * 10) / 10 : 0, beat0: base.beat0, duration: buf.duration, levels, charts, src };
 }
-$('file').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  ensureCtx();
-  push('ovLoad'); loadUI('ANALYZING', '곡 불러오는 중', '파일 읽는 중'); $('ldBar').style.width = '3%';
+/* ---------- 곡 추가 (음원 · 채보 · 썸네일) ---------- */
+const ADD = { audio: null, charts: [], thumb: null, parsed: [], osz: null };
+function mapDiff(v){ v = String(v || '').toLowerCase(); if (/easy|beginner|basic|light/.test(v)) return 'EASY'; if (/normal|medium|standard|hyper/.test(v)) return 'NORMAL'; if (/hard|expert|insane|extreme|master|another|extra/.test(v)) return 'HARD'; return null; }
+function parseChartJSON(obj, fname){
+  // BEAT RAIN 자체 형식: [[t, lane, hold], ...]
+  if (Array.isArray(obj) && obj.length && Array.isArray(obj[0])) {
+    const K = Math.max(...obj.map(n => n[1])) + 1;
+    return { K: K <= 4 ? 4 : 6, diff: mapDiff(fname), notes: obj.map(n => [+n[0], +n[1], +(n[2] || 0)]), bpm: 0, beat0: 0, title: '', durMs: 0, name: fname };
+  }
+  const md = obj.metadata || obj.meta || {}, list = obj.notes || obj.hitObjects || obj.objects;
+  if (!Array.isArray(list) || !list.length) throw new Error(`${fname}: 노트 목록을 찾지 못했어요`);
+  const tm = n => n.timeMs ?? n.time_ms ?? n.ms ?? (n.time != null ? (n.time > 1000 || Number.isInteger(n.time) && n.time > 300 ? n.time : n.time * 1000) : null);
+  const notes = [];
+  for (const n of list) {
+    const t = tm(n), lane = n.lane ?? n.column ?? n.key ?? n.track;
+    if (t == null || lane == null) continue;
+    const end = n.endTimeMs ?? n.endMs ?? n.end_ms ?? (n.endTime != null ? n.endTime : null);
+    const isHold = (n.type === 'hold' || n.type === 'long' || end != null) && end > t;
+    notes.push([+(t / 1000).toFixed(4), +lane, isHold ? +((end - t) / 1000).toFixed(4) : 0]);
+  }
+  if (!notes.length) throw new Error(`${fname}: 읽을 수 있는 노트가 없어요`);
+  notes.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const kd = md.keys ?? md.keyCount ?? md.laneCount ?? md.lanes ?? obj.keys;
+  const maxLane = Math.max(...notes.map(n => n[1]));
+  const K = +kd || (maxLane <= 3 ? 4 : maxLane <= 5 ? 6 : maxLane + 1);
+  if (K !== 4 && K !== 6) throw new Error(`${fname}: ${K}키 채보는 아직 지원하지 않아요 (4키, 6키만 가능)`);
+  const tmap = (obj.generator && obj.generator.tempoMap) || obj.tempoMap;
+  const beat0 = tmap && Number.isFinite(tmap.firstBeatMs) ? tmap.firstBeatMs / 1000 : (Number.isFinite(md.offsetMs) ? md.offsetMs / 1000 : 0);
+  return { K, diff: mapDiff(md.difficulty ?? md.diff ?? fname), notes, bpm: +md.bpm || 0, beat0, title: md.title || '', artist: md.artist || '', durMs: +md.audioDurationMs || 0, name: fname, rating: md.difficultyRating };
+}
+const npsOf = notes => notes.length / Math.max(1, notes[notes.length - 1][0] - notes[0][0]);
+function fitSlots(items){
+  // explicit difficulty first, then put the rest where their density fits best
+  const slot = {}, rest = [];
+  for (const it of items.slice().sort((x, y) => npsOf(x.notes) - npsOf(y.notes))) { if (it.diff && !slot[it.diff]) slot[it.diff] = it; else rest.push(it); }
+  const target = { EASY: 1.3, NORMAL: 2.6, HARD: 4.2 };
+  for (const it of rest) {
+    const free = DIFFS.filter(d => !slot[d]); if (!free.length) break;
+    free.sort((x, y) => Math.abs(Math.log(npsOf(it.notes) / target[x])) - Math.abs(Math.log(npsOf(it.notes) / target[y])));
+    slot[free[0]] = it;
+  }
+  return slot;
+}
+function setDrop(kind){
+  const el = { audio: 'dAudio', chart: 'dChart', thumb: 'dThumb' }[kind];
+  const ok = kind === 'audio' ? !!ADD.audio : kind === 'chart' ? ADD.charts.length > 0 : !!ADD.thumb;
+  $(el).classList.toggle('ok', ok);
+  if (kind === 'audio') $('dAudioT').textContent = ADD.audio ? `${ADD.audio.name} · ${(ADD.audio.size/1048576).toFixed(1)}MB` : (ADD.osz ? 'osz 안의 음원을 써요 (넣으면 이 파일로 바꿔요)' : '눌러서 고르거나 파일을 끌어다 놓으세요');
+  if (kind === 'chart') {
+    const t = $('dChartT');
+    if (!ADD.charts.length) { t.textContent = '비워두면 자동으로 채보를 만들어요'; t.className = ''; }
+    else if (ADD.osz) { t.textContent = `${ADD.osz.name} · ${ADD.osz.summary}`; t.className = 'f'; }
+    else { t.innerHTML = ADD.parsed.map(p => p.err ? `<span style="color:var(--miss)">${esc(p.err)}</span>` : `${esc(p.name)} → ${p.K}K · ${p.diff || '밀도로 배치'} · ${p.notes.length}노트${p.notes.some(n => n[2] > 0) ? ` · 롱노트 ${p.notes.filter(n => n[2] > 0).length}` : ''}`).join('<br>'); t.className = 'f'; }
+    setDrop('audio');
+  }
+  if (kind === 'thumb') {
+    $('dThumbI').innerHTML = ADD.thumb ? `<img src="${ADD.thumb.url}" alt="">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
+    $('dThumbT').textContent = ADD.thumb ? ADD.thumb.file.name : '곡 선택 화면과 플레이 배경에 쓰여요';
+  }
+}
+async function takeFiles(kind, files){
+  $('aErr').textContent = '';
+  files = [...files]; if (!files.length) return;
+  if (kind === 'audio') { const f = files.find(x => /^audio\//.test(x.type) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(x.name)); if (!f) { $('aErr').textContent = '음원 칸에는 mp3, wav, ogg 파일을 넣어주세요.'; return; } ADD.audio = f; if (!$('aTitle').value) $('aTitle').value = f.name.replace(/\.[^.]+$/, ''); setDrop('audio'); }
+  if (kind === 'thumb') { const f = files.find(x => /^image\//.test(x.type)); if (!f) { $('aErr').textContent = '썸네일 칸에는 jpg, png, webp 그림을 넣어주세요.'; return; } if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = { file: f, url: URL.createObjectURL(f) }; setDrop('thumb'); }
+  if (kind === 'chart') {
+    const osz = files.find(x => /\.(osz|zip)$/i.test(x.name));
+    ADD.charts = []; ADD.parsed = []; ADD.osz = null;
+    if (osz) {
+      try {
+        const z = await unzip(await osz.arrayBuffer()); const ks = [];
+        for (const [k, f] of z) if (k.endsWith('.osu')) { const m = parseOsu(new TextDecoder().decode(await inflate(f))); if (m && m.notes.length) ks.push(m); }
+        const use = ks.filter(m => m.K === 4 || m.K === 6);
+        if (!use.length) throw new Error('osz 안에 4키나 6키 채보가 없어요');
+        ADD.osz = { file: osz, name: osz.name, summary: [4, 6].map(K => { const n = use.filter(m => m.K === K).length; return n ? `${K}K ${n}개` : ''; }).filter(Boolean).join(', ') };
+        ADD.charts = [osz];
+        if (!$('aTitle').value) $('aTitle').value = use[0].title || '';
+        if (!$('aArtist').value) $('aArtist').value = use[0].artist || '';
+      } catch (e) { $('aErr').textContent = e.message || 'osz를 읽지 못했어요'; }
+    } else {
+      for (const f of files.filter(x => /\.json$/i.test(x.name) || x.type === 'application/json')) {
+        try { const p = parseChartJSON(JSON.parse(await f.text()), f.name); ADD.parsed.push(p); ADD.charts.push(f); }
+        catch (e) { ADD.parsed.push({ err: e instanceof SyntaxError ? `${f.name}: JSON 형식이 아니에요` : e.message, name: f.name }); }
+      }
+      if (!ADD.parsed.length) $('aErr').textContent = '채보 칸에는 JSON 또는 osz 파일을 넣어주세요.';
+      const first = ADD.parsed.find(p => !p.err);
+      if (first && first.title) $('aTitle').value = first.title;
+      if (first && first.artist && !$('aArtist').value) $('aArtist').value = first.artist;
+    }
+    setDrop('chart');
+  }
+}
+function openAdd(){
+  if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url);
+  Object.assign(ADD, { audio: null, charts: [], thumb: null, parsed: [], osz: null });
+  $('aTitle').value = ''; $('aArtist').value = ''; $('aErr').textContent = '';
+  ['audio', 'chart', 'thumb'].forEach(setDrop);
+  push('ovAdd');
+}
+for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['chart', 'dChart', 'fChart'], ['thumb', 'dThumb', 'fThumb']]) {
+  const el = $(id);
+  el.addEventListener('click', e => { if (e.target.closest('.x')) return; $(inp).click(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(inp).click(); } });
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); takeFiles(kind, e.dataTransfer.files); });
+  $(inp).addEventListener('change', e => { takeFiles(kind, e.target.files); e.target.value = ''; });
+}
+document.querySelectorAll('#ovAdd .x').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); const k = b.dataset.clear;
+  if (k === 'audio') ADD.audio = null; if (k === 'chart') { ADD.charts = []; ADD.parsed = []; ADD.osz = null; } if (k === 'thumb') { if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; }
+  setDrop(k);
+}));
+$('addClose').onclick = $('addCancel').onclick = () => pop();
+$('addGo').onclick = async () => {
+  $('aErr').textContent = '';
+  const good = ADD.parsed.filter(p => !p.err);
+  if (!ADD.audio && !ADD.osz) { $('aErr').textContent = '음원을 넣어주세요.'; return; }
+  if (ADD.parsed.length && !good.length && !ADD.osz) { $('aErr').textContent = '읽을 수 있는 채보가 없어요. 채보 칸을 확인해 주세요.'; return; }
+  ensureCtx(); push('ovLoad'); loadUI('IMPORT', '곡 추가 중', '음원 읽는 중'); $('ldBar').style.width = '5%';
   try {
     let song;
-    if (/\.(osz|zip)$/i.test(f.name)) song = await importOsz(f);
-    else {
-      const buf = await actx.decodeAudioData(await f.arrayBuffer());
-      const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(p * 100) + '%'; $('ldM').textContent = msg; });
-      bufCache.mine = buf;
-      song = { id: 'mine', title: f.name.replace(/\.[^.]+$/, ''), artist: '내 파일 · 자동 채보', bpm: r.bpm, beat0: r.beat0, duration: buf.duration, levels: r.levels, charts: r.charts };
+    if (ADD.osz) {
+      song = await importOsz(ADD.osz.file);
+      if (ADD.audio) { bufCache[song.id] = await actx.decodeAudioData(await ADD.audio.arrayBuffer()); song.duration = bufCache[song.id].duration; }
+    } else {
+      const buf = await actx.decodeAudioData(await ADD.audio.arrayBuffer());
+      const charts = { 4: {}, 6: {} }, src = { 4: {}, 6: {} };
+      for (const K of [4, 6]) { const slot = fitSlots(good.filter(p => p.K === K)); for (const d of DIFFS) if (slot[d]) { charts[K][d] = slot[d].notes; src[K][d] = 'json'; } }
+      if (DIFFS.some(d => !charts[4][d] || !charts[6][d])) {
+        const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(10 + p * 85) + '%'; $('ldM').textContent = (good.length ? '빈 난이도 자동 채보: ' : '') + msg; });
+        for (const K of [4, 6]) for (const d of DIFFS) if (!charts[K][d]) { charts[K][d] = r.charts[K][d]; src[K][d] = 'auto'; }
+        if (!good.length) song = { bpm: r.bpm, beat0: r.beat0 };
+      }
+      const base = good.find(p => p.bpm) || {};
+      const levels = {}; for (const d of DIFFS) levels[d] = AutoChart.level(charts[4][d], buf.duration, base.bpm || (song && song.bpm) || 120);
+      const durMs = (good.find(p => p.durMs) || {}).durMs;
+      if (durMs && Math.abs(durMs - buf.duration * 1000) > 1500) gToast(`음원 길이(${fmtT(buf.duration)})가 채보에 적힌 길이(${fmtT(durMs/1000)})와 달라요. 다른 음원 파일이면 싱크가 안 맞을 수 있어요.`, 6000);
+      let hsh = 0; for (const ch of ADD.audio.name + ADD.audio.size) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+      const id = 'add-' + hsh.toString(36);
+      bufCache[id] = buf; META[id] = { jacket: null, song: '#9aa4ff', ink: '#0a0c22' };
+      song = { id, title: '', artist: '', bpm: base.bpm ? Math.round(base.bpm * 10) / 10 : (song ? song.bpm : 0), beat0: base.bpm ? base.beat0 : (song ? song.beat0 : 0), duration: buf.duration, levels, charts, src: good.length ? src : null };
     }
+    const title = $('aTitle').value.trim(), artist = $('aArtist').value.trim();
+    if (title) song.title = title; if (!song.title) song.title = (ADD.audio ? ADD.audio.name : '새 곡').replace(/\.[^.]+$/, '');
+    song.artist = artist ? artist : (song.artist || (ADD.parsed.length ? '가져온 채보' : '자동 채보'));
+    if (ADD.thumb) {
+      const im = await loadImg(ADD.thumb.url);
+      if (im) { META[song.id] = { jacket: ADD.thumb.url, song: accentFrom(im), ink: '#0a0c22' }; ADD.thumb = null; }
+    }
+    delete bgCache[song.id];
     songs = songs.filter(x => x.id !== song.id); songs.push(song);
-    S.song = song.id; pop(); renderAll();
+    S.song = song.id;
+    pop(); if (topOv() === 'ovAdd') pop();
+    renderAll(); uiTick();
   } catch (err) {
     console.error(err);
-    loadUI('ERROR', '불러오지 못했어요', err && err.message && /[가-힣]/.test(err.message) ? err.message : '이 파일은 읽을 수 없는 형식이에요. mp3, wav, osz 파일로 시도해 주세요.');
-    setTimeout(() => { if (topOv() === 'ovLoad') pop(); }, 3500);
+    if (topOv() === 'ovLoad') pop();
+    $('aErr').textContent = err && err.message && /[가-힣]/.test(err.message) ? err.message : '음원을 읽지 못했어요. mp3, wav, ogg 파일인지 확인해 주세요.';
   }
 };
 
@@ -1494,7 +1674,8 @@ function loop(){
   const prog = clamp(t / R.song.duration, 0, 1);
   g.fillStyle = 'rgba(238,241,255,.1)'; g.fillRect(0, 0, W, 6); g.shadowColor = col; g.shadowBlur = 12; g.fillStyle = col; g.fillRect(0, 0, W*prog, 6); g.shadowBlur = 0;
   const px = W < 600 ? 14 : Math.min(32, W*0.025), narrow = W < 600;
-  g.textAlign = 'left'; g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 17 : 24, true); g.fillText(R.song.title, px, 42);
+  g.textAlign = 'left'; g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 17 : 24, true);
+  { const maxW = Math.max(80, (narrow ? W - 2*px - 220 : x0 - RW - px - 24)); let tt = R.song.title; if (g.measureText(tt).width > maxW) { while (tt.length > 1 && g.measureText(tt + '…').width > maxW) tt = tt.slice(0, -1); tt += '…'; } g.fillText(tt, px, 42); }
   const tag = `${R.diff} ${R.song.levels[R.diff]}`; g.font = FONT(12); const tw = g.measureText(tag).width + 26;
   g.fillStyle = col; path(px, 52, tw, 20, 8); g.fill(); g.fillStyle = R.ink; g.fillText(tag, px + 13, 66);
   g.fillStyle = '#8d96c4'; g.fillText(`${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`, px + tw + 8, 66);
