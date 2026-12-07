@@ -279,7 +279,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 <div class="ov" id="ovPause"><div class="mod sm cut-lg"><div class="cut-lg pz">
   <h3 class="tglow">PAUSED</h3>
   <div class="col" style="gap:18px">
-    <div class="sl"><div class="h"><label for="pSpd">노트 속도</label><b id="pvSpd"></b></div><input class="rr" type="range" id="pSpd" min="1" max="9" step="0.5"></div>
+    <div class="sl"><div class="h"><label for="pSpd">노트 속도</label><b id="pvSpd"></b></div><input class="rr" type="range" id="pSpd" min="1" max="9" step="0.1"></div>
     <div class="sl"><div class="h"><label for="pMv">음악 볼륨</label><b id="pvMv"></b></div><input class="rr" type="range" id="pMv" min="0" max="100" step="5"></div>
     <div class="sl"><div class="h"><label for="pHv">타격음 볼륨</label><b id="pvHv"></b></div><input class="rr" type="range" id="pHv" min="0" max="100" step="5"></div>
     <div class="sl"><div class="h"><label for="pBg">배경 썸네일 밝기</label><b id="pvBg"></b></div><input class="rr" type="range" id="pBg" min="0" max="90" step="5"></div>
@@ -302,7 +302,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <div class="mh"><div><p>SETTINGS</p><h3>설정</h3></div><button class="ibtn cut-sm" id="setClose" aria-label="설정 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="tabs" id="setTabs" role="tablist"><button class="on" data-p="pGame" role="tab">게임</button><button data-p="pSound" role="tab">소리</button><button data-p="pSync" role="tab">싱크</button><button data-p="pKey" role="tab">키</button></div>
   <div class="pane on" id="pGame">
-    <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.5"></div>
+    <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.1"></div>
     <div class="sl"><div class="h"><label for="judgeH">판정선 높이</label><b id="vJudge"></b></div><input class="rr" type="range" id="judgeH" min="8" max="30" step="1"></div>
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
@@ -485,7 +485,7 @@ const WHITE_LANE = { 4: [1,0,0,1], 6: [1,0,1,1,0,1] };
 const WIN = { P: .045, G: .09, D: .135 };
 const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
 const JCOL = j => j === 'PERFECT' ? (R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
-const HOT = { Digit1: ['spd', -0.5], Digit2: ['spd', 0.5], Digit3: ['vol', -10], Digit4: ['vol', 10] };
+const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
 const DIFFS = ['EASY','NORMAL','HARD','EXPERT'];
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
 const hasK = (s, k) => DIFFS.some(d => hasC(s, k, d));
@@ -659,7 +659,8 @@ const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k, v); s
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
-for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['speed','speed'],['pSpd','speed'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
+$('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target.value * 10) / 10);
+for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
@@ -1435,10 +1436,10 @@ function release(lane, ts){
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 700); }
 function adj(kind, d){
-  if (kind === 'spd') { setS('speed', clamp(+(S.speed + d).toFixed(1), 1, 9)); toast(`SPEED x${(+S.speed).toFixed(1)}`); }
+  if (kind === 'spd') { setS('speed', clamp(Math.round((S.speed + d) * 10) / 10, 1, 9)); toast(`SPEED x${(+S.speed).toFixed(1)}`); }
   else { setS('mv', clamp(S.mv + d, 0, 100)); toast(`MUSIC ${S.mv}`); }
 }
-$('spDn').onclick = () => adj('spd', -0.5); $('spUp').onclick = () => adj('spd', 0.5);
+$('spDn').onclick = () => adj('spd', -0.1); $('spUp').onclick = () => adj('spd', 0.1);
 $('mvDn').onclick = () => adj('vol', -10); $('mvUp').onclick = () => adj('vol', 10);
 
 /* ---------- input routing ---------- */
