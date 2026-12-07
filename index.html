@@ -136,6 +136,9 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .df .lv{display:flex;align-items:baseline;gap:4px;font:700 30px/1 "Chakra Petch",sans-serif}
 .df .lv i{font-style:normal;font-size:10px;color:var(--mute)}
 .df.none{opacity:.38;cursor:not-allowed;background:repeating-linear-gradient(135deg,rgb(238 241 255/.04) 0 8px,transparent 8px 16px)}
+.seg.hsGrid{display:grid;grid-template-columns:repeat(5,1fr)}
+.seg.hsGrid button{padding:9px 4px}
+@media (max-width:480px){.seg.hsGrid button{padding:9px 0;font-size:12px}}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
 .pan{padding:1px;background:var(--line)}
 .pan>div{background:var(--ps)}
@@ -315,7 +318,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="mv">음악 볼륨</label><b id="vMv"></b></div><input class="rr" type="range" id="mv" min="0" max="100" step="5"></div>
     <div class="sl"><div class="h"><label for="hv">타격음 볼륨</label><b id="vHv"></b></div><input class="rr" type="range" id="hv" min="0" max="100" step="5"></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">타격음</span>
-      <div class="seg" id="hsSeg"><button class="skew" data-h="off">끄기</button><button class="skew" data-h="tick">클릭</button><button class="skew" data-h="drum">드럼</button><button class="skew" data-h="clap">박수</button></div></div>
+      <div class="seg hsGrid" id="hsSeg"><button class="skew" data-h="off">끄기</button><button class="skew" data-h="tick">클릭</button><button class="skew" data-h="snap">스냅</button><button class="skew" data-h="kick">킥</button><button class="skew" data-h="drum">드럼</button><button class="skew" data-h="clap">박수</button><button class="skew" data-h="rim">림샷</button><button class="skew" data-h="metal">메탈</button><button class="skew" data-h="wood">우드</button><button class="skew" data-h="hat">하이햇</button></div></div>
   </div>
   <div class="pane" id="pSync">
     <div class="sl"><div class="h"><label for="off">싱크 보정</label><b id="vOff"></b></div><input class="rr" type="range" id="off" min="-200" max="200" step="5"></div>
@@ -467,7 +470,7 @@ const store = {
 };
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
-  hs: store.get('hs', 'tick'), hv: store.get('hv', 60), mv: store.get('mv', 90),
+  hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song'), mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
@@ -675,16 +678,69 @@ function ensureCtx(){
 }
 const lat = () => (actx.outputLatency || actx.baseLatency || 0);
 const hitBufs = {};
+// ---- hit sounds: synthesized once per type, then cached ----
+function rng(seed){ let x = seed >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1; }
+function biq(d, sr, type, f, q){ // RBJ biquad, in place
+  const w = 2*Math.PI*f/sr, c = Math.cos(w), al = Math.sin(w)/(2*q);
+  let b0, b1, b2; const a0 = 1 + al, a1 = -2*c, a2 = 1 - al;
+  if (type === 'hp') { b0 = (1+c)/2; b1 = -(1+c); b2 = (1+c)/2; }
+  else if (type === 'lp') { b0 = (1-c)/2; b1 = 1-c; b2 = (1-c)/2; }
+  else { b0 = al; b1 = 0; b2 = -al; }
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < d.length; i++) { const x = d[i], y = (b0*x + b1*x1 + b2*x2 - a1*y1 - a2*y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] = y; }
+  return d;
+}
+function noise(n, seed){ const r = rng(seed), d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = r(); return d; }
+const HIT_LEN = { tick: .045, snap: .16, kick: .26, drum: .3, clap: .28, rim: .07, metal: .5, wood: .12, hat: .07, ui: .03 };
+const HIT_GAIN = { tick: .8, snap: 1, kick: .75, drum: 1, clap: 1, rim: .85, metal: .7, wood: .9, hat: .7, ui: .5 };
 function makeHit(type){
-  const sr = actx.sampleRate, n = Math.floor(sr * (type === 'tick' ? 0.05 : type === 'ui' ? 0.03 : 0.14));
-  const b = actx.createBuffer(1, n, sr), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) {
-    const t = i / sr;
-    if (type === 'tick') d[i] = (Math.sin(2*Math.PI*1800*t)*0.6 + (Math.random()*2-1)*0.4) * Math.exp(-t*90);
-    else if (type === 'ui') d[i] = Math.sin(2*Math.PI*(2400 - t*20000)*t) * Math.exp(-t*120) * 0.5;
-    else if (type === 'drum') { const f = 60 + 160*Math.exp(-t*45); d[i] = Math.sin(2*Math.PI*f*t)*Math.exp(-t*28)*0.9 + (Math.random()*2-1)*Math.exp(-t*60)*0.35; }
-    else { let e = 0; for (const o of [0, 0.008, 0.016]) if (t >= o) e += Math.exp(-(t-o)*55); d[i] = (Math.random()*2-1) * e * 0.5; }
+  const sr = actx.sampleRate, n = Math.floor(sr * (HIT_LEN[type] || .15));
+  const b = actx.createBuffer(1, n, sr), d = b.getChannelData(0), T = i => i / sr;
+  const env = (t, a, k) => (t < a ? t / a : Math.exp(-(t - a) * k));
+  if (type === 'ui') { for (let i = 0; i < n; i++) { const t = T(i); d[i] = Math.sin(2*Math.PI*(2400 - t*20000)*t) * Math.exp(-t*120); } }
+  else if (type === 'tick') { // crisp click
+    const z = biq(noise(n, 7), sr, 'hp', 3500, .8);
+    for (let i = 0; i < n; i++) { const t = T(i); d[i] = Math.sin(2*Math.PI*2600*t)*env(t,.0005,140)*.6 + z[i]*env(t,.0003,220)*.7; }
+  } else if (type === 'snap') { // tight snare "탁"
+    const z = biq(biq(noise(n, 11), sr, 'hp', 1200, .7), sr, 'lp', 9000, .7);
+    let ph = 0;
+    for (let i = 0; i < n; i++) { const t = T(i), f = 185 + 120*Math.exp(-t*60); ph += 2*Math.PI*f/sr;
+      d[i] = Math.sin(ph)*env(t,.001,38)*.75 + z[i]*env(t,.0008,32)*.8 + (i < sr*.002 ? (1 - i/(sr*.002)) * .5 : 0); }
+  } else if (type === 'kick') { // punchy kick
+    const z = biq(noise(n, 3), sr, 'hp', 2000, .7); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = T(i), f = 48 + 170*Math.exp(-t*38); ph += 2*Math.PI*f/sr;
+      d[i] = Math.tanh(Math.sin(ph)*env(t,.0015,13)*2.2)*.8 + z[i]*env(t,.0003,300)*.4; }
+  } else if (type === 'drum') { // kick + snare layered
+    const z = biq(noise(n, 5), sr, 'bp', 2500, .6); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = T(i), f = 70 + 150*Math.exp(-t*40); ph += 2*Math.PI*f/sr;
+      d[i] = Math.tanh(Math.sin(ph)*env(t,.001,16)*1.8)*.6 + z[i]*env(t,.001,26)*.9; }
+  } else if (type === 'clap') { // layered bursts + room tail
+    const z = biq(biq(noise(n, 13), sr, 'bp', 1400, 1.1), sr, 'hp', 600, .7);
+    for (let i = 0; i < n; i++) { const t = T(i); let e = 0;
+      for (const o of [0, .011, .022]) if (t >= o) e += Math.exp(-(t-o)*160) * (t - o < .0006 ? (t-o)/.0006 : 1);
+      if (t >= .03) e += Math.exp(-(t-.03)*18) * .55;
+      d[i] = z[i] * e * 1.6; }
+  } else if (type === 'rim') { // rimshot
+    const z = biq(noise(n, 17), sr, 'bp', 3200, 2);
+    for (let i = 0; i < n; i++) { const t = T(i), e = env(t,.0004,75);
+      d[i] = (Math.sin(2*Math.PI*1720*t)*.5 + Math.sin(2*Math.PI*820*t)*.45) * e + z[i]*env(t,.0003,150)*.6; }
+  } else if (type === 'metal') { // metallic "캉"
+    const P = [[1, 1], [1.482, .7], [2.17, .55], [2.93, .4], [3.61, .3], [4.79, .2]], f0 = 980;
+    const z = biq(noise(n, 19), sr, 'hp', 5000, .7);
+    for (let i = 0; i < n; i++) { const t = T(i); let v = 0;
+      for (const [r, a] of P) v += Math.sin(2*Math.PI*f0*r*t) * a * Math.exp(-t*(7 + r*4));
+      d[i] = v * .45 * (t < .0008 ? t/.0008 : 1) + z[i]*env(t,.0002,200)*.5; }
+  } else if (type === 'wood') { // woodblock
+    for (let i = 0; i < n; i++) { const t = T(i);
+      d[i] = (Math.sin(2*Math.PI*1150*t)*.8 + Math.sin(2*Math.PI*1150*2.72*t)*.25) * env(t,.0005,55); }
+  } else if (type === 'hat') { // closed hi-hat
+    const z = biq(biq(noise(n, 23), sr, 'hp', 7000, .7), sr, 'bp', 10000, .8);
+    for (let i = 0; i < n; i++) d[i] = z[i] * env(T(i),.0003,70) * 2.2;
   }
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+  const k = pk > 0 ? .9 / pk * (HIT_GAIN[type] || 1) : 1;
+  for (let i = 0; i < n; i++) d[i] *= k;
+  const fo = Math.min(n, Math.floor(sr*.004)); for (let i = 0; i < fo; i++) d[n - 1 - i] *= i / fo; // no click at end
   return b;
 }
 function playBuf(type, vol){
