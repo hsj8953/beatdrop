@@ -1917,7 +1917,7 @@ function loop(){
     const n = R.notes[i], y = jy - (n.t - t) * pps;
     if (y < -H) break;
     if (n.j === 'MISS' && n.h === 0) continue;
-    const white = WHITE_LANE[k][n.l], nc = wing ? (white ? WP : WC) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
+    const white = WHITE_LANE[k][n.l], nc = wing ? (n.wc || (n.wc = Math.random() < .5 ? WP : WC)) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
     if (n.h > 0) {
       // long note = one solid bar from head to tail
       if (n.tailJ != null || n.j === 'MISS') continue;
