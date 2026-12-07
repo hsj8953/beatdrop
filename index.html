@@ -136,6 +136,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .df .lv{display:flex;align-items:baseline;gap:4px;font:700 30px/1 "Chakra Petch",sans-serif}
 .df .lv i{font-style:normal;font-size:10px;color:var(--mute)}
 .df.none{opacity:.38;cursor:not-allowed;background:repeating-linear-gradient(135deg,rgb(238 241 255/.04) 0 8px,transparent 8px 16px)}
+#gearSeg button{padding:9px 4px;white-space:nowrap}
 .seg.hsGrid{display:grid;grid-template-columns:repeat(5,1fr)}
 .seg.hsGrid button{padding:9px 4px}
 @media (max-width:480px){.seg.hsGrid button{padding:9px 0;font-size:12px}}
@@ -318,7 +319,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
     <div class="prev cut" id="prevBox" aria-hidden="true"><div class="pg"><div class="gap"></div><div class="nt" style="left:47px"></div><div class="nt" style="left:93px;background:var(--fg);animation-delay:-.7s"></div><div class="ln"></div><div class="keys"><i>D</i><i>F</i><i>J</i><i>K</i></div><div class="dim" id="prevDim"></div><em id="prevGapT"></em></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
-      <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
+      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button><button class="skew" data-g="song">메탈</button><button class="skew" data-g="red">레드</button><button class="skew" data-g="neon">심플</button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
       <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
@@ -482,7 +483,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song'), mode: store.get('mode', 'normal') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear2', 'wing'), mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -671,7 +672,7 @@ function syncSet(){
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
   renderKB();
 }
-const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k, v); syncSet(); };
+const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k === 'gear' ? 'gear2' : k, v); syncSet(); };
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
@@ -1477,7 +1478,7 @@ function addJudge(j, lane, dt){
     const c = JCOL(j);
     const lvl = j === 'PERFECT' ? 3 : j === 'GREAT' ? 2 : 1, acc = '#ff4fd8', rays = [];
     for (let i = 0, n = 6 + lvl*3; i < n; i++) rays.push({ a: Math.random()*Math.PI*2, len: .5 + Math.random()*(0.4 + lvl*.25), th: 1.5 + Math.random()*2.5, w: Math.random() < .5, c: Math.random() < .35 && lvl === 3 ? acc : c });
-    R.fx.push({ l: lane, t: now, c, acc, lvl, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays });
+    R.fx.push({ l: lane, t: now, c, acc, lvl, wing: S.gear === 'wing' && lvl > 1, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays });
     for (let i = 0, n = [0, 5, 9, 14][lvl]; i < n; i++) R.sparks.push({ l: lane, t: now, a: -Math.PI/2 + (Math.random()-0.5)*2.4, v: 180 + Math.random()*340, c: i % 3 === 0 ? '#ffffff' : (lvl === 3 && i % 3 === 1 ? acc : c), r: 2 + Math.random()*2.5, life: 380 + Math.random()*260 });
     if (R.fx.length > 24) R.fx.splice(0, R.fx.length - 24); if (R.sparks.length > 160) R.sparks.splice(0, R.sparks.length - 160);
   }
@@ -1562,12 +1563,12 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 /* ---------- render ---------- */
 const SH = 0, KEYH = 84;
 function geo(){
-  const k = R.keys, metal = S.gear !== 'neon', RW = metal ? (W < 520 ? 13 : 22) : 0;
-  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + 48, W*0.1);
+  const k = R.keys, wing = S.gear === 'wing', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : 0;
+  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : 48), W*0.1);
   let x0 = (W - GW)/2;
   if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
   const top = 84, kt = H - KEYH - 8, jy = Math.max(top + H*0.35, kt - S.jgap);
-  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal };
+  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing };
 }
 /* ---------- metal gear skin ---------- */
 const hexRgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1643,6 +1644,59 @@ function gearLayer(G){
   gearCache = { key, cv: cvs };
   return cvs;
 }
+/* ---------- neon wing gear skin ---------- */
+const WP = '#ff4fd8', WC = '#35d6ff';
+let wingCache = { key: '', cv: null };
+function wingPillar(c, side, G){
+  const { x0, top, kt, RW } = G, GW = G.k*G.lw, inner = side ? x0 + GW : x0, sg = side ? 1 : -1, out = inner + sg*RW, fl = RW*0.35;
+  c.beginPath(); c.moveTo(inner, top - 6); c.lineTo(inner + sg*RW*0.35, top - 26);
+  c.quadraticCurveTo(out + sg*fl, top - 22, out + sg*fl*0.6, top + 40);
+  c.quadraticCurveTo(out, top + 110, out, top + 180); c.lineTo(out, H); c.lineTo(inner, H); c.closePath();
+}
+function wingLayer(G){
+  const key = [W, H, DPR, G.k, G.lw, G.x0, G.jy, G.kt, G.RW, G.kh].join('|');
+  if (wingCache.key === key) return wingCache.cv;
+  const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+  const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const { k, lw, x0, top, kt, RW } = G, GW = k*lw, L = x0 - RW, Rr = x0 + GW + RW, wl = Math.min(70, lw*0.9);
+  // faint vertical text on the outer margins
+  c.save(); c.globalAlpha = .09; c.font = '700 24px "Chakra Petch",sans-serif'; c.fillStyle = '#ffcf5a';
+  for (const xx of [L - 30, Rr + 52]) { c.save(); c.translate(xx, top + 20); c.rotate(Math.PI/2); c.fillText('COMBO ×5    COMBO ×5    COMBO ×5    COMBO ×5', 0, 0); c.restore(); }
+  c.restore();
+  // wings flaring out at the bottom
+  let gr = c.createLinearGradient(0, kt - 170, 0, H); gr.addColorStop(0, 'rgba(255,79,216,0)'); gr.addColorStop(.65, WP); gr.addColorStop(1, '#ffb3ee');
+  c.fillStyle = gr; poly(c, [L - 2, kt - 180, L - 2, H, L - 2 - wl, H]); c.fill();
+  gr = c.createLinearGradient(0, kt - 170, 0, H); gr.addColorStop(0, 'rgba(53,214,255,0)'); gr.addColorStop(.65, WC); gr.addColorStop(1, '#b8f2ff');
+  c.fillStyle = gr; poly(c, [Rr + 2, kt - 180, Rr + 2, H, Rr + 2 + wl, H]); c.fill();
+  // body pillars
+  for (const sd of [0, 1]) {
+    wingPillar(c, sd, G); gr = c.createLinearGradient(sd ? Rr : L, 0, sd ? x0 + GW : x0, 0); gr.addColorStop(0, '#141838'); gr.addColorStop(1, '#232a5c');
+    c.fillStyle = gr; c.fill(); c.strokeStyle = 'rgba(160,170,255,.45)'; c.lineWidth = 1.2; c.stroke();
+  }
+  // lanes
+  c.clearRect(x0, top - 10, GW, kt - top + 10); c.fillStyle = '#000'; c.fillRect(x0, top - 10, GW, kt - top + 10);
+  c.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, top, 1, kt - top);
+  gr = c.createLinearGradient(x0, 0, x0 + GW, 0); gr.addColorStop(0, a2(WP, .5)); gr.addColorStop(1, a2(WC, .5)); c.fillStyle = gr; c.fillRect(x0, top - 10, GW, 1);
+  // key deck
+  gr = c.createLinearGradient(0, kt, 0, H); gr.addColorStop(0, '#1d2250'); gr.addColorStop(1, '#0d1030'); c.fillStyle = gr; c.fillRect(L, kt, Rr - L, H - kt);
+  c.fillStyle = 'rgba(160,170,255,.3)'; c.fillRect(L, kt, Rr - L, 1);
+  const ly = kt + 8 + Math.min(KEYH - 14, H - kt - 20) + 6;
+  if (ly < H - 2) { gr = c.createLinearGradient(L, 0, Rr, 0); gr.addColorStop(0, WP); gr.addColorStop(1, WC); c.shadowColor = WP; c.shadowBlur = 10; c.fillStyle = gr; c.fillRect(L, ly, Rr - L, 3); c.shadowBlur = 0; }
+  wingCache = { key, cv: cvs };
+  return cvs;
+}
+function star4(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); for (let q = 0; q < 8; q++) { const r2 = q % 2 ? r*.22 : r; c.lineTo(x + Math.cos(q*Math.PI/4 - Math.PI/2)*r2, y + Math.sin(q*Math.PI/4 - Math.PI/2)*r2); } c.closePath(); c.fill(); }
+// themed note: glossy rounded block with a white chevron row
+function wingNote(x, y, w, h, c){
+  g.fillStyle = a2(c, .28); g.beginPath(); g.roundRect(x - 3, y - 3, w + 6, h + 6, 6); g.fill();
+  const ng = g.createLinearGradient(0, y, 0, y + h); ng.addColorStop(0, mixC(c, '#ffffff', .6)); ng.addColorStop(.45, c); ng.addColorStop(1, mixC(c, '#000000', .3));
+  g.fillStyle = ng; g.beginPath(); g.roundRect(x, y, w, h, 4); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(x + 2, y + 2, w - 4, h * .32, 3); g.fill();
+  const n = Math.max(2, Math.round(w / 22)), cw = (w - 8) / n, cy = y + h * .62, ch = h * .26;
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+  for (let i = 0; i < n; i++) { const sx = x + 4 + i*cw; g.moveTo(sx + 2, cy + ch/2); g.lineTo(sx + cw/2, cy - ch/2); g.lineTo(sx + cw - 2, cy + ch/2); }
+  g.stroke();
+}
 function path(x, y, w, h, s){ g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w, y); g.lineTo(x + w - s, y + h); g.lineTo(x, y + h); g.closePath(); }
 function cutPath(x, y, w, h, c){ g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); }
 const a2 = (hex, a) => hex + Math.round(clamp(a, 0, 1)*255).toString(16).padStart(2, '0');
@@ -1654,7 +1708,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
-  const { k, lw, x0, jy, kt, top, pps, RW, metal } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
+  const { k, lw, x0, jy, kt, top, pps, RW, metal, wing } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
@@ -1689,7 +1743,7 @@ function loop(){
     g.globalAlpha = 1;
   }
   // side equalizers on the beat
-  for (let s = 0; s < 2; s++) {
+  if (!wing) for (let s = 0; s < 2; s++) {
     const ex = s ? x0 + GW + RW + 22 : x0 - RW - 32;
     for (let i = 0; i < 16; i++) { const v = (Math.sin(i*0.9 + t*7 + s)*0.5 + 0.5) * (0.35 + pulse*0.65); g.fillStyle = a2(col, i < 16*v ? .6 : .1); path(ex, jy - 16 - i*13, 10, 8, 3); g.fill(); }
   }
@@ -1697,7 +1751,18 @@ function loop(){
   // playfield
   const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - kt - 30 - SH));
   const G = { k, lw, x0, jy, kt, top, RW, gc, kh };
-  if (metal) {
+  if (wing) {
+    g.drawImage(wingLayer(G), 0, 0, W, H);
+    // neon side bars, breathing with the beat
+    const bx1 = x0 - RW - 14, bx2 = x0 + GW + RW + 9, yb0 = top + 60, yb1 = kt - 30;
+    g.shadowBlur = 12 + pulse*14;
+    let sb = g.createLinearGradient(0, yb0, 0, yb1); sb.addColorStop(0, '#9ff3ff'); sb.addColorStop(.5, '#ffffff'); sb.addColorStop(1, '#ff7be0');
+    g.shadowColor = '#ff7be0'; g.fillStyle = sb; poly(g, [bx1, yb0 + 14, bx1 + 5, yb0, bx1 + 5, yb1 - 14, bx1, yb1]); g.fill();
+    sb = g.createLinearGradient(0, yb0, 0, yb1); sb.addColorStop(0, '#ff7be0'); sb.addColorStop(.5, '#ffffff'); sb.addColorStop(1, '#9ff3ff');
+    g.shadowColor = '#9ff3ff'; g.fillStyle = sb; poly(g, [bx2, yb0, bx2 + 5, yb0 + 14, bx2 + 5, yb1, bx2, yb1 - 14]); g.fill(); g.shadowBlur = 0;
+    const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(col, .18 * pulse)); pg2.addColorStop(1, a2(col, 0));
+    g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
+  } else if (metal) {
     g.drawImage(gearLayer(G), 0, 0, W, H);
     const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(gc, .22 * pulse)); pg2.addColorStop(1, a2(gc, 0));
     g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
@@ -1765,9 +1830,18 @@ function loop(){
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - ex, by - 4, GW + ex*2, th + 8);
     const jg = g.createLinearGradient(0, by, 0, by + th);
     const jc = gc;
+    if (wing) {
+      const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, WP); hg2.addColorStop(.5, jc); hg2.addColorStop(1, WC);
+      g.shadowColor = jc; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.beginPath(); g.roundRect(x0, by, GW, th, th/2); g.fill(); g.shadowBlur = 0;
+      const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.55)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.4)');
+      g.fillStyle = sh2; g.beginPath(); g.roundRect(x0, by, GW, th, th/2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x0 + th/2, by + th/2 - 1, GW - th, 2);
+      for (let i = 1; i < k; i++) star4(g, x0 + i*lw, jy, 5 + pulse*3, 'rgba(255,255,255,.9)');
+    } else {
     jg.addColorStop(0, mixC(jc, '#ffffff', .45)); jg.addColorStop(.18, jc); jg.addColorStop(.55, mixC(jc, '#000000', .12)); jg.addColorStop(1, mixC(jc, '#000000', .5));
     g.shadowColor = jc; g.shadowBlur = 12 + pulse*10; g.fillStyle = jg; g.fillRect(x0 - ex, by, GW + ex*2, th); g.shadowBlur = 0;
     g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x0 - ex, by + 1, GW + ex*2, 2);
+    }
     for (let i = 0; i < k; i++) {
       const a = R.press[i] ? .55 : Math.max(0, 1 - (now - R.flash[i]) / 160) * .45;
       if (a > 0) { g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x0 + i*lw, by, lw, th); }
@@ -1786,16 +1860,25 @@ function loop(){
       if (n.tailJ != null || n.j === 'MISS') continue;
       const ty = jy - (n.t + n.h - t) * pps, by0 = ty - nh/2, by1 = (n.hold ? jy : y) + nh/2;
       if (by1 < top || by0 > H + 20) continue;
-      const bx = metal ? x0 + n.l*lw + 2 : x, bw = metal ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+      const bx = metal || wing ? x0 + n.l*lw + 2 : x, bw = metal || wing ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
       g.fillStyle = a2(nc, n.hold ? .3 : .2); g.fillRect(bx - 3, by0 - 3, bw + 6, bh + 6);
       const hg = g.createLinearGradient(bx, 0, bx + bw, 0);
       hg.addColorStop(0, mixC(nc, '#000000', .35)); hg.addColorStop(.25, nc); hg.addColorStop(.5, mixC(nc, '#ffffff', .35)); hg.addColorStop(.75, nc); hg.addColorStop(1, mixC(nc, '#000000', .35));
-      g.globalAlpha = n.hold ? 1 : .88; g.fillStyle = hg; g.fillRect(bx, by0, bw, bh); g.globalAlpha = 1;
+      g.globalAlpha = n.hold ? 1 : .88; g.fillStyle = hg;
+      if (wing) { g.beginPath(); g.roundRect(bx, by0, bw, bh, 5); g.fill(); g.globalAlpha = 1;
+        g.save(); g.beginPath(); g.rect(bx, by0, bw, bh); g.clip(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 2; g.beginPath();
+        const step = 22, off = ((t * 90) % step);
+        for (let yy = by0 - step + off; yy < by0 + bh; yy += step) { g.moveTo(bx + 6, yy + 8); g.lineTo(bx + bw/2, yy); g.lineTo(bx + bw - 6, yy + 8); }
+        g.stroke(); g.restore();
+        g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(bx + 3, by0 + 2, bw - 6, 2); g.fillRect(bx + 3, by0 + bh - 4, bw - 6, 2);
+      } else g.fillRect(bx, by0, bw, bh);
+      g.globalAlpha = 1;
       continue;
     }
     if (n.j) continue;
     if (y > H + 20) continue;
-    if (metal) {
+    if (wing) wingNote(x0 + n.l*lw + 2, y - nh/2, lw - 4, nh, nc);
+    else if (metal) {
       const bx = x0 + n.l*lw + 2, bw = lw - 4, bh = nh - 2, by = y - bh/2;
       g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
       const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
@@ -1817,6 +1900,21 @@ function loop(){
       }
       if (p && kh > 22) { const sr = Math.min(kh, lw) * .32 * (1 + Math.max(0, 1 - (now - R.flash[i]) / 160) * .5), sx2 = cx, sy2 = cy; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(sx2, sy2); g.rotate(now / 900); g.shadowColor = gc; g.shadowBlur = 16; g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? sr*.18 : sr; g.lineTo(Math.cos(q*Math.PI/4)*rr, Math.sin(q*Math.PI/4)*rr); } g.closePath(); g.fill(); g.restore(); g.shadowBlur = 0; }
       else if (kh > 22) { g.fillStyle = p ? R.ink : 'rgba(255,255,255,.72)'; g.font = FONT(kh > 46 ? 18 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx, cy + 1); }
+    }
+  } else if (wing) {
+    const ky = kt + 8, kh2 = Math.min(KEYH - 14, H - ky - 12);
+    for (let i = 0; i < k; i++) {
+      const p = R.press[i], cx = x0 + i*lw + 3, cw = lw - 6, fl = Math.max(0, 1 - (now - R.flash[i]) / 160);
+      if (kh2 <= 10) break;
+      const kg = g.createLinearGradient(0, ky, 0, ky + kh2);
+      if (p) { kg.addColorStop(0, mixC(col, '#ffffff', .35)); kg.addColorStop(1, col); g.shadowColor = col; g.shadowBlur = 22; }
+      else { kg.addColorStop(0, '#2a2f5e'); kg.addColorStop(1, '#171b3e'); }
+      g.fillStyle = kg; g.beginPath(); g.roundRect(cx, ky, cw, kh2, 5); g.fill(); g.shadowBlur = 0;
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(cx + 5, ky + 1, cw - 10, 1);
+      const sr = Math.min(kh2, cw) * (p ? .24 + fl*.08 : .15);
+      if (p) { g.save(); g.shadowColor = '#ffffff'; g.shadowBlur = 14; star4(g, cx + cw/2, ky + kh2/2 - (kh2 > 44 ? 6 : 0), sr, '#ffffff'); g.restore(); }
+      else star4(g, cx + cw/2, ky + kh2/2 - (kh2 > 44 ? 6 : 0), sr, 'rgba(255,255,255,.5)');
+      if (kh2 > 44) { g.fillStyle = p ? 'rgba(10,12,34,.8)' : 'rgba(200,210,255,.45)'; g.font = FONT(10); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx + cw/2, ky + kh2 - 10); }
     }
   } else {
   // key caps
@@ -1841,9 +1939,9 @@ function loop(){
     cg.addColorStop(0, `rgba(255,255,255,${fade * .95})`); cg.addColorStop(.3, a2(f.c, fade * .75)); cg.addColorStop(1, a2(f.c, 0));
     g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI*2); g.fill();
     const sl = Math.min(1, p * 4), L = S2 * 1.15 * (1 - Math.pow(1 - sl, 3)), wd = S2 * .13 * Math.pow(fade, .7);
-    for (const ang of [f.rot + 0.72, f.rot - 0.72 + Math.PI]) {
+    for (const [bi, ang] of [[0, f.rot + 0.72], [1, f.rot - 0.72 + Math.PI]]) {
       g.save(); g.translate(cx, cy); g.rotate(ang);
-      g.fillStyle = a2(f.c, fade * .9); g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -wd*1.9); g.lineTo(L, 0); g.lineTo(0, wd*1.9); g.closePath(); g.fill();
+      g.fillStyle = a2(f.wing ? (bi ? WC : WP) : f.c, fade * .9); g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -wd*1.9); g.lineTo(L, 0); g.lineTo(0, wd*1.9); g.closePath(); g.fill();
       g.fillStyle = `rgba(255,255,255,${fade})`; g.beginPath(); g.moveTo(-L*.92, 0); g.lineTo(0, -wd*.7); g.lineTo(L*.92, 0); g.lineTo(0, wd*.7); g.closePath(); g.fill();
       g.restore();
     }
