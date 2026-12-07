@@ -274,6 +274,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="pSpd">노트 속도</label><b id="pvSpd"></b></div><input class="rr" type="range" id="pSpd" min="1" max="9" step="0.5"></div>
     <div class="sl"><div class="h"><label for="pMv">음악 볼륨</label><b id="pvMv"></b></div><input class="rr" type="range" id="pMv" min="0" max="100" step="5"></div>
     <div class="sl"><div class="h"><label for="pHv">타격음 볼륨</label><b id="pvHv"></b></div><input class="rr" type="range" id="pHv" min="0" max="100" step="5"></div>
+    <div class="sl"><div class="h"><label for="pBg">배경 썸네일 밝기</label><b id="pvBg"></b></div><input class="rr" type="range" id="pBg" min="0" max="60" step="5"></div>
   </div>
   <div class="bs">
     <button class="mbtn pri cut shine" id="pResume"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>계속하기</button>
@@ -296,6 +297,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.5"></div>
     <div class="sl"><div class="h"><label for="judgeH">판정선 높이</label><b id="vJudge"></b></div><input class="rr" type="range" id="judgeH" min="8" max="30" step="1"></div>
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
+    <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="60" step="5"></div>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
   </div>
@@ -393,7 +395,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'tick'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true) };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: store.get('bgDim', 30) };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -552,6 +554,8 @@ function syncSet(){
   set('pSpd', S.speed); $('pvSpd').textContent = 'x' + sp;
   set('pMv', S.mv); $('pvMv').textContent = S.mv;
   set('pHv', S.hv); $('pvHv').textContent = S.hv;
+  const bgTxt = S.bgDim ? S.bgDim + '%' : '끔';
+  set('bgDim', S.bgDim); $('vBg').textContent = bgTxt; set('pBg', S.bgDim); $('pvBg').textContent = bgTxt;
   for (const b of $('hsSeg').children) b.classList.toggle('on', b.dataset.h === S.hs);
   $('optShake').checked = S.shake; $('optFlash').checked = S.flash;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
@@ -562,7 +566,7 @@ const setS = (k, v) => { S[k] = v; store.set(k, v); syncSet(); };
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
-for (const [id, k] of [['speed','speed'],['pSpd','speed'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
+for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['speed','speed'],['pSpd','speed'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
 $('optFlash').onchange = e => setS('flash', e.target.checked);
@@ -989,6 +993,21 @@ $('file').onchange = async e => {
 };
 
 /* ---------- game ---------- */
+const bgCache = {};
+function loadImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+async function blurredJacket(id){
+  if (id in bgCache) return bgCache[id];
+  const src = meta(id).jacket; if (!src) return (bgCache[id] = null);
+  const im = await loadImg(src); if (!im) return (bgCache[id] = null);
+  // cheap, portable blur: shrink a lot, then scale back up with smoothing (twice)
+  const tiny = document.createElement('canvas'); tiny.width = tiny.height = 24;
+  const tc = tiny.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(im, 0, 0, 24, 24);
+  const mid = document.createElement('canvas'); mid.width = mid.height = 96;
+  const mc = mid.getContext('2d'); mc.imageSmoothingQuality = 'high'; mc.drawImage(tiny, 0, 0, 96, 96);
+  const big = document.createElement('canvas'); big.width = big.height = 384;
+  const bc = big.getContext('2d'); bc.imageSmoothingQuality = 'high'; bc.drawImage(mid, 0, 0, 384, 384);
+  return (bgCache[id] = big);
+}
 const cv = $('cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); }
@@ -999,6 +1018,7 @@ async function startGame(){
   ensureCtx(); $('btnGo').disabled = true;
   try {
     const buf = await fetchBuf(cur);
+    const bgImg = await blurredJacket(cur.id);
     if (topOv() === 'ovLoad') pop();
     const notes = cur.charts[S.keys][S.diff].map(([t, l, h]) => ({ t, l, h, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
@@ -1007,7 +1027,7 @@ async function startGame(){
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
-      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, col: meta(cur.id).song, ink: meta(cur.id).ink };
+      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
     show('game'); resize(); syncSet();
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); gain.gain.value = S.mv / 100;
@@ -1149,6 +1169,15 @@ function loop(){
   // background: night glow + perspective grid
   g.fillStyle = '#060816'; g.fillRect(0,0,W,H);
   const bt = (t - R.beat0) / R.beatLen, pulse = t > 0 ? Math.pow(1 - (bt - Math.floor(bt)), 3) : 0;
+  if (R.bgImg && S.bgDim > 0) {
+    const sc = Math.max(W, H) * (1.08 + pulse * 0.012);
+    g.globalAlpha = (S.bgDim / 100) * (0.88 + pulse * 0.12);
+    g.drawImage(R.bgImg, (W - sc) / 2, (H - sc) / 2, sc, sc);
+    g.globalAlpha = 1;
+    const vg = g.createRadialGradient(W/2, H/2, Math.min(W, H) * 0.2, W/2, H/2, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, 'rgba(6,8,22,0)'); vg.addColorStop(1, 'rgba(6,8,22,.75)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
   let gr = g.createRadialGradient(W/2, 0, 0, W/2, 0, Math.max(W, H)*0.7); gr.addColorStop(0, a2(col, .2 + pulse*.1)); gr.addColorStop(1, '#06081600');
   g.fillStyle = gr; g.fillRect(0,0,W,H);
   gr = g.createRadialGradient(W/2, H*1.1, 0, W/2, H*1.1, H*0.6); gr.addColorStop(0, a2(col, .16)); gr.addColorStop(1, '#06081600');
@@ -1260,7 +1289,7 @@ function loop(){
   const tag = `${R.diff} ${R.song.levels[R.diff]}`; g.font = FONT(12); const tw = g.measureText(tag).width + 26;
   g.fillStyle = col; path(px, 52, tw, 20, 8); g.fill(); g.fillStyle = R.ink; g.fillText(tag, px + 13, 66);
   g.fillStyle = '#8d96c4'; g.fillText(`${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`, px + tw + 8, 66);
-  g.textAlign = 'right'; const rx = W - px - 54;
+  g.textAlign = 'right'; const rx = W - px - 106;
   g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 22 : 30); g.fillText(score7(R.shownScore), rx, 44);
   g.fillStyle = col; g.font = FONT(14); g.fillText(acc.toFixed(2) + '%', rx, 64);
   if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1-f)*30), true); g.fillStyle = col; g.fillText(c, W/2, H*0.45); g.globalAlpha = 1; }
