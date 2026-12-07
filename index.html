@@ -117,6 +117,10 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
 .chips li{display:flex;align-items:center;gap:8px;padding:6px 16px;background:rgb(238 241 255/.07)}
 .chips span{font-size:12px;color:var(--mute)}.chips b{font:700 14px "Chakra Petch",sans-serif}
+.cact{display:flex;gap:8px;justify-content:center}
+.cact .tbtn{min-height:40px;font-size:13px}
+.cact .del:hover{background:var(--miss);color:#fff}
+.cact .del.arm{background:var(--miss);color:#fff;animation:gpulse 1s ease-in-out infinite}
 .seg{display:flex;gap:4px}
 .seg button{flex:1;padding:9px 16px;font:700 14px "Chakra Petch","Noto Sans KR",sans-serif;background:rgb(238 241 255/.05);color:var(--mute);transition:background .15s,color .15s}
 .seg button:hover{background:rgb(238 241 255/.1);color:var(--fg)}
@@ -277,7 +281,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="pSpd">노트 속도</label><b id="pvSpd"></b></div><input class="rr" type="range" id="pSpd" min="1" max="9" step="0.5"></div>
     <div class="sl"><div class="h"><label for="pMv">음악 볼륨</label><b id="pvMv"></b></div><input class="rr" type="range" id="pMv" min="0" max="100" step="5"></div>
     <div class="sl"><div class="h"><label for="pHv">타격음 볼륨</label><b id="pvHv"></b></div><input class="rr" type="range" id="pHv" min="0" max="100" step="5"></div>
-    <div class="sl"><div class="h"><label for="pBg">배경 썸네일 밝기</label><b id="pvBg"></b></div><input class="rr" type="range" id="pBg" min="0" max="60" step="5"></div>
+    <div class="sl"><div class="h"><label for="pBg">배경 썸네일 밝기</label><b id="pvBg"></b></div><input class="rr" type="range" id="pBg" min="0" max="90" step="5"></div>
   </div>
   <div class="bs">
     <button class="mbtn pri cut shine" id="pResume"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>계속하기</button>
@@ -302,7 +306,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
       <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
-    <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="60" step="5"></div>
+    <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
   </div>
@@ -377,7 +381,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 @media(max-width:520px){.txt{grid-template-columns:1fr}.drop{grid-template-columns:40px minmax(0,1fr) auto;padding:12px}}
 </style>
 <div class="ov" id="ovAdd"><div class="mod add cut-lg"><div class="cut-lg">
-  <div class="mh"><div><p>ADD SONG</p><h3>곡 추가</h3></div><button class="ibtn cut-sm" id="addClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mh"><div><p id="aEyebrow">ADD SONG</p><h3 id="aHead">곡 추가</h3></div><button class="ibtn cut-sm" id="addClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="drops">
     <div class="drop cut-sm" id="dAudio" role="button" tabindex="0"><span class="ic cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
       <span><b>음원<i>필수 · mp3 wav ogg</i></b><small id="dAudioT">눌러서 고르거나 파일을 끌어다 놓으세요</small></span><button class="x cut-sm" data-clear="audio" aria-label="음원 비우기">✕</button></div>
@@ -463,7 +467,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'tick'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: store.get('bgDim', 30), gear: store.get('gear', 'song') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -586,7 +590,8 @@ function renderSide(){
   const key = `${cur.id}`;
   const html = `<div class="jkw"><div class="jkb cut-lg"><div class="jki cut-lg">${jacketHTML(cur.id)}<span class="jtag" id="jtag"></span></div></div></div>
     <h2 class="tglow${cur.title.length > 20 ? ' long' : ''}" title="${esc(cur.title)}">${esc(cur.title)}</h2><p class="art">${esc(cur.artist)}</p>
-    <ul class="chips">${cur.bpm ? `<li class="skew"><span>BPM</span><b>${esc(cur.bpm)}</b></li>` : ''}<li class="skew"><span>길이</span><b>${fmtT(cur.duration)}</b></li><li class="skew"><span>노트</span><b id="chipN"></b></li></ul>`;
+    <ul class="chips">${cur.bpm ? `<li class="skew"><span>BPM</span><b>${esc(cur.bpm)}</b></li>` : ''}<li class="skew"><span>길이</span><b>${fmtT(cur.duration)}</b></li><li class="skew"><span>노트</span><b id="chipN"></b></li></ul>
+    ${cur.custom ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>곡 수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : ''}`;
   if (lastCenter !== key) { const c = $('center'); c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = key; }
   $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff] ?? '—'}`;
   $('chipN').textContent = n;
@@ -602,6 +607,18 @@ function renderSide(){
   ['keys','diff','song'].forEach(k => store.set(k, S[k]));
 }
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
+let delArm = 0;
+$('center').addEventListener('click', e => {
+  if (e.target.closest('#btnEdit')) { openEdit(cur); return; }
+  const del = e.target.closest('#btnDel'); if (!del) return;
+  if (Date.now() - delArm > 3000) { delArm = Date.now(); del.classList.add('arm'); del.querySelector('span').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (del.isConnected && Date.now() - delArm >= 3000) { del.classList.remove('arm'); del.querySelector('span').textContent = '삭제'; } }, 3100); return; }
+  delArm = 0;
+  const id = cur.id, title = cur.title;
+  songs = songs.filter(x => x.id !== id);
+  const m = META[id]; if (m && m.jacket && m.jacket.startsWith('blob:')) URL.revokeObjectURL(m.jacket);
+  delete META[id]; delete bufCache[id]; delete bgCache[id];
+  S.song = songs[0] ? songs[0].id : null; renderAll(); gToast(`"${title}"을(를) 목록에서 지웠어요.`);
+});
 $('list').addEventListener('click', e => {
   const b = e.target.closest('.si'); if (!b) return;
   if (b.id === 'addMine') { openAdd(); return; }
@@ -635,7 +652,7 @@ function syncSet(){
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
   renderKB();
 }
-const setS = (k, v) => { S[k] = v; store.set(k, v); syncSet(); };
+const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k, v); syncSet(); };
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
@@ -1100,7 +1117,8 @@ function accentFrom(img){
   return '#' + f(0) + f(8) + f(4);
 }
 /* ---------- 곡 추가 (음원 · 키별 난이도 채보 · 썸네일) ---------- */
-const ADD = { audio: null, oszAudio: null, thumb: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: 4, target: null };
+const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: 4, target: null };
+const dropThumb = () => { if (ADD.thumb && !ADD.thumb.keep) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; };
 function mapDiff(v){ v = String(v || '').toLowerCase(); if (/expert|insane|extreme|master|another|extra|ex\b|maximum|chaos/.test(v)) return 'EXPERT'; if (/hard|hyper/.test(v)) return 'HARD'; if (/normal|medium|standard/.test(v)) return 'NORMAL'; if (/easy|beginner|basic|light/.test(v)) return 'EASY'; return null; }
 function parseChartJSON(obj, fname){
   if (Array.isArray(obj) && obj.length && Array.isArray(obj[0])) {
@@ -1155,7 +1173,7 @@ function renderSlots(){
   }).join('');
 }
 function setDrop(kind){
-  if (kind === 'audio') { $('dAudio').classList.toggle('ok', !!ADD.audio); $('dAudioT').textContent = ADD.audio ? `${ADD.audio.name} · ${(ADD.audio.size/1048576).toFixed(1)}MB` : ADD.oszAudio ? `osz 안의 음원을 써요 (${ADD.oszAudio.name}) · 넣으면 이 파일로 바꿔요` : '눌러서 고르거나 파일을 끌어다 놓으세요'; }
+  if (kind === 'audio') { $('dAudio').classList.toggle('ok', !!ADD.audio); $('dAudio').classList.toggle('ok', !!(ADD.audio || ADD.keepAudio)); $('dAudioT').textContent = ADD.audio ? `${ADD.audio.name} · ${(ADD.audio.size/1048576).toFixed(1)}MB` : ADD.keepAudio ? `지금 음원 유지: ${ADD.keepAudio.name} · 바꾸려면 새 파일을 넣으세요` : ADD.oszAudio ? `osz 안의 음원을 써요 (${ADD.oszAudio.name}) · 넣으면 이 파일로 바꿔요` : '눌러서 고르거나 파일을 끌어다 놓으세요'; }
   if (kind === 'thumb') {
     $('dThumb').classList.toggle('ok', !!ADD.thumb);
     $('dThumbI').innerHTML = ADD.thumb ? `<img src="${ADD.thumb.url}" alt="">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
@@ -1202,11 +1220,25 @@ async function readOsz(file){
   if (!filled(ADD.tab)) ADD.tab = filled(4) ? 4 : 6;
 }
 function openAdd(){
-  if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url);
-  Object.assign(ADD, { audio: null, oszAudio: null, thumb: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: S.keys, target: null });
+  dropThumb();
+  Object.assign(ADD, { audio: null, oszAudio: null, keepAudio: null, editId: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: S.keys, target: null });
   $('aTitle').value = ''; $('aArtist').value = ''; delete $('aTitle').dataset.touched; $('aErr').textContent = ''; $('aAuto').checked = true;
+  $('aEyebrow').textContent = 'ADD SONG'; $('aHead').textContent = '곡 추가'; $('addGo').textContent = '추가하기';
   setDrop('audio'); setDrop('thumb'); renderSlots();
   push('ovAdd');
+}
+function openEdit(song){
+  if (!song || !song.custom) return;
+  openAdd();
+  ADD.editId = song.id; ADD.keepAudio = { name: song.audioName || '지금 음원' };
+  const raw = song.slotsRaw || { 4: {}, 6: {} };
+  ADD.slots = { 4: { ...raw[4] }, 6: { ...raw[6] } };
+  ADD.tab = hasK(song, S.keys) ? S.keys : (S.keys === 4 ? 6 : 4);
+  $('aAuto').checked = song.autoFill !== false;
+  $('aTitle').value = song.title; $('aTitle').dataset.touched = '1'; $('aArtist').value = song.artist || '';
+  const m = META[song.id]; if (m && m.jacket) ADD.thumb = { name: '지금 썸네일', url: m.jacket, keep: true };
+  $('aEyebrow').textContent = 'EDIT SONG'; $('aHead').textContent = '곡 수정'; $('addGo').textContent = '저장하기';
+  setDrop('audio'); setDrop('thumb'); renderSlots();
 }
 $('aTitle').addEventListener('input', () => { $('aTitle').dataset.touched = '1'; });
 $('aKeyTab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ADD.tab = +b.dataset.k; renderSlots(); });
@@ -1235,7 +1267,7 @@ for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['thumb', 'dThumb'
     $('aErr').textContent = '';
     files = [...files];
     if (kind === 'audio') { const f = files.find(x => /^audio\//.test(x.type) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(x.name)); if (!f) { $('aErr').textContent = '음원 칸에는 mp3, wav, ogg 파일을 넣어주세요.'; return; } ADD.audio = f; if (!$('aTitle').value) $('aTitle').value = f.name.replace(/\.[^.]+$/, ''); }
-    else { const f = files.find(x => /^image\//.test(x.type)); if (!f) { $('aErr').textContent = '썸네일 칸에는 jpg, png, webp 그림을 넣어주세요.'; return; } if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = { name: f.name, url: URL.createObjectURL(f) }; }
+    else { const f = files.find(x => /^image\//.test(x.type)); if (!f) { $('aErr').textContent = '썸네일 칸에는 jpg, png, webp 그림을 넣어주세요.'; return; } dropThumb(); ADD.thumb = { name: f.name, url: URL.createObjectURL(f) }; }
     setDrop(kind);
   };
   el.addEventListener('click', e => { if (e.target.closest('.x')) return; $(inp).click(); });
@@ -1247,19 +1279,20 @@ for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['thumb', 'dThumb'
 }
 document.querySelectorAll('#ovAdd .drop .x').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation(); const k = b.dataset.clear;
-  if (k === 'audio') ADD.audio = null; if (k === 'thumb') { if (ADD.thumb) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; }
+  if (k === 'audio') { if (ADD.audio) ADD.audio = null; else ADD.keepAudio = null; } if (k === 'thumb') dropThumb();
   setDrop(k);
 }));
 $('addClose').onclick = $('addCancel').onclick = () => pop();
 $('addGo').onclick = async () => {
   $('aErr').textContent = '';
   const auto = $('aAuto').checked, nFilled = filled(4) + filled(6);
-  if (!ADD.audio && !ADD.oszAudio) { $('aErr').textContent = '음원을 넣어주세요.'; return; }
+  if (!ADD.audio && !ADD.oszAudio && !ADD.keepAudio) { $('aErr').textContent = '음원을 넣어주세요.'; return; }
   if (!auto && !nFilled) { $('aErr').textContent = '채보가 하나도 없어요. 칸에 채보를 넣거나 "빈 칸은 자동 채보로 채우기"를 켜주세요.'; return; }
-  ensureCtx(); push('ovLoad'); loadUI('IMPORT', '곡 추가 중', '음원 읽는 중'); $('ldBar').style.width = '5%';
+  const editing = ADD.editId && songs.some(x => x.id === ADD.editId);
+  ensureCtx(); push('ovLoad'); loadUI(editing ? 'EDIT' : 'IMPORT', editing ? '곡 저장 중' : '곡 추가 중', '음원 읽는 중'); $('ldBar').style.width = '5%';
   try {
-    const bytes = ADD.audio ? await ADD.audio.arrayBuffer() : ADD.oszAudio.bytes.slice().buffer;
-    const buf = await actx.decodeAudioData(bytes);
+    const buf = ADD.audio ? await actx.decodeAudioData(await ADD.audio.arrayBuffer()) : ADD.oszAudio ? await actx.decodeAudioData(ADD.oszAudio.bytes.slice().buffer) : bufCache[ADD.editId];
+    if (!buf) throw new Error('음원을 다시 넣어주세요.');
     const charts = { 4: {}, 6: {} }, src = { 4: {}, 6: {} };
     for (const K of [4, 6]) for (const d of DIFFS) if (ADD.slots[K][d]) { charts[K][d] = ADD.slots[K][d].notes; src[K][d] = 'file'; }
     let autoR = null;
@@ -1273,17 +1306,24 @@ $('addGo').onclick = async () => {
     const levels = {}; for (const d of DIFFS) { const c = charts[4][d] || charts[6][d]; levels[d] = c && c.length ? AutoChart.level(c, buf.duration, bpm || 120) : null; }
     const durMs = (all.find(p => p.durMs) || {}).durMs;
     if (durMs && Math.abs(durMs - buf.duration * 1000) > 1500) gToast(`음원 길이(${fmtT(buf.duration)})가 채보에 적힌 길이(${fmtT(durMs/1000)})와 달라요. 다른 음원 파일이면 싱크가 안 맞을 수 있어요.`, 6000);
-    const srcName = ADD.audio ? ADD.audio.name + ADD.audio.size : ADD.oszAudio.name + ADD.oszAudio.bytes.length;
-    let hsh = 0; for (const ch of srcName + all.map(p => p.name).join()) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
-    const id = 'add-' + hsh.toString(36);
-    bufCache[id] = buf; META[id] = { jacket: null, song: '#9aa4ff', ink: '#0a0c22' };
-    const song = { id, title: $('aTitle').value.trim() || (ADD.audio ? ADD.audio.name : ADD.oszAudio.name).replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src };
-    if (ADD.thumb) { const im = await loadImg(ADD.thumb.url); if (im) { META[id] = { jacket: ADD.thumb.url, song: accentFrom(im), ink: '#0a0c22' }; ADD.thumb = null; } }
+    const audioName = ADD.audio ? ADD.audio.name : ADD.oszAudio ? ADD.oszAudio.name : ADD.keepAudio.name;
+    let id = ADD.editId;
+    if (!editing) { const srcName = ADD.audio ? ADD.audio.name + ADD.audio.size : ADD.oszAudio.name + ADD.oszAudio.bytes.length; let hsh = 0; for (const ch of srcName + all.map(p => p.name).join() + Date.now()) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0; id = 'add-' + hsh.toString(36); }
+    const oldMeta = META[id];
+    bufCache[id] = buf;
+    const song = { id, custom: true, title: $('aTitle').value.trim() || audioName.replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src,
+      audioName, autoFill: auto, slotsRaw: { 4: { ...ADD.slots[4] }, 6: { ...ADD.slots[6] } } };
+    if (ADD.thumb && ADD.thumb.keep && oldMeta) META[id] = oldMeta;
+    else if (ADD.thumb) { const im = await loadImg(ADD.thumb.url); META[id] = im ? { jacket: ADD.thumb.url, song: accentFrom(im), ink: '#0a0c22' } : { jacket: null, song: '#9aa4ff', ink: '#0a0c22' }; if (im) ADD.thumb = null; }
+    else META[id] = { jacket: null, song: '#9aa4ff', ink: '#0a0c22' };
+    if (oldMeta && oldMeta.jacket && oldMeta.jacket !== META[id].jacket && oldMeta.jacket.startsWith('blob:')) URL.revokeObjectURL(oldMeta.jacket);
+    if (ADD.thumb && ADD.thumb.keep) ADD.thumb = null;
     delete bgCache[id];
-    songs = songs.filter(x => x.id !== id); songs.push(song);
+    const at = songs.findIndex(x => x.id === id);
+    if (at >= 0) songs[at] = song; else songs.push(song);
     S.song = id; if (!hasK(song, S.keys)) S.keys = S.keys === 4 ? 6 : 4;
     pop(); if (topOv() === 'ovAdd') pop();
-    renderAll(); uiTick();
+    renderAll(); uiTick(); if (editing) gToast('곡을 수정했어요.', 2200);
   } catch (err) {
     console.error(err);
     if (topOv() === 'ovLoad') pop();
@@ -1298,13 +1338,12 @@ async function blurredJacket(id){
   if (id in bgCache) return bgCache[id];
   const src = meta(id).jacket; if (!src) return (bgCache[id] = null);
   const im = await loadImg(src); if (!im) return (bgCache[id] = null);
-  // cheap, portable blur: shrink a lot, then scale back up with smoothing (twice)
-  const tiny = document.createElement('canvas'); tiny.width = tiny.height = 24;
-  const tc = tiny.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(im, 0, 0, 24, 24);
-  const mid = document.createElement('canvas'); mid.width = mid.height = 96;
-  const mc = mid.getContext('2d'); mc.imageSmoothingQuality = 'high'; mc.drawImage(tiny, 0, 0, 96, 96);
-  const big = document.createElement('canvas'); big.width = big.height = 384;
-  const bc = big.getContext('2d'); bc.imageSmoothingQuality = 'high'; bc.drawImage(mid, 0, 0, 384, 384);
+  // light softening only (shrink a little, scale back up) so the picture stays recognisable
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const sm = document.createElement('canvas'); sm.width = 220; sm.height = Math.max(1, Math.round(220 * ih / iw));
+  const sc2 = sm.getContext('2d'); sc2.imageSmoothingQuality = 'high'; sc2.drawImage(im, 0, 0, sm.width, sm.height);
+  const big = document.createElement('canvas'); big.width = 880; big.height = Math.round(880 * ih / iw);
+  const bc = big.getContext('2d'); bc.imageSmoothingQuality = 'high'; bc.drawImage(sm, 0, 0, big.width, big.height);
   return (bgCache[id] = big);
 }
 const cv = $('cv'), g = cv.getContext('2d');
@@ -1465,7 +1504,7 @@ function gearLayer(G){
   c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 36; c.fillStyle = '#07070b'; c.fillRect(L0, capTop + RW, R1 - L0, H - capTop); c.shadowBlur = 0;
   // lane bed: see-through at the top, dark near the judge line
   let gr = c.createLinearGradient(0, capTop, 0, jy);
-  gr.addColorStop(0, 'rgba(4,5,10,.4)'); gr.addColorStop(.65, 'rgba(4,5,10,.82)'); gr.addColorStop(1, 'rgba(4,5,10,.95)');
+  gr.addColorStop(0, 'rgba(4,5,10,.22)'); gr.addColorStop(.55, 'rgba(4,5,10,.6)'); gr.addColorStop(1, 'rgba(4,5,10,.92)');
   c.clearRect(x0, capTop, GW, jy - capTop); c.fillStyle = gr; c.fillRect(x0, capTop, GW, jy - capTop);
   c.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, capTop, 1, jy - capTop);
   // judge zone glow (static part)
@@ -1542,22 +1581,25 @@ function loop(){
   g.fillStyle = '#060816'; g.fillRect(0,0,W,H);
   const bt = (t - R.beat0) / R.beatLen, pulse = t > 0 ? Math.pow(1 - (bt - Math.floor(bt)), 3) : 0;
   if (R.bgImg && S.bgDim > 0) {
-    const sc = Math.max(W, H) * (1.08 + pulse * 0.012);
-    g.globalAlpha = (S.bgDim / 100) * (0.88 + pulse * 0.12);
-    g.drawImage(R.bgImg, (W - sc) / 2, (H - sc) / 2, sc, sc);
+    const iw = R.bgImg.width, ih = R.bgImg.height, z = (1.03 + pulse * 0.01) * Math.max(W / iw, H / ih);
+    g.globalAlpha = (S.bgDim / 100) * (0.9 + pulse * 0.1);
+    g.drawImage(R.bgImg, (W - iw * z) / 2, (H - ih * z) / 2, iw * z, ih * z);
     g.globalAlpha = 1;
-    const vg = g.createRadialGradient(W/2, H/2, Math.min(W, H) * 0.2, W/2, H/2, Math.max(W, H) * 0.75);
-    vg.addColorStop(0, 'rgba(6,8,22,0)'); vg.addColorStop(1, 'rgba(6,8,22,.75)');
+    const vg = g.createRadialGradient(W/2, H/2, Math.min(W, H) * 0.35, W/2, H/2, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, 'rgba(6,8,22,0)'); vg.addColorStop(1, 'rgba(6,8,22,.45)');
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
-  let gr = g.createRadialGradient(W/2, 0, 0, W/2, 0, Math.max(W, H)*0.7); gr.addColorStop(0, a2(col, .2 + pulse*.1)); gr.addColorStop(1, '#06081600');
+  const pic = R.bgImg && S.bgDim > 0;
+  let gr = g.createRadialGradient(W/2, 0, 0, W/2, 0, Math.max(W, H)*0.7); gr.addColorStop(0, a2(col, (pic ? .06 : .2) + pulse*.1)); gr.addColorStop(1, '#06081600');
   g.fillStyle = gr; g.fillRect(0,0,W,H);
-  gr = g.createRadialGradient(W/2, H*1.1, 0, W/2, H*1.1, H*0.6); gr.addColorStop(0, a2(col, .16)); gr.addColorStop(1, '#06081600');
-  g.fillStyle = gr; g.fillRect(0,0,W,H);
-  const hy = H*0.55; g.strokeStyle = a2(col, .1); g.lineWidth = 1;
-  for (let i = -18; i <= 18; i++) { g.beginPath(); g.moveTo(W/2 + i*W*.025, hy); g.lineTo(W/2 + i*W*.25, H); g.stroke(); }
-  for (let q = 0; q < 10; q++) { const z = ((q + (t > 0 ? (t*0.6) % 1 : 0)) / 10), y = hy + (H - hy)*z*z; g.globalAlpha = z; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  g.globalAlpha = 1;
+  if (!pic) {
+    gr = g.createRadialGradient(W/2, H*1.1, 0, W/2, H*1.1, H*0.6); gr.addColorStop(0, a2(col, .16)); gr.addColorStop(1, '#06081600');
+    g.fillStyle = gr; g.fillRect(0,0,W,H);
+    const hy = H*0.55; g.strokeStyle = a2(col, .1); g.lineWidth = 1;
+    for (let i = -18; i <= 18; i++) { g.beginPath(); g.moveTo(W/2 + i*W*.025, hy); g.lineTo(W/2 + i*W*.25, H); g.stroke(); }
+    for (let q = 0; q < 10; q++) { const z = ((q + (t > 0 ? (t*0.6) % 1 : 0)) / 10), y = hy + (H - hy)*z*z; g.globalAlpha = z; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.globalAlpha = 1;
+  }
   // side equalizers on the beat
   for (let s = 0; s < 2; s++) {
     const ex = s ? x0 + GW + RW + 22 : x0 - RW - 32;
@@ -1572,7 +1614,7 @@ function loop(){
     const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(gc, .22 * pulse)); pg2.addColorStop(1, a2(gc, 0));
     g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
   } else {
-    g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
+    g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = pic ? 'rgba(6,8,22,.62)' : 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
     for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, jy - top); }
     g.fillStyle = a2(col, .5); g.fillRect(x0 - 2, top, 2, H - top); g.fillRect(x0 + GW, top, 2, H - top);
   }
