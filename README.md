@@ -18,6 +18,9 @@
 ## 기능
 
 - 4KEY / 6KEY, 곡마다 EASY · NORMAL · HARD · EXPERT 채보, 롱노트
+- 플레이 모드: **일반 모드**는 HP가 있어서 0이 되면 FAILED (기록 저장 안 함), **무적 모드**는 HP 없이 끝까지
+  - HP는 100에서 시작해요. PERFECT +0.6, GREAT +0.3, MISS는 EASY −4 · NORMAL −5 · HARD −6.5 · EXPERT −8 (롱노트 끝 놓침은 절반)
+  - 기어의 키 위 표시줄에 정확도가 나오고, 일반 모드는 그 아래 HP 바도 나와요 (30 아래면 빨갛게 깜빡임)
 - 판정 PERFECT(±45ms) · GREAT(±90ms) · GOOD(±135ms) · MISS, FAST/SLOW 표시
 - 100만 점 만점 점수, S+부터 D까지 랭크, FULL COMBO / ALL PERFECT
 - 결과 화면 타이밍 분포 그래프와 싱크 보정 추천

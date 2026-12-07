@@ -174,6 +174,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="col colL"><p class="lbl" id="listLbl">곡 목록</p><ul class="list" id="list"></ul></div>
     <div class="center" id="center"></div>
     <div class="col colR" style="gap:16px">
+      <div class="col" style="gap:8px"><p class="lbl">플레이 모드</p><div class="seg" id="modeSeg"><button class="skew" data-m="normal" title="HP가 0이 되면 실패해요">일반 모드</button><button class="skew" data-m="nofail" title="HP 없이 끝까지 칠 수 있어요">무적 모드</button></div></div>
       <div class="col" style="gap:8px"><p class="lbl">키 모드</p><div class="seg" id="keySeg"><button class="skew" data-k="4">4KEY</button><button class="skew" data-k="6">6KEY</button></div></div>
       <div class="col" style="gap:8px"><p class="lbl">난이도</p><div class="diffs" id="diffSeg"></div></div>
       <div class="pan best cut"><div class="cut" id="best"></div></div>
@@ -467,7 +468,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'tick'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song'), mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -595,6 +596,7 @@ function renderSide(){
   if (lastCenter !== key) { const c = $('center'); c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = key; }
   $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff] ?? '—'}`;
   $('chipN').textContent = n;
+  for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.m === S.mode);
   for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !hasK(cur, +b.dataset.k); b.title = b.disabled ? '이 곡에는 이 키 채보가 없어요' : ''; }
   $('diffSeg').innerHTML = DIFFS.map(d => !hasC(cur, S.keys, d) ? `<button class="df cut none" data-d="${d}" disabled aria-disabled="true"><span class="n"><b>${d}</b><small>채보 없음</small></span><span class="lv"><i>LV</i>—</span></button>` : `<button class="df cut${d===S.diff?' on glow':''}" data-d="${d}" role="radio" aria-checked="${d===S.diff}"><span class="n"><b>${d}</b><small>${cur.charts[S.keys][d].length} NOTES${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></span><span class="lv"><i>LV</i>${cur.levels[d]}</span></button>`).join('');
   const best = bestOf(cur.id);
@@ -604,7 +606,7 @@ function renderSide(){
     const b = bestOf(el.dataset.id), rb = el.querySelector('.rb'); rb.textContent = b ? b.rank : '—'; rb.className = 'rb cut-sm ' + rbClass(b && b.rank);
   }
   const on = $('list').querySelector('.si.on'); if (on && matchMedia('(min-width:961px)').matches) on.scrollIntoView({ block: 'nearest' });
-  ['keys','diff','song'].forEach(k => store.set(k, S[k]));
+  ['keys','diff','song','mode'].forEach(k => store.set(k, S[k]));
 }
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
 let delArm = 0;
@@ -625,6 +627,7 @@ $('list').addEventListener('click', e => {
   if (S.song === b.dataset.id && e.detail >= 2) { startGame(); return; }
   S.song = b.dataset.id; renderSide(); uiTick();
 });
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; renderSide(); uiTick(); });
 $('keySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.keys = +b.dataset.k; renderSide(); uiTick(); });
 $('diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.diff = b.dataset.d; renderSide(); uiTick(); });
 function moveSong(dir){ const i = songs.findIndex(s => s.id === S.song); S.song = songs[(i + dir + songs.length) % songs.length].id; renderSide(); uiTick(); }
@@ -1365,7 +1368,7 @@ async function startGame(){
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
-      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
+      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
     show('game'); resize(); syncSet();
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); gain.gain.value = S.mv / 100;
@@ -1381,9 +1384,16 @@ async function startGame(){
 function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.disconnect(); R.src = null; } }
 const songTime = () => actx.currentTime - R.t0 - lat() - S.offset/1000;
 
+const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8 };
 function addJudge(j, lane, dt){
+  if (R.failed) return;
   R.cnt[j]++; R.done++; R.wsum += JW[j];
   const now = performance.now();
+  if (R.mode === 'normal') {
+    const tail = lane == null && j === 'MISS';
+    R.hp = clamp(R.hp + (j === 'PERFECT' ? 0.6 : j === 'GREAT' ? 0.3 : j === 'GOOD' ? 0 : -(tail ? HP_MISS[R.diff] / 2 : HP_MISS[R.diff])), 0, 100);
+    if (R.hp <= 0) failRun();
+  }
   if (j === 'MISS') {
     if (R.combo >= 10 && S.shake) R.trauma = Math.min(1, R.trauma + 0.35);
     R.combo = 0; if (lane != null) R.miss[lane] = now;
@@ -1476,7 +1486,7 @@ const pUp = e => { if (!R) return; const l = R.touch.get(e.pointerId); if (l == 
 cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp);
 
 /* ---------- render ---------- */
-const KEYH = 84;
+const SH = 22, KEYH = 84 + SH;
 function geo(){
   const k = R.keys, metal = S.gear !== 'neon', RW = metal ? (W < 520 ? 13 : 22) : 0;
   const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), x0 = (W - lw*k)/2;
@@ -1489,7 +1499,7 @@ const mixC = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.
 const gearColor = () => S.gear === 'red' ? '#ff3344' : R.col;
 function poly(c, pts){ c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]); c.closePath(); }
 function padPts(i, G){
-  const { k, lw, x0, jy } = G, x = x0 + i*lw + 3, w = lw - 6, y = jy + 12, h = G.kh, ch = Math.min(10, w * 0.18), left = i < k / 2;
+  const { k, lw, x0, jy } = G, x = x0 + i*lw + 3, w = lw - 6, y = jy + 12 + SH, h = G.kh, ch = Math.min(10, w * 0.18), left = i < k / 2;
   return left ? [x + ch, y, x + w, y, x + w, y + h, x + ch, y + h, x, y + h - ch, x, y + ch]
               : [x, y, x + w - ch, y, x + w, y + ch, x + w, y + h - ch, x + w - ch, y + h, x, y + h];
 }
@@ -1535,9 +1545,11 @@ function gearLayer(G){
   gr = c.createLinearGradient(0, jy, 0, H); gr.addColorStop(0, mixC(gc, '#000000', .55)); gr.addColorStop(.25, mixC(gc, '#000000', .8)); gr.addColorStop(1, '#09090d');
   c.fillStyle = gr; c.fillRect(L0, jy + 3, R1 - L0, H - jy - 3);
   c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(L0, jy + 8, R1 - L0, 1);
+  c.fillStyle = 'rgba(0,0,0,.45)'; poly(c, [x0 + 14, jy + 10, x0 + GW - 14, jy + 10, x0 + GW - 6, jy + 18, x0 + GW - 14, jy + 8 + SH, x0 + 14, jy + 8 + SH, x0 + 6, jy + 18]); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x0 + 14, jy + 8 + SH, GW - 28, 1);
   for (let i = 0; i < k; i++) {
     const white = WHITE_LANE[k][i], pts = padPts(i, G);
-    const y0 = jy + 12, y1 = jy + 12 + G.kh;
+    const y0 = jy + 12 + SH, y1 = jy + 12 + SH + G.kh;
     gr = c.createLinearGradient(0, y0, 0, y1);
     if (white) { gr.addColorStop(0, '#4a4e5c'); gr.addColorStop(.5, '#2a2c36'); gr.addColorStop(1, '#15161c'); }
     else { gr.addColorStop(0, mixC(gc, '#000000', .3)); gr.addColorStop(.5, mixC(gc, '#000000', .55)); gr.addColorStop(1, mixC(gc, '#000000', .78)); }
@@ -1545,7 +1557,7 @@ function gearLayer(G){
     c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; poly(c, pts); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(pts[0] + 2, y0 + 1, lw - 18, 1);
   }
-  const ly = jy + 12 + G.kh + 6;
+  const ly = jy + 12 + SH + G.kh + 6;
   if (ly + 13 < H) {
     const pw = Math.min(96, GW * .4);
     c.fillStyle = '#0e0e14'; poly(c, [W/2 - pw/2 + 6, ly, W/2 + pw/2 - 6, ly, W/2 + pw/2, ly + 13, W/2 - pw/2, ly + 13]); c.fill();
@@ -1607,7 +1619,7 @@ function loop(){
   }
   g.save(); g.translate(sx, sy);
   // playfield
-  const kh = Math.max(0, Math.min(KEYH - 16, H - jy - 30));
+  const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - jy - 30 - SH));
   const G = { k, lw, x0, jy, top, RW, gc, kh };
   if (metal) {
     g.drawImage(gearLayer(G), 0, 0, W, H);
@@ -1667,7 +1679,7 @@ function loop(){
     const jl = g.createLinearGradient(0, jy - 4, 0, jy + 4); jl.addColorStop(0, mixC(gc, '#ffffff', .25)); jl.addColorStop(.5, '#ffffff'); jl.addColorStop(1, mixC(gc, '#000000', .2));
     g.shadowColor = gc; g.shadowBlur = 14 + pulse*12; g.fillStyle = jl; g.fillRect(x0 - RW*0.4, jy - 4, GW + RW*0.8, 7); g.shadowBlur = 0;
     for (let i = 0; i < k; i++) {
-      const pts = padPts(i, G), p = R.press[i], cx = x0 + i*lw + lw/2, cy = jy + 12 + kh/2;
+      const pts = padPts(i, G), p = R.press[i], cx = x0 + i*lw + lw/2, cy = jy + 12 + SH + kh/2;
       if (kh < 14) break;
       if (p) {
         const pgr = g.createLinearGradient(0, jy + 12, 0, jy + 12 + kh); pgr.addColorStop(0, mixC(gc, '#ffffff', .45)); pgr.addColorStop(1, gc);
@@ -1678,7 +1690,7 @@ function loop(){
   } else {
   g.shadowColor = col; g.shadowBlur = 16 + pulse*12; g.fillStyle = col; g.fillRect(x0, jy - 2, GW, 4); g.shadowBlur = 0;
   // key caps
-  const ky = jy + 8, kh = Math.min(KEYH - 10, H - ky - 6);
+  const ky = jy + 8 + SH, kh = Math.min(KEYH - 10 - SH, H - ky - 6);
   for (let i = 0; i < k; i++) {
     const p = R.press[i], cx = x0 + i*lw + 3, cw = lw - 6;
     if (kh <= 10) break;
@@ -1688,6 +1700,28 @@ function loop(){
   }
   }
   g.textBaseline = 'alphabetic';
+  // status strip above the keys: accuracy (+ HP bar in normal mode)
+  {
+    const sy = jy + 9, sx0 = x0 + 16, sw = GW - 32, accv = R.done ? R.wsum / R.done * 100 : 100, normal = R.mode === 'normal';
+    if (!metal) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x0 + 6, sy, GW - 12, SH - 2); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = FONT(normal ? 10 : 12); g.fillStyle = 'rgba(238,241,255,.55)';
+    const label = 'ACC ', val = accv.toFixed(2) + '%';
+    const lw2 = g.measureText(label).width; g.font = FONT(normal ? 11 : 13); const vw = g.measureText(val).width;
+    const tx = x0 + GW / 2 - (lw2 + vw) / 2, ty = sy + (normal ? 6 : (SH - 2) / 2);
+    g.textAlign = 'left'; g.font = FONT(normal ? 10 : 12); g.fillStyle = 'rgba(238,241,255,.55)'; g.fillText(label, tx, ty);
+    g.font = FONT(normal ? 11 : 13); g.fillStyle = '#ffffff'; g.fillText(val, tx + lw2, ty);
+    if (normal) {
+      R.hpShown += (R.hp - R.hpShown) * 0.2;
+      const by = sy + 12, bh = 4, hpv = clamp(R.hpShown, 0, 100) / 100, low = R.hp < 30;
+      g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(sx0, by, sw, bh);
+      const hc = R.hp >= 60 ? '#7cf29c' : R.hp >= 30 ? '#f5d76e' : '#ff5a6e';
+      g.globalAlpha = low ? 0.55 + 0.45 * Math.abs(Math.sin(now / 160)) : 1;
+      g.shadowColor = hc; g.shadowBlur = 6; g.fillStyle = hc; g.fillRect(sx0, by, sw * hpv, bh); g.shadowBlur = 0; g.globalAlpha = 1;
+      g.font = FONT(8); g.fillStyle = 'rgba(238,241,255,.5)'; g.textAlign = 'right'; g.fillText('HP', sx0 - 3, by + 2);
+    }
+    g.textBaseline = 'alphabetic';
+  }
   // hit fx
   R.fx = R.fx.filter(f => now - f.t < 340);
   for (const f of R.fx) {
@@ -1732,13 +1766,20 @@ function loop(){
   const px = W < 600 ? 14 : Math.min(32, W*0.025), narrow = W < 600;
   g.textAlign = 'left'; g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 17 : 24, true);
   { const maxW = Math.max(80, (narrow ? W - 2*px - 220 : x0 - RW - px - 24)); let tt = R.song.title; if (g.measureText(tt).width > maxW) { while (tt.length > 1 && g.measureText(tt + '…').width > maxW) tt = tt.slice(0, -1); tt += '…'; } g.fillText(tt, px, 42); }
-  const tag = `${R.diff} ${R.song.levels[R.diff]}`; g.font = FONT(12); const tw = g.measureText(tag).width + 26;
+  const tag = `${R.diff} ${R.song.levels[R.diff] ?? ''}${R.mode === 'nofail' ? ' · 무적' : ''}`; g.font = FONT(12); const tw = g.measureText(tag).width + 26;
   g.fillStyle = col; path(px, 52, tw, 20, 8); g.fill(); g.fillStyle = R.ink; g.fillText(tag, px + 13, 66);
   g.fillStyle = '#8d96c4'; g.fillText(`${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`, px + tw + 8, 66);
   g.textAlign = 'right'; const rx = W - px - 106;
   g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 22 : 30); g.fillText(score7(R.shownScore), rx, 44);
   g.fillStyle = col; g.font = FONT(14); g.fillText(acc.toFixed(2) + '%', rx, 64);
   if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1-f)*30), true); g.fillStyle = col; g.fillText(c, W/2, H*0.45); g.globalAlpha = 1; }
+  if (R.failed) {
+    const p = Math.min(1, (now - R.failT) / 500);
+    g.fillStyle = `rgba(20,0,6,${0.55 * p})`; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H * 0.42); const sc3 = 1.6 - 0.6 * backOut(p); g.scale(sc3, sc3); g.globalAlpha = p;
+    g.textAlign = 'center'; g.font = FONT(W < 600 ? 44 : 64, true); g.shadowColor = '#ff5a6e'; g.shadowBlur = 24; g.fillStyle = '#ff5a6e'; g.fillText('FAILED', 0, 0); g.shadowBlur = 0;
+    g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText('HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
+  }
   const lastN = R.notes[R.notes.length-1];
   if (!R.ended && (t > R.song.duration + 0.2 || (R.done >= R.total && (!lastN || t > lastN.t + lastN.h + 1.5)))) finish();
 }
@@ -1762,21 +1803,30 @@ $('pResume').onclick = togglePause;
 $('pRetry').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); startGame(); };
 $('pQuit').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); show('select'); renderAll(); };
 
+function failRun(){
+  if (R.failed) return;
+  R.failed = true; R.ended = true; R.failT = performance.now();
+  for (let l = 0; l < R.keys; l++) { R.holding[l] = null; R.press[l] = false; }
+  if (R.gain) { const t0 = actx.currentTime; R.gain.gain.cancelScheduledValues(t0); R.gain.gain.setValueAtTime(R.gain.gain.value, t0); R.gain.gain.linearRampToValueAtTime(0.0001, t0 + 1.2); }
+  const run = R;
+  setTimeout(() => { if (R === run && curScreen() === 'game') finish(); }, 1900);
+}
 /* ---------- result ---------- */
 let lastAvg = 0;
 function finish(){
   R.ended = true;
   const endSrc = R.src; R.src = null; setTimeout(() => { try { endSrc && endSrc.stop(); } catch(e){} }, 600);
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.wsum / R.total * 100;
-  const rank = acc >= 99 ? 'S+' : acc >= 95 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : 'D';
+  const rank = R.failed ? 'F' : acc >= 99 ? 'S+' : acc >= 95 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : 'D';
   const ap = R.cnt.PERFECT === R.total, fc = R.cnt.MISS === 0;
-  $('rHead').innerHTML = `${jacketHTML(R.song.id, 'cut-sm')}<div><p>RESULT</p><h1>${esc(R.song.title)}</h1><small>${R.keys}KEY · ${R.diff} Lv.${R.song.levels[R.diff]}</small></div>`;
+  $('rHead').innerHTML = `${jacketHTML(R.song.id, 'cut-sm')}<div><p>RESULT</p><h1>${esc(R.song.title)}</h1><small>${R.keys}KEY · ${R.diff} Lv.${R.song.levels[R.diff] ?? '—'} · ${R.mode === 'nofail' ? '무적 모드' : '일반 모드'}</small></div>`;
   $('rRank').innerHTML = rank === 'S+' ? 'S<sup>+</sup>' : rank;
-  $('rBadge').innerHTML = ap ? '<span class="badge skew shine">ALL PERFECT</span>' : fc ? '<span class="badge skew shine">FULL COMBO</span>' : '';
+  $('rBadge').innerHTML = R.failed ? '<span class="badge skew" style="background:var(--miss);color:#fff">FAILED</span>' : ap ? '<span class="badge skew shine">ALL PERFECT</span>' : fc ? '<span class="badge skew shine">FULL COMBO</span>' : '';
   $('rAcc').textContent = acc.toFixed(2) + '%';
   $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.total}</span>`;
   const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = store.get(key, null);
-  if (!prev || score > prev.score) { store.set(key, { score, rank }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
+  if (R.failed) { $('rNew').textContent = '실패한 판은 기록에 저장하지 않아요'; $('rNew').style.color = 'var(--mute)'; }
+  else if (!prev || score > prev.score) { store.set(key, { score, rank }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${j}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
