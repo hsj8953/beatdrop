@@ -319,7 +319,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
     <div class="prev cut" id="prevBox" aria-hidden="true"><div class="pg"><div class="gap"></div><div class="nt" style="left:47px"></div><div class="nt" style="left:93px;background:var(--fg);animation-delay:-.7s"></div><div class="ln"></div><div class="keys"><i>D</i><i>F</i><i>J</i><i>K</i></div><div class="dim" id="prevDim"></div><em id="prevGapT"></em></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
-      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button></div></div>
+      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button><button class="skew" data-g="blade">크림슨 블레이드</button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
       <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
@@ -483,7 +483,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -499,7 +499,7 @@ const meta = id => META[id] || META.mine;
 const WHITE_LANE = { 4: [1,0,0,1], 6: [1,0,1,1,0,1] };
 const WIN = { P: .045, G: .09, D: .135 };
 const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
-const JCOL = j => j === 'PERFECT' ? (R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
+const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
 const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
 const DIFFS = ['EASY','NORMAL','HARD','EXPERT'];
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
@@ -1475,11 +1475,11 @@ function addJudge(j, lane, dt){
   }
   R.judge = { j, t: now, dt };
   if (j !== 'MISS' && lane != null) {
-    const c = JCOL(j);
-    const lvl = j === 'PERFECT' ? 3 : j === 'GREAT' ? 2 : 1, acc = '#ff4fd8', rays = [];
+    const isBlade = S.gear === 'blade', c = isBlade && j === 'PERFECT' ? BR : JCOL(j);
+    const lvl = j === 'PERFECT' ? 3 : j === 'GREAT' ? 2 : 1, acc = isBlade ? '#ffffff' : '#ff4fd8', rays = [];
     for (let i = 0, n = 6 + lvl*3; i < n; i++) rays.push({ a: Math.random()*Math.PI*2, len: .5 + Math.random()*(0.4 + lvl*.25), th: 1.5 + Math.random()*2.5, w: Math.random() < .5, c: Math.random() < .35 && lvl === 3 ? acc : c });
-    R.fx.push({ l: lane, t: now, c, acc, lvl, wing: S.gear === 'wing' && lvl > 1, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays });
-    for (let i = 0, n = [0, 5, 9, 14][lvl]; i < n; i++) R.sparks.push({ l: lane, t: now, a: -Math.PI/2 + (Math.random()-0.5)*2.4, v: 180 + Math.random()*340, c: i % 3 === 0 ? '#ffffff' : (lvl === 3 && i % 3 === 1 ? acc : c), r: 2 + Math.random()*2.5, life: 380 + Math.random()*260 });
+    R.fx.push({ l: lane, t: now, c, acc, lvl, wing: S.gear === 'wing' && lvl > 1, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays, blade: isBlade, shards: isBlade ? Array.from({ length: [0, 5, 8, 12][lvl] }, (_, i) => ({ a: -Math.PI/2 + (Math.random() - .5) * 2.8, v: 160 + Math.random()*320, r: 2.5 + Math.random()*3, rot: Math.random()*6, spin: (Math.random() - .5) * 18, w: i % 3 === 0 })) : null });
+    for (let i = 0, n = isBlade ? [0, 2, 4, 6][lvl] : [0, 5, 9, 14][lvl]; i < n; i++) R.sparks.push({ l: lane, t: now, a: -Math.PI/2 + (Math.random()-0.5)*2.4, v: 180 + Math.random()*340, c: i % 3 === 0 ? '#ffffff' : (lvl === 3 && i % 3 === 1 ? acc : c), r: 2 + Math.random()*2.5, life: 380 + Math.random()*260 });
     if (R.fx.length > 24) R.fx.splice(0, R.fx.length - 24); if (R.sparks.length > 160) R.sparks.splice(0, R.sparks.length - 160);
   }
 }
@@ -1563,12 +1563,12 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 /* ---------- render ---------- */
 const SH = 0, KEYH = 84;
 function geo(){
-  const k = R.keys, wing = S.gear === 'wing', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : 0;
-  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : 48), W*0.1);
+  const k = R.keys, wing = S.gear === 'wing', blade = S.gear === 'blade', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : blade ? (W < 520 ? 14 : 24) : 0;
+  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : 48), W*0.1);
   let x0 = (W - GW)/2;
   if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
   const top = 84, kt = H - KEYH - 8, jy = Math.max(top + H*0.35, kt - S.jgap);
-  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing };
+  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing, blade };
 }
 /* ---------- metal gear skin ---------- */
 const hexRgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1685,6 +1685,65 @@ function wingLayer(G){
   wingCache = { key, cv: cvs };
   return cvs;
 }
+/* ---------- crimson blade gear skin ---------- */
+const BR = '#ff2a44';
+let bladeCache = { key: '', cv: null };
+function bladePillar(c, side, G){
+  const { x0, top, kt, RW } = G, GW = G.k*G.lw, inner = side ? x0 + GW : x0, s = side ? 1 : -1, out = inner + s*RW, fl = RW*0.42;
+  c.beginPath(); c.moveTo(inner, top + 10); c.lineTo(inner + s*RW*0.2, top - 34); c.lineTo(out + s*fl, top + 30); c.lineTo(out, top + 90);
+  c.lineTo(out, kt - 60); c.lineTo(out + s*fl*1.4, kt - 20); c.lineTo(out + s*fl*1.4, H); c.lineTo(inner, H); c.closePath();
+}
+function bladeLayer(G){
+  const key = [W, H, DPR, G.k, G.lw, G.x0, G.jy, G.kt, G.RW].join('|');
+  if (bladeCache.key === key) return bladeCache.cv;
+  const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+  const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const { k, lw, x0, top, kt, RW } = G, GW = k*lw, fl = RW*0.42*1.4, L = x0 - RW - fl, Rr = x0 + GW + RW + fl;
+  // body pillars
+  for (const sd of [0, 1]) {
+    bladePillar(c, sd, G);
+    const gr = c.createLinearGradient(sd ? Rr : L, 0, sd ? x0 + GW : x0, 0);
+    gr.addColorStop(0, '#050506'); gr.addColorStop(.35, '#2a2a31'); gr.addColorStop(.6, '#0f0f13'); gr.addColorStop(1, '#1d1d23');
+    c.fillStyle = gr; c.fill(); c.strokeStyle = 'rgba(255,80,100,.5)'; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = 'rgba(255,42,68,.8)';
+    for (let q = 0; q < 3; q++) { const yy = top + 120 + q*14, xx = sd ? x0 + GW + RW*0.62 : x0 - RW*0.62 - 4; poly(c, sd ? [xx, yy, xx + 4, yy - 4, xx + 4, yy + 2, xx, yy + 6] : [xx + 4, yy, xx, yy - 4, xx, yy + 2, xx + 4, yy + 6]); c.fill(); }
+  }
+  // lanes
+  c.clearRect(x0, top - 10, GW, kt - top + 10); c.fillStyle = '#000'; c.fillRect(x0, top - 10, GW, kt - top + 10);
+  c.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, top, 1, kt - top);
+  c.fillStyle = a2(BR, .45); c.fillRect(x0, top - 10, GW, 1);
+  // key deck
+  const gr = c.createLinearGradient(0, kt, 0, H); gr.addColorStop(0, '#1c1c22'); gr.addColorStop(1, '#0a0a0d');
+  c.fillStyle = gr; c.fillRect(x0 - RW - 10, kt, GW + 2*RW + 20, H - kt);
+  c.shadowColor = BR; c.shadowBlur = 10; c.fillStyle = BR; c.fillRect(x0 - RW - 10, kt, GW + 2*RW + 20, 2); c.shadowBlur = 0;
+  bladeCache = { key, cv: cvs };
+  return cvs;
+}
+// themed hit fx: katana slash + shards + flattened shockwave
+function bladeFx(f, cx, cy, lw, now){
+  const p = (now - f.t) / f.dur, fade = 1 - p, S2 = lw * f.sz;
+  // impact pillar of light in the lane
+  if (p < .3) { const a = 1 - p/.3, pg = g.createLinearGradient(0, cy, 0, cy - S2*2.4); pg.addColorStop(0, `rgba(255,255,255,${a*.8})`); pg.addColorStop(.3, a2(BR, a*.5)); pg.addColorStop(1, a2(BR, 0)); g.fillStyle = pg; g.fillRect(cx - lw*0.42, cy - S2*2.4, lw*0.84, S2*2.4); }
+  // main slash (long, thin, tapered lens)
+  const sl = Math.min(1, p * 5), L = S2 * (0.85 + f.lvl*0.2) * (1 - Math.pow(1 - sl, 3)), wd = S2 * .09 * Math.pow(fade, .6);
+  const cut = (ang, len, w, colr) => {
+    g.save(); g.translate(cx, cy); g.rotate(ang);
+    g.fillStyle = a2(colr, fade); g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -w*3.2, len, 0); g.quadraticCurveTo(0, w*3.2, -len, 0); g.fill();
+    g.fillStyle = `rgba(255,255,255,${fade})`; g.beginPath(); g.moveTo(-len*.94, 0); g.quadraticCurveTo(0, -w*1.1, len*.94, 0); g.quadraticCurveTo(0, w*1.1, -len*.94, 0); g.fill();
+    g.restore();
+  };
+  cut(f.rot, L, wd, BR);
+  if (f.lvl === 3) { const sl2 = Math.min(1, Math.max(0, p - .06) * 5); cut(f.rot - 0.62, S2 * 1.05 * (1 - Math.pow(1 - sl2, 3)), wd * .8, '#ff8a9a'); }
+  // flattened shockwave
+  g.strokeStyle = a2(BR, fade * .9); g.lineWidth = 3 * fade + .5; g.beginPath(); g.ellipse(cx, cy, S2 * (0.3 + 0.9*(1 - Math.pow(1 - p, 3))), S2 * (0.08 + 0.22*(1 - Math.pow(1 - p, 3))), 0, 0, Math.PI*2); g.stroke();
+  // shards
+  const dt = (now - f.t) / 1000;
+  for (const sh of f.shards) {
+    const x = cx + Math.cos(sh.a) * sh.v * dt, y = cy + Math.sin(sh.a) * sh.v * dt + 700*dt*dt, r = sh.r * (0.6 + 0.4*fade);
+    g.save(); g.translate(x, y); g.rotate(sh.rot + dt * sh.spin); g.fillStyle = sh.w ? `rgba(255,255,255,${fade})` : a2(BR, fade);
+    g.beginPath(); g.moveTo(0, -r*1.6); g.lineTo(r*.7, r*.8); g.lineTo(-r*.7, r*.5); g.closePath(); g.fill(); g.restore();
+  }
+}
 function star4(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); for (let q = 0; q < 8; q++) { const r2 = q % 2 ? r*.22 : r; c.lineTo(x + Math.cos(q*Math.PI/4 - Math.PI/2)*r2, y + Math.sin(q*Math.PI/4 - Math.PI/2)*r2); } c.closePath(); c.fill(); }
 function path(x, y, w, h, s){ g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w, y); g.lineTo(x + w - s, y + h); g.lineTo(x, y + h); g.closePath(); }
 function cutPath(x, y, w, h, c){ g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); }
@@ -1697,7 +1756,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
-  const { k, lw, x0, jy, kt, top, pps, RW, metal, wing } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
+  const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
@@ -1732,7 +1791,7 @@ function loop(){
     g.globalAlpha = 1;
   }
   // side equalizers on the beat
-  if (!wing) for (let s = 0; s < 2; s++) {
+  if (!wing && !blade) for (let s = 0; s < 2; s++) {
     const ex = s ? x0 + GW + RW + 22 : x0 - RW - 32;
     for (let i = 0; i < 16; i++) { const v = (Math.sin(i*0.9 + t*7 + s)*0.5 + 0.5) * (0.35 + pulse*0.65); g.fillStyle = a2(col, i < 16*v ? .6 : .1); path(ex, jy - 16 - i*13, 10, 8, 3); g.fill(); }
   }
@@ -1740,7 +1799,16 @@ function loop(){
   // playfield
   const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - kt - 30 - SH));
   const G = { k, lw, x0, jy, kt, top, RW, gc, kh };
-  if (wing) {
+  if (blade) {
+    g.drawImage(bladeLayer(G), 0, 0, W, H);
+    // red neon slits inside the pillars, pulsing on the beat
+    g.shadowColor = BR; g.shadowBlur = 10 + pulse*14; g.fillStyle = BR;
+    const s1 = x0 - RW*0.5 - 2, s2 = x0 + GW + RW*0.5 - 2, ya = top + 70, yb = kt - 68;
+    poly(g, [s1, ya, s1 + 4, ya - 12, s1 + 4, yb - 12, s1, yb]); g.fill();
+    poly(g, [s2, ya - 12, s2 + 4, ya, s2 + 4, yb, s2, yb - 12]); g.fill(); g.shadowBlur = 0;
+    const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(BR, .2 * pulse)); pg2.addColorStop(1, a2(BR, 0));
+    g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
+  } else if (wing) {
     g.drawImage(wingLayer(G), 0, 0, W, H);
     // neon side bars, breathing with the beat
     const bx1 = x0 - RW - 14, bx2 = x0 + GW + RW + 9, yb0 = top + 60, yb1 = kt - 30;
@@ -1793,7 +1861,7 @@ function loop(){
     let ry = cy + 4;
     if (normal) {
       R.hpShown += (R.hp - R.hpShown) * 0.2;
-      const hpv = clamp(R.hpShown, 0, 100) / 100, low = R.hp < 30, hc = low ? '#ff5a6e' : R.hp < 60 ? '#f5d76e' : (metal ? gc : col);
+      const hpv = clamp(R.hpShown, 0, 100) / 100, low = R.hp < 30, hc = low ? '#ff5a6e' : R.hp < 60 ? '#f5d76e' : gc;
       g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(bx - 2, cy - 5, bw + 4, 10);
       g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(bx, cy - 3, bw, 6);
       g.globalAlpha = low ? 0.55 + 0.45 * Math.abs(Math.sin(now / 160)) : 0.95;
@@ -1819,7 +1887,13 @@ function loop(){
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - ex, by - 4, GW + ex*2, th + 8);
     const jg = g.createLinearGradient(0, by, 0, by + th);
     const jc = gc;
-    if (wing) {
+    if (blade) {
+      const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, '#8a0718'); hg2.addColorStop(.5, BR); hg2.addColorStop(1, '#8a0718');
+      g.shadowColor = BR; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
+      const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.5)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.45)');
+      g.fillStyle = sh2; g.fillRect(x0, by, GW, th); g.fillStyle = 'rgba(255,220,226,.55)'; g.fillRect(x0, by + 1, GW, 2);
+      g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 1; i < k; i++) poly(g, [x0 + i*lw, by - 3, x0 + i*lw + 4, jy, x0 + i*lw, by + th + 3, x0 + i*lw - 4, jy]), g.fill();
+    } else if (wing) {
       const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, WP); hg2.addColorStop(.5, jc); hg2.addColorStop(1, WC);
       g.shadowColor = jc; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
       const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.55)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.4)');
@@ -1843,13 +1917,13 @@ function loop(){
     const n = R.notes[i], y = jy - (n.t - t) * pps;
     if (y < -H) break;
     if (n.j === 'MISS' && n.h === 0) continue;
-    const white = WHITE_LANE[k][n.l], nc = white ? '#eef1ff' : col, x = x0 + n.l*lw + 4, w = lw - 8;
+    const white = WHITE_LANE[k][n.l], nc = white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
     if (n.h > 0) {
       // long note = one solid bar from head to tail
       if (n.tailJ != null || n.j === 'MISS') continue;
       const ty = jy - (n.t + n.h - t) * pps, by0 = ty - nh/2, by1 = (n.hold ? jy : y) + nh/2;
       if (by1 < top || by0 > H + 20) continue;
-      const bx = metal || wing ? x0 + n.l*lw + 2 : x, bw = metal || wing ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+      const bx = metal || wing || blade ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
       g.fillStyle = a2(nc, n.hold ? .3 : .2); g.fillRect(bx - 3, by0 - 3, bw + 6, bh + 6);
       const hg = g.createLinearGradient(bx, 0, bx + bw, 0);
       hg.addColorStop(0, mixC(nc, '#000000', .35)); hg.addColorStop(.25, nc); hg.addColorStop(.5, mixC(nc, '#ffffff', .35)); hg.addColorStop(.75, nc); hg.addColorStop(1, mixC(nc, '#000000', .35));
@@ -1860,7 +1934,7 @@ function loop(){
     }
     if (n.j) continue;
     if (y > H + 20) continue;
-    if (metal || wing) {
+    if (metal || wing || blade) {
       const bx = x0 + n.l*lw + 2, bw = lw - 4, bh = nh - 2, by = y - bh/2;
       g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
       const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
@@ -1882,6 +1956,18 @@ function loop(){
       }
       if (p && kh > 22) { const sr = Math.min(kh, lw) * .32 * (1 + Math.max(0, 1 - (now - R.flash[i]) / 160) * .5), sx2 = cx, sy2 = cy; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(sx2, sy2); g.rotate(now / 900); g.shadowColor = gc; g.shadowBlur = 16; g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? sr*.18 : sr; g.lineTo(Math.cos(q*Math.PI/4)*rr, Math.sin(q*Math.PI/4)*rr); } g.closePath(); g.fill(); g.restore(); g.shadowBlur = 0; }
       else if (kh > 22) { g.fillStyle = p ? R.ink : 'rgba(255,255,255,.72)'; g.font = FONT(kh > 46 ? 18 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx, cy + 1); }
+    }
+  } else if (blade) {
+    const ky = kt + 8, kh2 = Math.min(KEYH - 14, H - ky - 12);
+    for (let i = 0; i < k; i++) {
+      const p = R.press[i], x = x0 + i*lw + 3, w = lw - 6, c = 8;
+      if (kh2 <= 10) break;
+      poly(g, [x + c, ky, x + w, ky, x + w, ky + kh2 - c, x + w - c, ky + kh2, x, ky + kh2, x, ky + c]);
+      const kg = g.createLinearGradient(0, ky, 0, ky + kh2);
+      if (p) { kg.addColorStop(0, '#ff7486'); kg.addColorStop(1, BR); g.shadowColor = BR; g.shadowBlur = 22; } else { kg.addColorStop(0, '#2b2b33'); kg.addColorStop(1, '#141418'); }
+      g.fillStyle = kg; g.fill(); g.shadowBlur = 0; g.strokeStyle = p ? '#ffb3bf' : 'rgba(255,80,100,.35)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = p ? '#ffffff' : 'rgba(255,42,68,.85)'; poly(g, [x + w/2 - 12, ky + kh2 - 14, x + w/2 + 12, ky + kh2 - 14, x + w/2 + 8, ky + kh2 - 10, x + w/2 - 8, ky + kh2 - 10]); g.fill();
+      if (kh2 > 30) { g.fillStyle = p ? '#2a0008' : 'rgba(255,255,255,.7)'; g.font = FONT(kh2 > 50 ? 16 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), x + w/2, ky + kh2/2 - 3); }
     }
   } else if (wing) {
     const ky = kt + 8, kh2 = Math.min(KEYH - 14, H - ky - 12);
@@ -1915,6 +2001,7 @@ function loop(){
   R.fx = R.fx.filter(f => now - f.t < f.dur);
   g.globalCompositeOperation = 'lighter';
   for (const f of R.fx) {
+    if (f.blade) { bladeFx(f, x0 + f.l*lw + lw/2, jy, lw, now); continue; }
     const p = (now - f.t) / f.dur, cx = x0 + f.l*lw + lw/2, cy = jy, e = 1 - Math.pow(1 - p, 3), S2 = lw * f.sz, fade = 1 - p;
     if (p < .35) { g.fillStyle = `rgba(255,255,255,${(1 - p/.35) * .7})`; g.fillRect(x0 + f.l*lw + 2, cy - nhJ*0.5, lw - 4, nhJ); }
     const cr = S2 * (0.45 + 0.75*e), cg = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
