@@ -1739,7 +1739,7 @@ function loop(){
   const nhJ = Math.max(20, Math.min(28, lw*0.3));
   // judgement line: thick bar in the gear/song colour (DJMAX style), drawn under the notes
   {
-    const th = Math.round(Math.max(14, Math.min(22, nhJ))), by = jy - th/2, ex = metal ? RW*0.25 : 0;
+    const th = Math.round(Math.max(12, nhJ * 0.72)), by = jy - th/2, ex = metal ? RW*0.25 : 0;
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - ex, by - 4, GW + ex*2, th + 8);
     const jg = g.createLinearGradient(0, by, 0, by + th);
     const jc = gc;
