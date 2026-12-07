@@ -1686,17 +1686,6 @@ function wingLayer(G){
   return cvs;
 }
 function star4(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); for (let q = 0; q < 8; q++) { const r2 = q % 2 ? r*.22 : r; c.lineTo(x + Math.cos(q*Math.PI/4 - Math.PI/2)*r2, y + Math.sin(q*Math.PI/4 - Math.PI/2)*r2); } c.closePath(); c.fill(); }
-// themed note: glossy rounded block with a white chevron row
-function wingNote(x, y, w, h, c){
-  g.fillStyle = a2(c, .28); g.beginPath(); g.roundRect(x - 3, y - 3, w + 6, h + 6, 6); g.fill();
-  const ng = g.createLinearGradient(0, y, 0, y + h); ng.addColorStop(0, mixC(c, '#ffffff', .6)); ng.addColorStop(.45, c); ng.addColorStop(1, mixC(c, '#000000', .3));
-  g.fillStyle = ng; g.beginPath(); g.roundRect(x, y, w, h, 4); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(x + 2, y + 2, w - 4, h * .32, 3); g.fill();
-  const n = Math.max(2, Math.round(w / 22)), cw = (w - 8) / n, cy = y + h * .62, ch = h * .26;
-  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
-  for (let i = 0; i < n; i++) { const sx = x + 4 + i*cw; g.moveTo(sx + 2, cy + ch/2); g.lineTo(sx + cw/2, cy - ch/2); g.lineTo(sx + cw - 2, cy + ch/2); }
-  g.stroke();
-}
 function path(x, y, w, h, s){ g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w, y); g.lineTo(x + w - s, y + h); g.lineTo(x, y + h); g.closePath(); }
 function cutPath(x, y, w, h, c){ g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); }
 const a2 = (hex, a) => hex + Math.round(clamp(a, 0, 1)*255).toString(16).padStart(2, '0');
@@ -1832,10 +1821,10 @@ function loop(){
     const jc = gc;
     if (wing) {
       const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, WP); hg2.addColorStop(.5, jc); hg2.addColorStop(1, WC);
-      g.shadowColor = jc; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.beginPath(); g.roundRect(x0, by, GW, th, th/2); g.fill(); g.shadowBlur = 0;
+      g.shadowColor = jc; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
       const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.55)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.4)');
-      g.fillStyle = sh2; g.beginPath(); g.roundRect(x0, by, GW, th, th/2); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x0 + th/2, by + th/2 - 1, GW - th, 2);
+      g.fillStyle = sh2; g.fillRect(x0, by, GW, th);
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x0, by + 1, GW, 2);
       for (let i = 1; i < k; i++) star4(g, x0 + i*lw, jy, 5 + pulse*3, 'rgba(255,255,255,.9)');
     } else {
     jg.addColorStop(0, mixC(jc, '#ffffff', .45)); jg.addColorStop(.18, jc); jg.addColorStop(.55, mixC(jc, '#000000', .12)); jg.addColorStop(1, mixC(jc, '#000000', .5));
@@ -1865,20 +1854,13 @@ function loop(){
       const hg = g.createLinearGradient(bx, 0, bx + bw, 0);
       hg.addColorStop(0, mixC(nc, '#000000', .35)); hg.addColorStop(.25, nc); hg.addColorStop(.5, mixC(nc, '#ffffff', .35)); hg.addColorStop(.75, nc); hg.addColorStop(1, mixC(nc, '#000000', .35));
       g.globalAlpha = n.hold ? 1 : .88; g.fillStyle = hg;
-      if (wing) { g.beginPath(); g.roundRect(bx, by0, bw, bh, 5); g.fill(); g.globalAlpha = 1;
-        g.save(); g.beginPath(); g.rect(bx, by0, bw, bh); g.clip(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 2; g.beginPath();
-        const step = 22, off = ((t * 90) % step);
-        for (let yy = by0 - step + off; yy < by0 + bh; yy += step) { g.moveTo(bx + 6, yy + 8); g.lineTo(bx + bw/2, yy); g.lineTo(bx + bw - 6, yy + 8); }
-        g.stroke(); g.restore();
-        g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(bx + 3, by0 + 2, bw - 6, 2); g.fillRect(bx + 3, by0 + bh - 4, bw - 6, 2);
-      } else g.fillRect(bx, by0, bw, bh);
+      g.fillRect(bx, by0, bw, bh);
       g.globalAlpha = 1;
       continue;
     }
     if (n.j) continue;
     if (y > H + 20) continue;
-    if (wing) wingNote(x0 + n.l*lw + 2, y - nh/2, lw - 4, nh, nc);
-    else if (metal) {
+    if (metal || wing) {
       const bx = x0 + n.l*lw + 2, bw = lw - 4, bh = nh - 2, by = y - bh/2;
       g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
       const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
