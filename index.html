@@ -1894,8 +1894,8 @@ function loop(){
       g.fillStyle = sh2; g.fillRect(x0, by, GW, th); g.fillStyle = 'rgba(255,220,226,.55)'; g.fillRect(x0, by + 1, GW, 2);
       g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 1; i < k; i++) poly(g, [x0 + i*lw, by - 3, x0 + i*lw + 4, jy, x0 + i*lw, by + th + 3, x0 + i*lw - 4, jy]), g.fill();
     } else if (wing) {
-      const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, WP); hg2.addColorStop(.5, jc); hg2.addColorStop(1, WC);
-      g.shadowColor = jc; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
+      const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, WP); hg2.addColorStop(.25, mixC(WP, WC, .5)); hg2.addColorStop(.5, WC); hg2.addColorStop(.75, mixC(WP, WC, .5)); hg2.addColorStop(1, WP);
+      g.shadowColor = WC; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
       const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.55)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.4)');
       g.fillStyle = sh2; g.fillRect(x0, by, GW, th);
       g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x0, by + 1, GW, 2);
@@ -1917,7 +1917,7 @@ function loop(){
     const n = R.notes[i], y = jy - (n.t - t) * pps;
     if (y < -H) break;
     if (n.j === 'MISS' && n.h === 0) continue;
-    const white = WHITE_LANE[k][n.l], nc = white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
+    const white = WHITE_LANE[k][n.l], nc = wing ? (white ? WP : WC) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
     if (n.h > 0) {
       // long note = one solid bar from head to tail
       if (n.tailJ != null || n.j === 'MISS') continue;
