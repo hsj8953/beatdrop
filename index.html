@@ -1687,8 +1687,6 @@ function loop(){
       const hg = g.createLinearGradient(bx, 0, bx + bw, 0);
       hg.addColorStop(0, mixC(nc, '#000000', .35)); hg.addColorStop(.25, nc); hg.addColorStop(.5, mixC(nc, '#ffffff', .35)); hg.addColorStop(.75, nc); hg.addColorStop(1, mixC(nc, '#000000', .35));
       g.globalAlpha = n.hold ? 1 : .88; g.fillStyle = hg; g.fillRect(bx, by0, bw, bh); g.globalAlpha = 1;
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(bx, by0, bw, 3); g.fillRect(bx, by0 + bh - 3, bw, 3);
-      g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(bx + 2, by0, 2, bh); g.fillRect(bx + bw - 4, by0, 2, bh);
       continue;
     }
     if (n.j) continue;
@@ -1698,12 +1696,9 @@ function loop(){
       g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
       const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
       g.fillStyle = ng; g.fillRect(bx, by, bw, bh);
-      g.fillStyle = 'rgba(255,255,255,.32)'; for (let q = bx + 10; q < bx + bw - 4; q += 12) g.fillRect(q, by + 2, 2, bh - 4);
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(bx + 3, by + bh/2 - 1, bw - 6, 2);
     } else {
       g.fillStyle = a2(nc, .25); path(x - 3, y - nh/2 - 3, w + 6, nh + 6, sk + 2); g.fill();
       g.fillStyle = nc; path(x, y - nh/2, w, nh, sk); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + sk + 2, y - nh/2 + 2, w - sk*2 - 4, 2);
     }
   }
   g.restore();
