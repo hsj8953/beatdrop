@@ -232,8 +232,9 @@ class Song:
         wav = os.path.join('/tmp', self.sid + '.wav')
         import scipy.io.wavfile as wf
         wf.write(wav, SR, (mix * 32767).astype(np.int16))
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-b:a', '160k',
-                        os.path.join(OUT, 'songs', self.sid + '.mp3')], check=True)
+        if not os.environ.get('CHARTS_ONLY'):
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-b:a', '160k',
+                            os.path.join(OUT, 'songs', self.sid + '.mp3')], check=True)
         self.events.sort(key=lambda e: e[0])
         return self
 
@@ -273,12 +274,12 @@ def build_chart(song, keys, diff):
             if st % 16 == 0 and not any(abs(st - s) < 4 for s in mel_steps):
                 put(st, rng.choice([0, keys-1]))
     else:
-        hard = diff == 'HARD'
+        hard = diff in ('HARD', 'EXPERT'); expert = diff == 'EXPERT'
         last_lane, prev_m = None, None
         for st, m, d in lead:
             hold = 0
             dsteps = round(d / s16)
-            if dsteps >= (4 if hard else 6): hold = dsteps - 1
+            if dsteps >= (3 if expert else 4 if hard else 6): hold = dsteps - 1
             lane = lane_for(m, last_lane, prev_m, keys) if last_lane is not None else int(mid)
             put(st, lane, hold); last_lane, prev_m = lane, m
         side = [0, keys - 1] if keys == 4 else [0, 1, keys - 2, keys - 1]
@@ -294,15 +295,22 @@ def build_chart(song, keys, diff):
         if hard:
             for st in snares:
                 busy = notes.get(st, [])
-                if len(busy) < 2:
+                if len(busy) < (3 if expert else 2):
                     free = [l for l in range(keys) if all(l != x for x, _ in busy)]
                     free.sort(key=lambda l: abs(l - (keys - 1 - (busy[0][0] if busy else 0))))
                     put(st, free[0])
             # 16th hats → fill gaps in drops only where nothing nearby
             for st in hats:
-                if st in notes or (st-1) in notes or (st+1) in notes: continue
-                if rng.random() < 0.55:
+                if st in notes or (not expert and ((st-1) in notes or (st+1) in notes)): continue
+                if expert or rng.random() < 0.55:
                     put(st, rng.randrange(keys))
+            if expert:
+                for st, m, d in lead:
+                    if st % 4 == 0 and st in notes and len(notes[st]) == 1:
+                        l0 = notes[st][0][0]; put(st, keys - 1 - l0 if keys - 1 - l0 != l0 else (l0 + 1) % keys)
+                for st in basses:
+                    if st in notes or (st-1) in notes or (st+1) in notes: continue
+                    put(st, rng.choice([0, keys - 1]))
         else:
             for st in snares:
                 if st % 8 == 4 and st not in notes and (st-1) not in notes and rng.random() < 0.6:
@@ -334,7 +342,17 @@ SONGS = [
          [('intro', 4), ('verse', 8), ('build', 4), ('drop', 12), ('break', 4), ('build', 2), ('drop', 12), ('outro', 2)], 23, hat16=True),
 ]
 
-LEVELS = {'neon-run': (3, 7, 10), 'sakura-drift': (2, 5, 8), 'overclock': (4, 9, 13)}
+LEVELS = {'neon-run': (3, 7, 10, 12), 'sakura-drift': (2, 5, 8, 10), 'overclock': (4, 9, 13, 15)}
+if os.environ.get('CHARTS_ONLY'):
+    old = {x['id']: x for x in json.load(open(os.path.join(OUT, 'songs.json')))}
+    for s_ in SONGS:
+        s_.render()
+        o = old[s_.sid]
+        for k in (4, 6): o['charts'][str(k)]['EXPERT'] = build_chart(s_, k, 'EXPERT')
+        o['levels']['EXPERT'] = LEVELS[s_.sid][3]
+        print(s_.sid, {k: {d: len(v) for d, v in o['charts'][k].items()} for k in ('4', '6')})
+    json.dump(list(old.values()), open(os.path.join(OUT, 'songs.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    raise SystemExit
 meta = []
 for s in SONGS:
     s.render()
@@ -342,9 +360,10 @@ for s in SONGS:
     for k in (4, 6):
         charts[str(k)] = {d: build_chart(s, k, d) for d in ('EASY', 'NORMAL', 'HARD')}
     lv = LEVELS[s.sid]
+    for k in (4, 6): charts[str(k)]['EXPERT'] = build_chart(s, k, 'EXPERT')
     info = {'id': s.sid, 'title': s.title, 'artist': 'Claude (오리지널 테스트 곡)', 'bpm': s.bpm,
             'duration': round(s.duration, 2), 'file': f'songs/{s.sid}.mp3',
-            'levels': {'EASY': lv[0], 'NORMAL': lv[1], 'HARD': lv[2]}, 'charts': charts}
+            'levels': {'EASY': lv[0], 'NORMAL': lv[1], 'HARD': lv[2], 'EXPERT': lv[3]}, 'charts': charts}
     meta.append(info)
     print(s.sid, round(s.duration, 1), {k: {d: len(v) for d, v in c.items()} for k, c in charts.items()})
 json.dump(meta, open(os.path.join(OUT, 'songs.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

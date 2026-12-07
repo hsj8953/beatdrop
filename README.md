@@ -17,7 +17,7 @@
 
 ## 기능
 
-- 4KEY / 6KEY, 곡마다 EASY · NORMAL · HARD 채보, 롱노트
+- 4KEY / 6KEY, 곡마다 EASY · NORMAL · HARD · EXPERT 채보, 롱노트
 - 판정 PERFECT(±45ms) · GREAT(±90ms) · GOOD(±135ms) · MISS, FAST/SLOW 표시
 - 100만 점 만점 점수, S+부터 D까지 랭크, FULL COMBO / ALL PERFECT
 - 결과 화면 타이밍 분포 그래프와 싱크 보정 추천
@@ -28,9 +28,12 @@
 - 키 바꾸기, 노트 속도, 판정선 높이, 화면 흔들림·번쩍임 끄기
 - 곡 추가 창 (곡 목록 맨 아래 "곡 추가", 내 기기에서만 재생되고 새로고침하면 사라져요)
   - **음원 칸** (필수): mp3 · wav · ogg
-  - **채보 칸** (선택): JSON 여러 개(easy · normal · hard) 또는 .osz. 비워두면 자동 채보를 만들어요
+  - **채보** (선택): 4KEY / 6KEY 탭을 고르고 EASY · NORMAL · HARD · EXPERT 칸마다 JSON을 하나씩 넣어요
+    - 한 칸에 JSON 여러 개를 넣으면 안에 적힌 난이도대로 나눠 들어가요
+    - 키가 안 맞는 채보(예: 4키 채보를 6KEY 칸에)는 막고 알려줘요
     - JSON은 RF Generator 형식(`notes[].timeMs / lane / type / endTimeMs`)과 BEAT RAIN 자체 형식(`[[초, 레인, 롱노트 길이]]`)을 읽어요
-    - 레인 번호로 4키·6키를 판단하고, 적힌 난이도대로 칸에 넣어요. 없는 난이도와 6KEY는 자동 채보로 채우고 "자동" 표시
+    - "osz로 한 번에 채우기"를 누르면 osz 안의 채보로 칸을 채우고, 음원과 배경 그림도 가져와요
+    - "빈 칸은 자동 채보로 채우기"를 켜면 빈 칸을 자동 채보로 채우고 "자동"으로 표시해요. 끄면 넣은 칸만 쓰고 나머지 난이도와 키는 곡 선택에서 "채보 없음"으로 잠겨요
     - 음원 길이가 채보에 적힌 길이와 다르면 싱크가 안 맞을 수 있다고 알려줘요
   - **썸네일 칸** (선택): jpg · png · webp. 곡 선택 화면과 플레이 배경에 쓰이고 포인트 색도 그림에 맞춰져요
   - 각 칸은 눌러서 고르거나 파일을 끌어다 놓을 수 있어요
@@ -51,7 +54,7 @@
 
 ```
 index.html        게임 전체 (HTML · CSS · JavaScript 한 파일)
-songs.json        곡 정보와 채보 (4KEY/6KEY × EASY/NORMAL/HARD)
+songs.json        곡 정보와 채보 (4KEY/6KEY × EASY/NORMAL/HARD/EXPERT)
 songs/            기본 곡 음원 (mp3)
 jackets/          곡 재킷 그림 (webp)
 tools/compose.py  기본 곡 3개를 작곡하고 채보를 만드는 스크립트
