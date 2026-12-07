@@ -306,7 +306,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <div class="tabs" id="setTabs" role="tablist"><button class="on" data-p="pGame" role="tab">게임</button><button data-p="pSound" role="tab">소리</button><button data-p="pSync" role="tab">싱크</button><button data-p="pKey" role="tab">키</button></div>
   <div class="pane on" id="pGame">
     <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.1"></div>
-    <div class="sl"><div class="h"><label for="judgeH">판정선 높이</label><b id="vJudge"></b></div><input class="rr" type="range" id="judgeH" min="8" max="30" step="1"></div>
+    <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
       <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
@@ -468,7 +468,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('br:'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('br:'+k, JSON.stringify(v)); }catch(e){} }
 };
-const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
+const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: store.get('gear', 'song'), mode: store.get('mode', 'normal') };
@@ -642,7 +642,7 @@ function syncSet(){
   const sp = (+S.speed).toFixed(1);
   const set = (id, v) => { $(id).value = v; fill($(id)); };
   set('speed', S.speed); $('vSpeed').textContent = 'x' + sp;
-  set('judgeH', S.judgeH); $('vJudge').textContent = S.judgeH + '%'; $('prevLn').style.bottom = (S.judgeH + 6) + '%';
+  set('jgap', S.jgap); $('vJudge').textContent = S.jgap + 'px'; $('prevLn').style.bottom = (10 + S.jgap / 240 * 50) + '%';
   set('off', S.offset); $('vOff').textContent = (S.offset > 0 ? '+' : '') + S.offset + 'ms';
   set('mv', S.mv); $('vMv').textContent = S.mv;
   set('hv', S.hv); $('vHv').textContent = S.hv;
@@ -663,7 +663,7 @@ $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
 $('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target.value * 10) / 10);
-for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
+for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
@@ -1547,8 +1547,8 @@ const SH = 0, KEYH = 84;
 function geo(){
   const k = R.keys, metal = S.gear !== 'neon', RW = metal ? (W < 520 ? 13 : 22) : 0;
   const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), x0 = (W - lw*k)/2;
-  const top = 84, jy = Math.min(H - KEYH - 8, H * (1 - S.judgeH/100));
-  return { k, lw, x0, jy, top, pps: H * 0.22 * S.speed, RW, metal };
+  const top = 84, kt = H - KEYH - 8, jy = Math.max(top + H*0.35, kt - S.jgap);
+  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal };
 }
 /* ---------- metal gear skin ---------- */
 const hexRgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1556,24 +1556,25 @@ const mixC = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.
 const gearColor = () => S.gear === 'red' ? '#ff3344' : R.col;
 function poly(c, pts){ c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]); c.closePath(); }
 function padPts(i, G){
-  const { k, lw, x0, jy } = G, x = x0 + i*lw + 3, w = lw - 6, y = jy + 12 + SH, h = G.kh, ch = Math.min(10, w * 0.18), left = i < k / 2;
+  const { k, lw, x0, kt } = G, x = x0 + i*lw + 3, w = lw - 6, y = kt + 12 + SH, h = G.kh, ch = Math.min(10, w * 0.18), left = i < k / 2;
   return left ? [x + ch, y, x + w, y, x + w, y + h, x + ch, y + h, x, y + h - ch, x, y + ch]
               : [x, y, x + w - ch, y, x + w, y + ch, x + w, y + h - ch, x + w - ch, y + h, x, y + h];
 }
 let gearCache = { key: '', cv: null };
 function gearLayer(G){
-  const key = [W, H, DPR, G.k, G.lw, G.jy, G.RW, G.gc, G.kh].join('|');
+  const key = [W, H, DPR, G.k, G.lw, G.jy, G.kt, G.RW, G.gc, G.kh].join('|');
   if (gearCache.key === key) return gearCache.cv;
   const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
   const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const { k, lw, x0, jy, top, RW, gc } = G, GW = k*lw, L0 = x0 - RW, R1 = x0 + GW + RW, capTop = top - 12;
+  const { k, lw, x0, jy, kt, top, RW, gc } = G, GW = k*lw, L0 = x0 - RW, R1 = x0 + GW + RW, capTop = top - 12;
   // shadow under the whole gear
   c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 36; c.fillStyle = '#07070b'; c.fillRect(L0, capTop + RW, R1 - L0, H - capTop); c.shadowBlur = 0;
   // lane bed: see-through at the top, dark near the judge line
   let gr = c.createLinearGradient(0, capTop, 0, jy);
   gr.addColorStop(0, 'rgba(4,5,10,.22)'); gr.addColorStop(.55, 'rgba(4,5,10,.6)'); gr.addColorStop(1, 'rgba(4,5,10,.92)');
   c.clearRect(x0, capTop, GW, jy - capTop); c.fillStyle = gr; c.fillRect(x0, capTop, GW, jy - capTop);
-  c.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, capTop, 1, jy - capTop);
+  c.clearRect(x0, jy, GW, kt - jy); c.fillStyle = 'rgba(4,5,10,.94)'; c.fillRect(x0, jy, GW, kt - jy + 4);
+  c.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, capTop, 1, kt - capTop);
   // judge zone glow (static part)
   gr = c.createLinearGradient(0, jy, 0, jy - 80); gr.addColorStop(0, a2(gc, .5)); gr.addColorStop(.4, a2(gc, .14)); gr.addColorStop(1, a2(gc, 0));
   c.fillStyle = gr; c.fillRect(x0, jy - 80, GW, 80);
@@ -1590,21 +1591,21 @@ function gearLayer(G){
     c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(sd ? rx : rx + RW - 1, capTop, 1, H - capTop);
     c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(sd ? rx + RW - 1 : rx, capTop + RW, 1, H - capTop);
     // vertical slot with a faint inner light
-    const sx = rx + RW * .36, sw = Math.max(3, RW * .28), sy = capTop + RW + 16, sh = jy - 30 - sy;
+    const sx = rx + RW * .36, sw = Math.max(3, RW * .28), sy = capTop + RW + 16, sh = kt - 30 - sy;
     if (sh > 20) {
       c.fillStyle = '#060609'; c.beginPath(); c.roundRect ? c.roundRect(sx, sy, sw, sh, sw / 2) : c.rect(sx, sy, sw, sh); c.fill();
       c.fillStyle = a2(gc, .45); c.fillRect(sx + sw / 2 - .5, sy + sw, 1, sh - sw * 2);
       c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(sx + sw - 1, sy + 4, 1, sh - 8);
     }
-    for (const yy of [capTop + RW + 6, jy - 14]) { c.fillStyle = '#1d1d24'; c.beginPath(); c.arc(rx + RW / 2, yy, Math.max(1.6, RW * .1), 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(rx + RW / 2 - .5, yy - .5, 1, 1); }
+    for (const yy of [capTop + RW + 6, kt - 14]) { c.fillStyle = '#1d1d24'; c.beginPath(); c.arc(rx + RW / 2, yy, Math.max(1.6, RW * .1), 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(rx + RW / 2 - .5, yy - .5, 1, 1); }
   }
   // bottom key panel
-  gr = c.createLinearGradient(0, jy, 0, H); gr.addColorStop(0, mixC(gc, '#000000', .55)); gr.addColorStop(.25, mixC(gc, '#000000', .8)); gr.addColorStop(1, '#09090d');
-  c.fillStyle = gr; c.fillRect(L0, jy + 3, R1 - L0, H - jy - 3);
-  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(L0, jy + 8, R1 - L0, 1);
+  gr = c.createLinearGradient(0, kt, 0, H); gr.addColorStop(0, mixC(gc, '#000000', .55)); gr.addColorStop(.25, mixC(gc, '#000000', .8)); gr.addColorStop(1, '#09090d');
+  c.fillStyle = gr; c.fillRect(L0, kt + 3, R1 - L0, H - kt - 3);
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(L0, kt + 8, R1 - L0, 1);
   for (let i = 0; i < k; i++) {
     const white = WHITE_LANE[k][i], pts = padPts(i, G);
-    const y0 = jy + 12 + SH, y1 = jy + 12 + SH + G.kh;
+    const y0 = kt + 12 + SH, y1 = kt + 12 + SH + G.kh;
     gr = c.createLinearGradient(0, y0, 0, y1);
     if (white) { gr.addColorStop(0, '#4a4e5c'); gr.addColorStop(.5, '#2a2c36'); gr.addColorStop(1, '#15161c'); }
     else { gr.addColorStop(0, mixC(gc, '#000000', .3)); gr.addColorStop(.5, mixC(gc, '#000000', .55)); gr.addColorStop(1, mixC(gc, '#000000', .78)); }
@@ -1612,7 +1613,7 @@ function gearLayer(G){
     c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; poly(c, pts); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(pts[0] + 2, y0 + 1, lw - 18, 1);
   }
-  const ly = jy + 12 + SH + G.kh + 6;
+  const ly = kt + 12 + SH + G.kh + 6;
   if (ly + 13 < H) {
     const pw = Math.min(96, GW * .4);
     c.fillStyle = '#0e0e14'; poly(c, [W/2 - pw/2 + 6, ly, W/2 + pw/2 - 6, ly, W/2 + pw/2, ly + 13, W/2 - pw/2, ly + 13]); c.fill();
@@ -1633,7 +1634,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
-  const { k, lw, x0, jy, top, pps, RW, metal } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
+  const { k, lw, x0, jy, kt, top, pps, RW, metal } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
@@ -1674,15 +1675,16 @@ function loop(){
   }
   g.save(); g.translate(sx, sy);
   // playfield
-  const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - jy - 30 - SH));
-  const G = { k, lw, x0, jy, top, RW, gc, kh };
+  const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - kt - 30 - SH));
+  const G = { k, lw, x0, jy, kt, top, RW, gc, kh };
   if (metal) {
     g.drawImage(gearLayer(G), 0, 0, W, H);
     const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(gc, .22 * pulse)); pg2.addColorStop(1, a2(gc, 0));
     g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
   } else {
     g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = pic ? 'rgba(6,8,22,.62)' : 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
-    for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, jy - top); }
+    g.fillStyle = 'rgba(2,3,10,.55)'; g.fillRect(x0, jy, GW, kt - jy);
+    for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, kt - top); }
     g.fillStyle = a2(col, .5); g.fillRect(x0 - 2, top, 2, H - top); g.fillRect(x0 + GW, top, 2, H - top);
   }
   // beat lines
@@ -1696,6 +1698,7 @@ function loop(){
   for (let i = 0; i < k; i++) {
     const a = R.press[i] ? 1 : Math.max(0, 1 - (now - R.flash[i])/180);
     if (a > 0) { const bm = g.createLinearGradient(0, jy, 0, top); bm.addColorStop(0, a2(gc, .38*a)); bm.addColorStop(.25, a2(gc, .07*a)); bm.addColorStop(1, a2(gc, 0)); g.fillStyle = bm; g.fillRect(x0 + i*lw, top, lw, jy - top); }
+    if (a > 0 && kt - jy > 4) { const gb = g.createLinearGradient(0, jy, 0, kt); gb.addColorStop(0, a2(gc, .45*a)); gb.addColorStop(1, a2(gc, .12*a)); g.fillStyle = gb; g.fillRect(x0 + i*lw, jy, lw, kt - jy); }
     const ma = Math.max(0, 1 - (now - R.miss[i]) / 300);
     if (ma > 0) { g.fillStyle = `rgba(255,90,110,${ma*.22})`; g.fillRect(x0 + i*lw, top, lw, jy - top); }
   }
@@ -1776,17 +1779,17 @@ function loop(){
   // judgement line (glow pulse)
   if (metal) {
     for (let i = 0; i < k; i++) {
-      const pts = padPts(i, G), p = R.press[i], cx = x0 + i*lw + lw/2, cy = jy + 12 + SH + kh/2;
+      const pts = padPts(i, G), p = R.press[i], cx = x0 + i*lw + lw/2, cy = kt + 12 + SH + kh/2;
       if (kh < 14) break;
       if (p) {
-        const pgr = g.createLinearGradient(0, jy + 12, 0, jy + 12 + kh); pgr.addColorStop(0, mixC(gc, '#ffffff', .45)); pgr.addColorStop(1, gc);
+        const pgr = g.createLinearGradient(0, kt + 12, 0, kt + 12 + kh); pgr.addColorStop(0, mixC(gc, '#ffffff', .45)); pgr.addColorStop(1, gc);
         g.shadowColor = gc; g.shadowBlur = 22; g.fillStyle = pgr; poly(g, pts); g.fill(); g.shadowBlur = 0;
       }
       if (kh > 22) { g.fillStyle = p ? R.ink : 'rgba(255,255,255,.72)'; g.font = FONT(kh > 46 ? 18 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx, cy + 1); }
     }
   } else {
   // key caps
-  const ky = jy + 8 + SH, kh = Math.min(KEYH - 10 - SH, H - ky - 6);
+  const ky = kt + 8 + SH, kh = Math.min(KEYH - 10 - SH, H - ky - 6);
   for (let i = 0; i < k; i++) {
     const p = R.press[i], cx = x0 + i*lw + 3, cw = lw - 6;
     if (kh <= 10) break;
