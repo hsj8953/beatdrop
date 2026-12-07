@@ -670,76 +670,294 @@ $('calPulse').addEventListener('pointerdown', e => { e.preventDefault(); calTap(
 $('calApply').onclick = () => { setS('offset', calValue); $('calApply').disabled = true; $('calMsg').textContent = `싱크를 ${S.offset}ms로 적용했어요.`; };
 $('calClose').onclick = () => { CAL.running = false; pop(); };
 
-/* ---------- auto chart for user mp3 ---------- */
-async function bandEnv(buffer, type, f, hop){
-  const oc = new OfflineAudioContext(1, buffer.length, buffer.sampleRate);
-  const src = oc.createBufferSource(); src.buffer = buffer;
-  const bq = oc.createBiquadFilter(); bq.type = type; bq.frequency.value = f;
-  src.connect(bq); bq.connect(oc.destination); src.start();
-  const d = (await oc.startRendering()).getChannelData(0);
-  const n = Math.floor(d.length / hop), e = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < hop; j++) { const v = d[i*hop+j]; s += v*v; } e[i] = Math.log(1 + 100*Math.sqrt(s/hop)); }
-  return e;
-}
-async function autoCharts(buffer){
-  const hop = 512, fr = buffer.sampleRate / hop;
-  const bands = [['lowpass',150],['bandpass',1200],['highpass',5000]], envs = [];
-  for (let b = 0; b < 3; b++) { $('ldM').textContent = `소리 분석 중 (${b+1}/3)`; $('ldBar').style.width = (20 + b*25) + '%'; envs.push(await bandEnv(buffer, bands[b][0], bands[b][1], hop)); }
-  const n = envs[0].length, flux = new Float32Array(n), fb = envs.map(() => new Float32Array(n));
-  for (let i = 1; i < n; i++) for (let b = 0; b < 3; b++) { const v = Math.max(0, envs[b][i] - envs[b][i-1]) * (b === 1 ? 1.2 : 1); fb[b][i] = v; flux[i] += v; }
-  $('ldM').textContent = '박자 찾는 중'; $('ldBar').style.width = '85%';
-  let best = 0, bestLag = Math.round(fr*0.5);
-  for (let lag = Math.round(fr*60/180); lag <= Math.round(fr*60/70); lag++) {
-    let s = 0; for (let i = lag; i < n; i++) s += flux[i] * flux[i-lag];
-    const bpm = 60*fr/lag, w = Math.exp(-0.5*(((bpm-120)/60)**2));
-    if (s*w > best) { best = s*w; bestLag = lag; }
-  }
-  let bpm = 60*fr/bestLag; while (bpm < 85) bpm *= 2; while (bpm > 175) bpm /= 2;
-  const beat = 60/bpm;
-  let bp = 0, bs = -1;
-  for (let k = 0; k < 32; k++) { const ph = beat*k/32; let s = 0; for (let t = ph; t*fr < n; t += beat) s += flux[Math.round(t*fr)] || 0; if (s > bs) { bs = s; bp = ph; } }
-  const peaks = [];
-  for (let i = 3; i < n-3; i++) {
-    let m = 0, c = 0; for (let j = Math.max(0,i-20); j < Math.min(n,i+20); j++) { m += flux[j]; c++; } m /= c;
-    if (flux[i] > m*1.4 + 0.02 && flux[i] >= Math.max(flux[i-1],flux[i-2],flux[i-3],flux[i+1],flux[i+2],flux[i+3])) {
-      const bandI = [0,1,2].reduce((a,b) => fb[b][i] > fb[a][i] ? b : a, 0);
-      peaks.push({ t: i/fr, s: flux[i], b: bandI });
+/* ---------- auto chart for user mp3 (beat tracking + vocal pitch) ---------- */
+/* BEAT RAIN auto-charter v2: beat tracking + center-vocal pitch tracking + drum onsets */
+const AutoChart = (() => {
+  const SR = 22050, N = 1024, HOP = 128, FPS = SR / HOP, NB = N / 2;
+  const BIN = SR / N;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const yieldUI = () => new Promise(r => setTimeout(r, 0));
+
+  // ---- FFT (radix-2, in place) ----
+  const rev = new Uint32Array(N), cosT = new Float64Array(N / 2), sinT = new Float64Array(N / 2);
+  { const bits = Math.log2(N); for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b); rev[i] = r; }
+    for (let i = 0; i < N / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / N); sinT[i] = -Math.sin(2 * Math.PI * i / N); } }
+  function fft(re, im) {
+    for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= N; size <<= 1) {
+      const half = size >> 1, step = N / size;
+      for (let i = 0; i < N; i += size) for (let j = 0; j < half; j++) {
+        const k = j * step, a = i + j, b = a + half;
+        const tr = re[b] * cosT[k] - im[b] * sinT[k], ti = re[b] * sinT[k] + im[b] * cosT[k];
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
     }
   }
-  const dur = buffer.duration;
-  const make = (keys, diff) => {
-    const sub = diff === 'EASY' ? 1 : diff === 'NORMAL' ? 2 : 4, grid = beat / sub, gap = diff === 'EASY' ? 0.3 : diff === 'NORMAL' ? 0.15 : 0.075;
-    const target = dur * (diff === 'EASY' ? 1.2 : diff === 'NORMAL' ? 2.4 : 4.2), q = new Map();
-    for (const p of peaks) { const k = Math.round((p.t - bp)/grid), qt = bp + k*grid; if (Math.abs(qt - p.t) > grid*0.45 || qt < 1) continue; const o = q.get(k); if (!o || o.s < p.s) q.set(k, { t: qt, s: p.s, b: p.b }); }
-    const cand = [...q.values()].sort((a,b) => b.s - a.s), chosen = [], taken = [];
-    for (const c of cand) { if (chosen.length >= target) break; if (taken.some(t => Math.abs(t - c.t) < gap - 1e-4)) continue; chosen.push(c); taken.push(c.t); }
-    chosen.sort((a,b) => a.t - b.t);
-    const out = []; let last = Math.floor(keys/2), lastT = -9;
-    const zone = keys === 4 ? [[0,3],[1,2],[2,1]] : [[0,5,1,4],[2,3],[4,1,5,0]];
-    for (const c of chosen) {
-      const opts = zone[c.b]; let lane = opts[Math.floor(c.t*7) % opts.length];
-      if (lane === last && c.t - lastT < 0.25) lane = (lane + (keys>>1)) % keys;
-      out.push([+c.t.toFixed(4), lane, 0]);
-      if (diff === 'HARD' && c.s > 1.6 && c.b === 0) out.push([+c.t.toFixed(4), (lane + (keys>>1)) % keys, 0]);
-      last = lane; lastT = c.t;
+  const hann = new Float64Array(N); for (let i = 0; i < N; i++) hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+
+  // ---- helpers ----
+  const pct = (arr, p) => { const a = Array.from(arr).filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : 0; };
+  function movingStats(x, w) {
+    const n = x.length, ps = new Float64Array(n + 1), ps2 = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) { ps[i + 1] = ps[i] + x[i]; ps2[i + 1] = ps2[i] + x[i] * x[i]; }
+    const mean = new Float32Array(n), sd = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - w), b = Math.min(n, i + w + 1), c = b - a, m = (ps[b] - ps[a]) / c; mean[i] = m; sd[i] = Math.sqrt(Math.max(0, (ps2[b] - ps2[a]) / c - m * m)); }
+    return { mean, sd };
+  }
+  function peaks(x, { k = 1.5, win = 0.4, minGap = 0.06, floor = 0 } = {}) {
+    const { mean, sd } = movingStats(x, Math.round(win * FPS)), out = [], g = Math.round(minGap * FPS), loc = 3;
+    for (let i = loc; i < x.length - loc; i++) {
+      const v = x[i]; if (v <= floor || v < mean[i] + k * sd[i]) continue;
+      let ok = true; for (let j = i - loc; j <= i + loc; j++) if (x[j] > v) { ok = false; break; }
+      if (!ok) continue;
+      if (out.length && i - out[out.length - 1].i < g) { if (v > out[out.length - 1].v) out[out.length - 1] = { i, v }; continue; }
+      out.push({ i, v });
     }
     return out;
+  }
+  const fTime = i => (i * HOP + N / 2) / SR; // frame center
+  const ONSET_BIAS = 0.012; // flux peaks lag the true onset a little (calibrated)
+
+  async function analyze(buffer, prog = () => {}) {
+    const len = Math.max(N, Math.ceil(buffer.duration * SR));
+    const oc = new OfflineAudioContext(2, len, SR);
+    const s = oc.createBufferSource(); s.buffer = buffer; s.connect(oc.destination); s.start();
+    const rb = await oc.startRendering();
+    const L = rb.getChannelData(0), R = rb.numberOfChannels > 1 ? rb.getChannelData(1) : L;
+    const F = Math.floor((len - N) / HOP) + 1;
+    const fAll = new Float32Array(F), fLow = new Float32Array(F), fSn = new Float32Array(F), fHi = new Float32Array(F), fVoc = new Float32Array(F);
+    const eAll = new Float32Array(F), eVoc = new Float32Array(F), pitch = new Float32Array(F).fill(NaN), conf = new Float32Array(F);
+    const re = new Float64Array(N), im = new Float64Array(N);
+    let prevM = new Float32Array(NB + 1), curM = new Float32Array(NB + 1), prevV = new Float32Array(NB + 1), curV = new Float32Array(NB + 1);
+    const Vc = new Float32Array(NB + 1);
+    // pitch candidates
+    const CAND = []; for (let m = 43; m <= 84; m += 0.5) CAND.push(m);
+    const H = 6, hw = Array.from({ length: H }, (_, h) => Math.pow(0.85, h));
+    const cBins = CAND.map(m => Array.from({ length: H }, (_, h) => mtof(m) * (h + 1) / BIN));
+    const sal = new Float32Array(CAND.length);
+    const b = f => Math.round(f / BIN);
+    const B = { low0: b(40), low1: b(150), sn0: b(1500), sn1: b(5000), hi0: b(6000), all0: b(40), all1: b(9000), v0: b(200), v1: b(3500), p1: b(6500) };
+    const scale = 2 / N;
+    for (let i = 0; i < F; i++) {
+      const o = i * HOP;
+      for (let j = 0; j < N; j++) { const l = L[o + j], r = R[o + j]; re[j] = (l + r) * 0.5 * hann[j]; im[j] = (l - r) * 0.5 * hann[j]; }
+      fft(re, im);
+      let ea = 0, ev = 0;
+      for (let k = 0; k <= NB; k++) {
+        const k2 = (N - k) % N;
+        const mr = (re[k] + re[k2]) * 0.5, mi = (im[k] - im[k2]) * 0.5;      // mid
+        const sr2 = (im[k] + im[k2]) * 0.5, si = (re[k2] - re[k]) * 0.5;     // side
+        const mm = Math.hypot(mr, mi) * scale, ss = Math.hypot(sr2, si) * scale;
+        curM[k] = Math.log(1 + 100 * mm);
+        const v = Math.max(0, mm - 1.5 * ss);
+        curV[k] = Math.log(1 + 100 * v); Vc[k] = Math.sqrt(v);
+        ea += mm * mm; if (k >= B.v0 && k <= B.v1) ev += v * v;
+      }
+      eAll[i] = Math.sqrt(ea); eVoc[i] = Math.sqrt(ev);
+      if (i > 0) {
+        let a = 0, lo = 0, sn = 0, hi = 0, vv = 0;
+        for (let k = B.all0; k <= B.all1; k++) { const d = curM[k] - prevM[k]; if (d > 0) { a += d; if (k <= B.low1) lo += d; if (k >= B.sn0 && k <= B.sn1) sn += d; if (k >= B.hi0) hi += d; } }
+        for (let k = B.v0; k <= B.v1; k++) { const d = curV[k] - prevV[k]; if (d > 0) vv += d; }
+        fAll[i] = a; fLow[i] = lo; fSn[i] = sn; fHi[i] = hi; fVoc[i] = vv;
+      }
+      if ((i & 1) === 0) {
+        let best = -1, bs = 0, tot = 0;
+        for (let c = 0; c < CAND.length; c++) {
+          let sum = 0; const bins = cBins[c];
+          for (let h = 0; h < H; h++) { const x = bins[h]; if (x >= B.p1) break; const x0 = x | 0, fr = x - x0; sum += hw[h] * (Vc[x0] * (1 - fr) + Vc[x0 + 1] * fr); }
+          sal[c] = sum; tot += sum; if (sum > bs) { bs = sum; best = c; }
+        }
+        if (best >= 0 && tot > 0) {
+          let m = CAND[best];
+          if (best > 0 && best < CAND.length - 1) { const a1 = sal[best - 1], a2 = sal[best], a3 = sal[best + 1], d = a1 - 2 * a2 + a3; if (d < 0) m += 0.5 * 0.5 * (a1 - a3) / d; }
+          pitch[i] = m; conf[i] = bs / (tot / CAND.length);
+        }
+      } else { pitch[i] = pitch[i - 1]; conf[i] = conf[i - 1]; }
+      [prevM, curM] = [curM, prevM]; [prevV, curV] = [curV, prevV];
+      if (i % 3000 === 0) { prog(0.05 + 0.6 * i / F, '소리 분석 중'); await yieldUI(); }
+    }
+    prog(0.68, '박자 찾는 중'); await yieldUI();
+
+    // ---- tempo ----
+    const { mean: om } = movingStats(fAll, Math.round(0.5 * FPS));
+    const O = new Float32Array(F); let osd = 0;
+    for (let i = 0; i < F; i++) { O[i] = Math.max(0, fAll[i] - om[i]); osd += O[i] * O[i]; }
+    osd = Math.sqrt(osd / F) || 1; for (let i = 0; i < F; i++) O[i] /= osd;
+    const lagMin = Math.floor(FPS * 60 / 200), lagMax = Math.ceil(FPS * 60 / 60);
+    const ac = new Float32Array(lagMax + 2);
+    for (let lag = lagMin - 1; lag <= lagMax + 1; lag++) { let sacc = 0; for (let i = lag; i < F; i++) sacc += O[i] * O[i - lag]; ac[lag] = sacc / (F - lag); }
+    let bl = lagMin, bv = -1;
+    for (let lag = lagMin; lag <= lagMax; lag++) { const bpm = 60 * FPS / lag, w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120) / 0.9, 2)); const v = ac[lag] * w; if (v > bv) { bv = v; bl = lag; } }
+    const acAt = x => { const x0 = Math.floor(x), f = x - x0; return (ac[x0] ?? 0) * (1 - f) + (ac[x0 + 1] ?? 0) * f; };
+    while (60 * FPS / bl < 90 && bl / 2 >= lagMin) {
+      const h = Math.round(bl / 2); let hb = h, hv = ac[h]; for (const x of [h - 1, h + 1]) if (ac[x] > hv) { hv = ac[x]; hb = x; }
+      if (hv > 0.45 * ac[bl]) bl = hb; else break;
+    }
+    let period = bl; { const a1 = ac[bl - 1], a2 = ac[bl], a3 = ac[bl + 1], d = a1 - 2 * a2 + a3; if (d < 0) period += 0.5 * (a1 - a3) / d; }
+
+    // ---- beat tracking (dynamic programming) ----
+    const alpha = 400, C = new Float32Array(F), back = new Int32Array(F).fill(-1);
+    const lo = Math.round(period / 2), hiw = Math.round(period * 2);
+    for (let t = 0; t < F; t++) {
+      let bestS = 0, bestT = -1;
+      for (let tau = t - hiw; tau <= t - lo; tau++) { if (tau < 0) continue; const sc = C[tau] - alpha * Math.pow(Math.log((t - tau) / period), 2); if (bestT < 0 || sc > bestS) { bestS = sc; bestT = tau; } }
+      C[t] = O[t] + (bestT >= 0 ? Math.max(0, bestS) : 0); back[t] = bestS > 0 ? bestT : -1;
+    }
+    let end = F - 1, bc = -Infinity; for (let t = Math.max(0, F - Math.round(period)); t < F; t++) if (C[t] > bc) { bc = C[t]; end = t; }
+    const bf = []; for (let t = end; t >= 0; t = back[t]) { bf.push(t); if (back[t] < 0) break; }
+    bf.reverse();
+    let beats = bf.map(i => fTime(i) - ONSET_BIAS);
+    // refine local period, extrapolate both ends to cover the song
+    const per = period / FPS;
+    while (beats.length && beats[0] - per > 0.05) beats.unshift(beats[0] - per);
+    const dur = buffer.duration; while (beats[beats.length - 1] + per < dur) beats.push(beats[beats.length - 1] + per);
+    const ib = []; for (let i = 1; i < beats.length; i++) ib.push(beats[i] - beats[i - 1]);
+    const beatLen = pct(ib, 0.5) || per, bpm = 60 / beatLen;
+    // 16th grid
+    const grid = []; // {t, beat, sub}
+    for (let i = 0; i < beats.length; i++) {
+      const a = beats[i], bb = i + 1 < beats.length ? beats[i + 1] : a + beatLen;
+      for (let q = 0; q < 4; q++) grid.push({ t: a + (bb - a) * q / 4, beat: i, sub: q });
+    }
+    const gT = grid.map(gq => gq.t);
+    const snap = (t, maxFrac) => { let lo2 = 0, hi2 = gT.length - 1; while (hi2 - lo2 > 1) { const m = (lo2 + hi2) >> 1; if (gT[m] < t) lo2 = m; else hi2 = m; } const gi = Math.abs(gT[lo2] - t) < Math.abs(gT[hi2] - t) ? lo2 : hi2; return Math.abs(gT[gi] - t) <= beatLen / 4 * maxFrac ? gi : -1; };
+
+    prog(0.78, '보컬 찾는 중'); await yieldUI();
+    // ---- drum events ----
+    const ev = [];
+    for (const [sig, kind, k] of [[fLow, 'kick', 1.4], [fSn, 'snare', 1.5], [fHi, 'hat', 1.2]]) {
+      const pk = peaks(sig, { k, minGap: 0.07, floor: pct(sig, 0.5) });
+      const top = pct(pk.map(p => p.v), 0.9) || 1;
+      for (const p of pk) ev.push({ t: fTime(p.i) - ONSET_BIAS, kind, s: Math.min(1, p.v / top) });
+    }
+    // ---- vocal notes ----
+    const ev90 = pct(eVoc, 0.9) || 1, vnotes = [];
+    const voiced = i => Number.isFinite(pitch[i]) && conf[i] > 2.2 && eVoc[i] > 0.12 * ev90;
+    const vpk = peaks(fVoc, { k: 1.2, minGap: 0.08 });
+    const vpkSet = new Set(vpk.map(p => p.i));
+    let curN = null;
+    const close = i => { if (curN && i - curN.i0 >= Math.round(0.07 * FPS)) { const ps = curN.ps.slice().sort((a, b2) => a - b2); vnotes.push({ t: fTime(curN.i0) - ONSET_BIAS, e: fTime(i), m: ps[ps.length >> 1], s: curN.es / (i - curN.i0) / ev90 }); } curN = null; };
+    let pend = 0;
+    for (let i = 0; i < F; i++) {
+      if (!voiced(i)) { if (curN && ++pend > 4) close(i - pend); continue; }
+      pend = 0;
+      const p = pitch[i];
+      if (!curN) { curN = { i0: i, ps: [p], es: eVoc[i], ref: p, dev: 0 }; continue; }
+      const med = curN.ps.length > 6 ? curN.ps.slice(-6).sort((a, b2) => a - b2)[3] : curN.ref;
+      if (Math.abs(p - med) > 0.75) { if (++curN.dev >= 5) { close(i - 5); curN = { i0: i - 4, ps: [p], es: eVoc[i], ref: p, dev: 0 }; continue; } }
+      else curN.dev = 0;
+      if (vpkSet.has(i) && i - curN.i0 > Math.round(0.12 * FPS) && fVoc[i] > 1.5 * pct(fVoc, 0.75)) { close(i); curN = { i0: i, ps: [p], es: eVoc[i], ref: p, dev: 0 }; continue; }
+      curN.ps.push(p); curN.es += eVoc[i];
+    }
+    close(F - 1);
+    // ---- loudness per beat (for section density) ----
+    const loud = beats.map((bt, i) => { const a = Math.max(0, Math.round((bt + ONSET_BIAS) * FPS)), c = Math.min(F, Math.round((bt + beatLen) * FPS)); let sm = 0; for (let j = a; j < c; j++) sm += eAll[j]; return c > a ? sm / (c - a) : 0; });
+    const l10 = pct(loud, 0.1), l90 = pct(loud, 0.9) || 1;
+    const loudN = loud.map(v => Math.max(0, Math.min(1, (v - l10) / (l90 - l10 || 1))));
+    prog(0.88, '채보 만드는 중'); await yieldUI();
+    return { bpm, beatLen, beats, grid, snap, ev, vnotes, loudN, dur, beat0: beats[0] };
+  }
+
+  // ---- chart builder ----
+  const CFG = {
+    EASY:   { sub: [0], hold: 1.5, gap: 0.3, nps: [0.6, 1.5], vocW: 1.0, drum: ['kick', 'snare'], hats: false, chord: false, jackGap: 0.6 },
+    NORMAL: { sub: [0, 2], hold: 0.85, gap: 0.15, nps: [1.2, 2.8], vocW: 1.4, drum: ['kick', 'snare'], hats: false, chord: false, jackGap: 0.3 },
+    HARD:   { sub: [0, 1, 2, 3], hold: 0.7, gap: 0.075, nps: [2.4, 5.2], vocW: 1.3, drum: ['kick', 'snare', 'hat'], hats: true, chord: true, jackGap: 0.15 }
   };
-  const charts = {}; for (const k of [4,6]) { charts[k] = {}; for (const d of DIFFS) charts[k][d] = make(k, d); }
-  return { bpm: Math.round(bpm), beat0: bp, charts };
-}
+  function build(A, keys, diff) {
+    const c = CFG[diff], { grid, snap, beatLen } = A;
+    const subOK = gi => c.sub.includes(grid[gi].sub);
+    const cand = new Map(); // gi -> candidate
+    const put = (gi, o) => { if (gi < 0 || !subOK(gi)) return; const cur = cand.get(gi); if (!cur || o.p > cur.p) cand.set(gi, { ...o, gi, extra: cur && cur.kind !== o.kind ? cur : (cur ? cur.extra : null) }); else if (!cur.extra && cur.kind !== o.kind) cur.extra = o; };
+    for (const v of A.vnotes) {
+      const gi = snap(v.t, diff === 'EASY' ? 1.6 : 0.9); if (gi < 0) continue;
+      const len = v.e - v.t;
+      put(gi, { kind: 'voc', m: v.m, len, p: c.vocW * (0.6 + 0.4 * Math.min(1, v.s)) + (grid[gi].sub === 0 ? 0.25 : 0) });
+    }
+    for (const e of A.ev) {
+      if (!c.drum.includes(e.kind)) continue;
+      const gi = snap(e.t, 0.7); if (gi < 0) continue;
+      const base = e.kind === 'kick' ? 0.75 : e.kind === 'snare' ? 0.7 : 0.35;
+      put(gi, { kind: e.kind, p: base * (0.5 + 0.5 * e.s) + (grid[gi].sub === 0 ? 0.3 : grid[gi].sub === 2 ? 0.1 : 0) });
+    }
+    // choose per 4-beat window by loudness-driven quota
+    const byWin = new Map();
+    for (const x of cand.values()) { const w = Math.floor(grid[x.gi].beat / 4); if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push(x); }
+    const chosen = [];
+    for (const [w, xs] of byWin) {
+      const ld = [0, 1, 2, 3].map(q => A.loudN[w * 4 + q] ?? 0).reduce((a, b) => a + b, 0) / 4;
+      const quota = Math.max(1, Math.round(4 * beatLen * (c.nps[0] + (c.nps[1] - c.nps[0]) * ld)));
+      xs.sort((a, b) => b.p - a.p);
+      const taken = [];
+      for (const x of xs) {
+        if (taken.length >= quota) break;
+        const t = grid[x.gi].t;
+        if (taken.some(y => Math.abs(grid[y.gi].t - t) < c.gap - 1e-3)) continue;
+        taken.push(x);
+      }
+      chosen.push(...taken);
+    }
+    chosen.sort((a, b) => a.gi - b.gi);
+    // ---- lanes ----
+    const K = keys, out = [], busyUntil = new Array(K).fill(-1), lastAt = new Array(K).fill(-9);
+    const vocs = chosen.filter(x => x.kind === 'voc');
+    const pitchRange = t => { const near = vocs.filter(v => Math.abs(grid[v.gi].t - t) < 6).map(v => v.m).sort((a, b) => a - b); if (near.length < 3) return [near[0] ?? 60, (near[0] ?? 60) + 7]; return [near[Math.floor(near.length * 0.1)], near[Math.ceil(near.length * 0.9) - 1]]; };
+    let lastLane = Math.floor(K / 2), lastM = null, lastT = -9, drumFlip = 0;
+    const free = (l, t) => busyUntil[l] < t - 0.02;
+    const pickNear = (want, t, avoid = []) => { const order = [...Array(K).keys()].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)); for (const l of order) if (!avoid.includes(l) && free(l, t) && t - lastAt[l] >= c.jackGap) return l; for (const l of order) if (!avoid.includes(l) && free(l, t)) return l; return -1; };
+    for (const x of chosen) {
+      const t = grid[x.gi].t, used = [];
+      const place = (lane, hold) => { if (lane < 0) return; out.push([+t.toFixed(4), lane, +hold.toFixed(4)]); used.push(lane); lastAt[lane] = t; busyUntil[lane] = t + hold; };
+      if (x.kind === 'voc') {
+        const [lo, hi] = pitchRange(t), span = Math.max(4, hi - lo);
+        let want = Math.round(Math.max(0, Math.min(1, (x.m - lo) / span)) * (K - 1));
+        if (lastM !== null && t - lastT < 1.2) { const d = x.m - lastM; if (d > 0.5 && want <= lastLane) want = Math.min(K - 1, lastLane + 1); if (d < -0.5 && want >= lastLane) want = Math.max(0, lastLane - 1); if (Math.abs(d) <= 0.5) want = lastLane; }
+        let hold = 0;
+        const holdBeats = x.len / beatLen;
+        if (holdBeats >= c.hold) { const endGi = A.snap(t + x.len, 2); const te = endGi >= 0 ? grid[endGi].t : t + x.len; if (te - t >= c.hold * beatLen * 0.9) hold = Math.max(0, te - t - 0.03); }
+        const lane = pickNear(want, t); place(lane, hold);
+        if (lane >= 0) { lastLane = lane; lastM = x.m; lastT = t; }
+        if (c.chord && x.extra && (x.extra.kind === 'kick' || x.extra.kind === 'snare') && grid[x.gi].sub === 0) { const opp = lane < K / 2 ? K - 1 : 0; place(pickNear(opp, t, used), 0); }
+      } else {
+        // drums go to the side away from the melody hand
+        drumFlip ^= 1;
+        const side = t - lastT < 2 ? (lastLane < K / 2 ? 1 : 0) : drumFlip, half = K / 2;
+        const lanesSide = [...Array(half).keys()].map(q => side ? half + q : q);
+        const ok = lanesSide.filter(l => free(l, t) && t - lastAt[l] >= c.jackGap);
+        const pool = ok.length ? ok : lanesSide.filter(l => free(l, t));
+        let want = pool.length ? pool.reduce((a, b) => lastAt[a] <= lastAt[b] ? a : b) : (side ? K - 1 : 0);
+        place(pool.length ? want : pickNear(want, t), 0);
+        if (c.chord && x.extra && x.extra.kind !== 'voc' && grid[x.gi].sub === 0) place(pickNear(K - 1 - want, t, used), 0);
+      }
+    }
+    out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return out;
+  }
+  function level(chart, dur, bpm) { const nps = chart.length / Math.max(1, dur - 2); return Math.max(1, Math.min(15, Math.round(nps * 2.1 + (bpm > 150 ? 1 : 0)))); }
+  async function run(buffer, prog) {
+    const A = await analyze(buffer, prog);
+    const charts = {}, levels = {};
+    for (const k of [4, 6]) { charts[k] = {}; for (const d of ['EASY', 'NORMAL', 'HARD']) charts[k][d] = build(A, k, d); }
+    for (const d of ['EASY', 'NORMAL', 'HARD']) levels[d] = level(charts[4][d], A.dur, A.bpm);
+    prog(1, '완료');
+    return { bpm: Math.round(A.bpm * 10) / 10, beat0: A.beat0, charts, levels, debug: { vnotes: A.vnotes.length, beats: A.beats.length } };
+  }
+  return { run };
+})();
+
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   ensureCtx();
-  push('ovLoad'); loadUI('ANALYZING', '내 곡 분석 중', '파일 읽는 중'); $('ldBar').style.width = '5%';
+  push('ovLoad'); loadUI('ANALYZING', '내 곡 분석 중', '파일 읽는 중'); $('ldBar').style.width = '3%';
   try {
     const buf = await actx.decodeAudioData(await f.arrayBuffer());
-    const { bpm, beat0, charts } = await autoCharts(buf);
+    const r = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(p * 100) + '%'; $('ldM').textContent = msg; });
     bufCache.mine = buf;
-    const song = { id: 'mine', title: f.name.replace(/\.[^.]+$/, ''), artist: '내 파일 · 자동 채보', bpm, beat0, duration: buf.duration, levels: { EASY: 3, NORMAL: 6, HARD: 9 }, charts };
+    const song = { id: 'mine', title: f.name.replace(/\.[^.]+$/, ''), artist: '내 파일 · 자동 채보', bpm: r.bpm, beat0: r.beat0, duration: buf.duration, levels: r.levels, charts: r.charts };
     songs = songs.filter(s => s.id !== 'mine'); songs.push(song);
     S.song = 'mine'; pop(); renderAll();
   } catch (err) {
+    console.error(err);
     loadUI('ERROR', '불러오지 못했어요', '이 파일은 재생할 수 없는 형식이에요. mp3나 wav로 시도해 주세요.');
     setTimeout(() => { if (topOv() === 'ovLoad') pop(); }, 2500);
   }
