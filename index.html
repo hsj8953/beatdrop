@@ -297,6 +297,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.5"></div>
     <div class="sl"><div class="h"><label for="judgeH">판정선 높이</label><b id="vJudge"></b></div><input class="rr" type="range" id="judgeH" min="8" max="30" step="1"></div>
     <div class="prev cut" aria-hidden="true"><div class="ln" id="prevLn"></div><div class="nt skew" style="left:33%;top:16px;background:var(--song)"></div><div class="nt skew" style="left:50%;top:40px;background:var(--fg)"></div><span>PREVIEW</span></div>
+    <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
+      <div class="seg" id="gearSeg"><button class="skew" data-g="song">곡 색 메탈</button><button class="skew" data-g="red">레드 메탈</button><button class="skew" data-g="neon">네온</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="60" step="5"></div>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
@@ -395,7 +397,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), judgeH: store.get('judgeH', 16),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'tick'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: store.get('bgDim', 30) };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: store.get('bgDim', 30), gear: store.get('gear', 'song') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -557,6 +559,7 @@ function syncSet(){
   const bgTxt = S.bgDim ? S.bgDim + '%' : '끔';
   set('bgDim', S.bgDim); $('vBg').textContent = bgTxt; set('pBg', S.bgDim); $('pvBg').textContent = bgTxt;
   for (const b of $('hsSeg').children) b.classList.toggle('on', b.dataset.h === S.hs);
+  for (const b of $('gearSeg').children) b.classList.toggle('on', b.dataset.g === S.gear);
   $('optShake').checked = S.shake; $('optFlash').checked = S.flash;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
@@ -569,6 +572,7 @@ $('setTabs').addEventListener('click', e => { const b = e.target.closest('button
 for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['speed','speed'],['pSpd','speed'],['off','offset'],['judgeH','judgeH'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
+$('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
 $('optFlash').onchange = e => setS('flash', e.target.checked);
 $('hsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('hs', b.dataset.h); ensureCtx(); hitSound(); });
 
@@ -1241,9 +1245,82 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 /* ---------- render ---------- */
 const KEYH = 84;
 function geo(){
-  const k = R.keys, lw = Math.min(k === 4 ? 92 : 74, (W*0.9)/k), x0 = (W - lw*k)/2;
+  const k = R.keys, metal = S.gear !== 'neon', RW = metal ? (W < 520 ? 13 : 22) : 0;
+  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), x0 = (W - lw*k)/2;
   const top = 84, jy = Math.min(H - KEYH - 8, H * (1 - S.judgeH/100));
-  return { k, lw, x0, jy, top, pps: H * 0.22 * S.speed };
+  return { k, lw, x0, jy, top, pps: H * 0.22 * S.speed, RW, metal };
+}
+/* ---------- metal gear skin ---------- */
+const hexRgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mixC = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+const gearColor = () => S.gear === 'red' ? '#ff3344' : R.col;
+function poly(c, pts){ c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]); c.closePath(); }
+function padPts(i, G){
+  const { k, lw, x0, jy } = G, x = x0 + i*lw + 3, w = lw - 6, y = jy + 12, h = G.kh, ch = Math.min(10, w * 0.18), left = i < k / 2;
+  return left ? [x + ch, y, x + w, y, x + w, y + h, x + ch, y + h, x, y + h - ch, x, y + ch]
+              : [x, y, x + w - ch, y, x + w, y + ch, x + w, y + h - ch, x + w - ch, y + h, x, y + h];
+}
+let gearCache = { key: '', cv: null };
+function gearLayer(G){
+  const key = [W, H, DPR, G.k, G.lw, G.jy, G.RW, G.gc, G.kh].join('|');
+  if (gearCache.key === key) return gearCache.cv;
+  const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+  const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const { k, lw, x0, jy, top, RW, gc } = G, GW = k*lw, L0 = x0 - RW, R1 = x0 + GW + RW, capTop = top - 12;
+  // shadow under the whole gear
+  c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 36; c.fillStyle = '#07070b'; c.fillRect(L0, capTop + RW, R1 - L0, H - capTop); c.shadowBlur = 0;
+  // lane bed: see-through at the top, dark near the judge line
+  let gr = c.createLinearGradient(0, capTop, 0, jy);
+  gr.addColorStop(0, 'rgba(4,5,10,.4)'); gr.addColorStop(.65, 'rgba(4,5,10,.82)'); gr.addColorStop(1, 'rgba(4,5,10,.95)');
+  c.clearRect(x0, capTop, GW, jy - capTop); c.fillStyle = gr; c.fillRect(x0, capTop, GW, jy - capTop);
+  c.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, capTop, 1, jy - capTop);
+  // judge zone glow (static part)
+  gr = c.createLinearGradient(0, jy, 0, jy - 80); gr.addColorStop(0, a2(gc, .5)); gr.addColorStop(.4, a2(gc, .14)); gr.addColorStop(1, a2(gc, 0));
+  c.fillStyle = gr; c.fillRect(x0, jy - 80, GW, 80);
+  // side rails
+  for (const sd of [0, 1]) {
+    const rx = sd ? x0 + GW : L0, o = sd ? rx + RW : rx, inn = sd ? rx : rx + RW;
+    gr = c.createLinearGradient(o, 0, inn, 0);
+    gr.addColorStop(0, mixC(gc, '#000000', .82)); gr.addColorStop(.3, mixC(gc, '#000000', .45)); gr.addColorStop(.55, mixC(gc, '#ffffff', .1));
+    gr.addColorStop(.8, mixC(gc, '#000000', .4)); gr.addColorStop(1, mixC(gc, '#000000', .75));
+    c.fillStyle = gr;
+    poly(c, sd ? [rx, capTop, rx + RW * .4, capTop, rx + RW, capTop + RW, rx + RW, H, rx, H]
+               : [rx, capTop + RW, rx + RW * .6, capTop, rx + RW, capTop, rx + RW, H, rx, H]);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(sd ? rx : rx + RW - 1, capTop, 1, H - capTop);
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(sd ? rx + RW - 1 : rx, capTop + RW, 1, H - capTop);
+    // vertical slot with a faint inner light
+    const sx = rx + RW * .36, sw = Math.max(3, RW * .28), sy = capTop + RW + 16, sh = jy - 30 - sy;
+    if (sh > 20) {
+      c.fillStyle = '#060609'; c.beginPath(); c.roundRect ? c.roundRect(sx, sy, sw, sh, sw / 2) : c.rect(sx, sy, sw, sh); c.fill();
+      c.fillStyle = a2(gc, .45); c.fillRect(sx + sw / 2 - .5, sy + sw, 1, sh - sw * 2);
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(sx + sw - 1, sy + 4, 1, sh - 8);
+    }
+    for (const yy of [capTop + RW + 6, jy - 14]) { c.fillStyle = '#1d1d24'; c.beginPath(); c.arc(rx + RW / 2, yy, Math.max(1.6, RW * .1), 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(rx + RW / 2 - .5, yy - .5, 1, 1); }
+  }
+  // bottom key panel
+  gr = c.createLinearGradient(0, jy, 0, H); gr.addColorStop(0, mixC(gc, '#000000', .55)); gr.addColorStop(.25, mixC(gc, '#000000', .8)); gr.addColorStop(1, '#09090d');
+  c.fillStyle = gr; c.fillRect(L0, jy + 3, R1 - L0, H - jy - 3);
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(L0, jy + 8, R1 - L0, 1);
+  for (let i = 0; i < k; i++) {
+    const white = WHITE_LANE[k][i], pts = padPts(i, G);
+    const y0 = jy + 12, y1 = jy + 12 + G.kh;
+    gr = c.createLinearGradient(0, y0, 0, y1);
+    if (white) { gr.addColorStop(0, '#4a4e5c'); gr.addColorStop(.5, '#2a2c36'); gr.addColorStop(1, '#15161c'); }
+    else { gr.addColorStop(0, mixC(gc, '#000000', .3)); gr.addColorStop(.5, mixC(gc, '#000000', .55)); gr.addColorStop(1, mixC(gc, '#000000', .78)); }
+    c.fillStyle = gr; poly(c, pts); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; poly(c, pts); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(pts[0] + 2, y0 + 1, lw - 18, 1);
+  }
+  const ly = jy + 12 + G.kh + 6;
+  if (ly + 13 < H) {
+    const pw = Math.min(96, GW * .4);
+    c.fillStyle = '#0e0e14'; poly(c, [W/2 - pw/2 + 6, ly, W/2 + pw/2 - 6, ly, W/2 + pw/2, ly + 13, W/2 - pw/2, ly + 13]); c.fill();
+    c.fillStyle = a2(gc, .6); c.fillRect(W/2 - pw/2 + 6, ly, pw - 12, 1);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 8px "Chakra Petch",sans-serif'; c.textAlign = 'center'; c.fillText('B E A T   R A I N', W/2, ly + 10);
+  }
+  gearCache = { key, cv: cvs };
+  return cvs;
 }
 function path(x, y, w, h, s){ g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w, y); g.lineTo(x + w - s, y + h); g.lineTo(x, y + h); g.closePath(); }
 function cutPath(x, y, w, h, c){ g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); }
@@ -1256,7 +1333,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
-  const { k, lw, x0, jy, top, pps } = geo(), GW = lw*k, col = R.col;
+  const { k, lw, x0, jy, top, pps, RW, metal } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
@@ -1289,14 +1366,22 @@ function loop(){
   g.globalAlpha = 1;
   // side equalizers on the beat
   for (let s = 0; s < 2; s++) {
-    const ex = s ? x0 + GW + 22 : x0 - 32;
+    const ex = s ? x0 + GW + RW + 22 : x0 - RW - 32;
     for (let i = 0; i < 16; i++) { const v = (Math.sin(i*0.9 + t*7 + s)*0.5 + 0.5) * (0.35 + pulse*0.65); g.fillStyle = a2(col, i < 16*v ? .6 : .1); path(ex, jy - 16 - i*13, 10, 8, 3); g.fill(); }
   }
   g.save(); g.translate(sx, sy);
   // playfield
-  g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
-  for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, jy - top); }
-  g.fillStyle = a2(col, .5); g.fillRect(x0 - 2, top, 2, H - top); g.fillRect(x0 + GW, top, 2, H - top);
+  const kh = Math.max(0, Math.min(KEYH - 16, H - jy - 30));
+  const G = { k, lw, x0, jy, top, RW, gc, kh };
+  if (metal) {
+    g.drawImage(gearLayer(G), 0, 0, W, H);
+    const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(gc, .22 * pulse)); pg2.addColorStop(1, a2(gc, 0));
+    g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
+  } else {
+    g.shadowColor = a2(col, .25); g.shadowBlur = 40; g.fillStyle = 'rgba(6,8,22,.86)'; g.fillRect(x0, top, GW, H - top); g.shadowBlur = 0;
+    for (let i = 1; i < k; i++) { g.fillStyle = 'rgba(238,241,255,.05)'; g.fillRect(x0 + i*lw, top, 1, jy - top); }
+    g.fillStyle = a2(col, .5); g.fillRect(x0 - 2, top, 2, H - top); g.fillRect(x0 + GW, top, 2, H - top);
+  }
   // beat lines
   if (R.beatLen > 0) {
     for (let b = Math.ceil((t - R.beat0) / R.beatLen); ; b++) {
@@ -1307,7 +1392,7 @@ function loop(){
   // key beams + miss flash
   for (let i = 0; i < k; i++) {
     const a = R.press[i] ? 1 : Math.max(0, 1 - (now - R.flash[i])/180);
-    if (a > 0) { const bm = g.createLinearGradient(0, jy, 0, top); bm.addColorStop(0, a2(col, .35*a)); bm.addColorStop(.25, a2(col, .06*a)); bm.addColorStop(1, a2(col, 0)); g.fillStyle = bm; g.fillRect(x0 + i*lw, top, lw, jy - top); }
+    if (a > 0) { const bm = g.createLinearGradient(0, jy, 0, top); bm.addColorStop(0, a2(gc, .38*a)); bm.addColorStop(.25, a2(gc, .07*a)); bm.addColorStop(1, a2(gc, 0)); g.fillStyle = bm; g.fillRect(x0 + i*lw, top, lw, jy - top); }
     const ma = Math.max(0, 1 - (now - R.miss[i]) / 300);
     if (ma > 0) { g.fillStyle = `rgba(255,90,110,${ma*.22})`; g.fillRect(x0 + i*lw, top, lw, jy - top); }
   }
@@ -1327,12 +1412,34 @@ function loop(){
     }
     if (n.j) continue;
     if (y > H + 20) continue;
-    g.fillStyle = a2(nc, .25); path(x - 3, y - nh/2 - 3, w + 6, nh + 6, sk + 2); g.fill();
-    g.fillStyle = nc; path(x, y - nh/2, w, nh, sk); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + sk + 2, y - nh/2 + 2, w - sk*2 - 4, 2);
+    if (metal) {
+      const bx = x0 + n.l*lw + 2, bw = lw - 4, bh = nh - 2, by = y - bh/2;
+      g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
+      const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
+      g.fillStyle = ng; g.fillRect(bx, by, bw, bh);
+      g.fillStyle = 'rgba(255,255,255,.32)'; for (let q = bx + 10; q < bx + bw - 4; q += 12) g.fillRect(q, by + 2, 2, bh - 4);
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(bx + 3, by + bh/2 - 1, bw - 6, 2);
+    } else {
+      g.fillStyle = a2(nc, .25); path(x - 3, y - nh/2 - 3, w + 6, nh + 6, sk + 2); g.fill();
+      g.fillStyle = nc; path(x, y - nh/2, w, nh, sk); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + sk + 2, y - nh/2 + 2, w - sk*2 - 4, 2);
+    }
   }
   g.restore();
   // judgement line (glow pulse)
+  if (metal) {
+    const jl = g.createLinearGradient(0, jy - 4, 0, jy + 4); jl.addColorStop(0, mixC(gc, '#ffffff', .25)); jl.addColorStop(.5, '#ffffff'); jl.addColorStop(1, mixC(gc, '#000000', .2));
+    g.shadowColor = gc; g.shadowBlur = 14 + pulse*12; g.fillStyle = jl; g.fillRect(x0 - RW*0.4, jy - 4, GW + RW*0.8, 7); g.shadowBlur = 0;
+    for (let i = 0; i < k; i++) {
+      const pts = padPts(i, G), p = R.press[i], cx = x0 + i*lw + lw/2, cy = jy + 12 + kh/2;
+      if (kh < 14) break;
+      if (p) {
+        const pgr = g.createLinearGradient(0, jy + 12, 0, jy + 12 + kh); pgr.addColorStop(0, mixC(gc, '#ffffff', .45)); pgr.addColorStop(1, gc);
+        g.shadowColor = gc; g.shadowBlur = 22; g.fillStyle = pgr; poly(g, pts); g.fill(); g.shadowBlur = 0;
+      }
+      if (kh > 22) { g.fillStyle = p ? R.ink : 'rgba(255,255,255,.72)'; g.font = FONT(kh > 46 ? 18 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx, cy + 1); }
+    }
+  } else {
   g.shadowColor = col; g.shadowBlur = 16 + pulse*12; g.fillStyle = col; g.fillRect(x0, jy - 2, GW, 4); g.shadowBlur = 0;
   // key caps
   const ky = jy + 8, kh = Math.min(KEYH - 10, H - ky - 6);
@@ -1342,6 +1449,7 @@ function loop(){
     if (p) { g.shadowColor = col; g.shadowBlur = 18; }
     g.fillStyle = p ? col : 'rgba(238,241,255,.1)'; cutPath(cx, ky, cw, kh, 8); g.fill(); g.shadowBlur = 0;
     if (kh > 24) { g.fillStyle = p ? R.ink : 'rgba(238,241,255,.8)'; g.font = FONT(kh > 50 ? 22 : 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx + cw/2, ky + kh/2 + 1); }
+  }
   }
   g.textBaseline = 'alphabetic';
   // hit fx
