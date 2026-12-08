@@ -755,7 +755,21 @@ $('btnBack').onclick = () => show('title');
 
 /* ---------- select ---------- */
 function setAcc(id){ const m = meta(id); document.documentElement.style.setProperty('--song', m.song); document.documentElement.style.setProperty('--ink', m.ink); }
-const bestOf = (id, k = S.keys, d = S.diff) => store.get(`best:${id}:${k}:${d}`, null);
+// records remember which chart they were set on (fingerprint); a replaced chart starts with no record
+const fpCache = new WeakMap();
+function chartFP(notes){
+  if (!notes) return '';
+  if (fpCache.has(notes)) return fpCache.get(notes);
+  let h = 2166136261; const str = notes.map(n => `${Math.round(n[0] * 1000)},${n[1]},${Math.round((n[2] || 0) * 1000)}`).join(';');
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const fp = (h >>> 0).toString(36) + '.' + notes.length; fpCache.set(notes, fp); return fp;
+}
+(() => { if (store.get('bestV2', false)) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith('br:best:')) localStorage.removeItem(k); } catch (e) {} store.set('bestV2', true); })();
+const bestOf = (id, k = S.keys, d = S.diff) => {
+  const rec = store.get(`best:${id}:${k}:${d}`, null), song = songs.find(x => x.id === id);
+  if (!rec || !song || !song.charts[k] || !song.charts[k][d]) return null;
+  return rec.fp === chartFP(song.charts[k][d]) ? rec : null;
+};
 const rbClass = r => !r ? '' : (r === 'S+' || r === 'S') ? 'r' : r === 'A' ? 'rA' : 'rB';
 const FAV = new Set(store.get('favs', []));
 const SORTS = { title: '곡 제목 (A to Z)', recent: '최근 추가 순', level: '레벨 낮은 순' };
@@ -2887,9 +2901,9 @@ function finish(){
   $('rBadge').innerHTML = R.failed ? '<span class="badge skew" style="background:var(--miss);color:#fff">FAILED</span>' : ap ? '<span class="badge skew shine">ALL PERFECT</span>' : fc ? '<span class="badge skew shine">FULL COMBO</span>' : '';
   $('rAcc').textContent = acc.toFixed(2) + '%';
   $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.total}</span>`;
-  const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = store.get(key, null);
+  const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = bestOf(R.song.id, R.keys, R.diff), fp = chartFP(R.song.charts[R.keys][R.diff]);
   if (R.failed) { $('rNew').textContent = '실패한 판은 기록에 저장하지 않아요'; $('rNew').style.color = 'var(--mute)'; }
-  else if (!prev || score > prev.score) { store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
+  else if (!prev || score > prev.score) { store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS, fp }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${j}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
