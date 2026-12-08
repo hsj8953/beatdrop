@@ -2963,7 +2963,7 @@ function loop(ts){
     const p = (now - R.judge.t)/520, s = 1.35 - 0.35*backOut(Math.min(1, (now - R.judge.t)/120)), jc = JCOL(R.judge.j);
     g.globalAlpha = (p < .7 ? 1 : 1 - (p - .7)/.3) * .95;
     g.save(); g.translate(midX, jdY); g.scale(s, s); g.font = FONT(GW < 300 ? 24 : 30, true);
-    g.shadowColor = jc; g.shadowBlur = 14; g.fillStyle = jc; g.fillText((R.judge.j === 'GREAT' || R.judge.j === 'GOOD' ? `${R.judge.j} ${R.judge.pct}%` : R.judge.j).split('').join(String.fromCharCode(8202)), 0, 0); g.shadowBlur = 0; g.restore();
+    g.shadowColor = jc; g.shadowBlur = 14; g.fillStyle = jc; g.fillText(R.judge.j.split('').join(String.fromCharCode(8202)), 0, 0); g.shadowBlur = 0; g.restore();
     if (R.judge.j !== 'PERFECT' && R.judge.j !== 'MISS' && Math.abs(R.judge.dt) > 0.02) { g.font = FONT(12); g.fillStyle = R.judge.dt < 0 ? '#7fd8ff' : '#ffa45c'; g.fillText(R.judge.dt < 0 ? 'FAST' : 'SLOW', midX, jdY + 16); }
     g.globalAlpha = 1;
   }
