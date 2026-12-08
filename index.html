@@ -344,6 +344,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .mod{width:min(560px,100%);padding:1px;background:var(--song);animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
 .mod.sm{width:min(380px,100%)}
 #ovMenu .mbs{display:flex;flex-direction:column;gap:12px;margin-top:20px}#ovMenu .mbs .mbtn{width:100%;justify-content:center}
+#ovMenu .mbs .mbtn,#ovPause .bs .mbtn{background:rgb(238 241 255/.1);color:var(--txt,#eef1ff)}#ovMenu .mbs .mbtn:focus,#ovPause .bs .mbtn:focus{background:var(--song);color:var(--ink);outline:none;transform:translateX(4px)}#ovMenu .mbs .mbtn.shine::after,#ovPause .bs .mbtn.shine::after{display:none}
 .mod>div{max-height:92vh;overflow-y:auto;padding:28px;background:var(--ps)}
 .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 .mh p{margin:0;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.35em;color:var(--song)}
@@ -948,6 +949,7 @@ function syncSet(){
 const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k === 'gear' ? 'gear2' : k, v); syncSet(); };
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('mBack').onclick = () => pop();
+for (const ov of ['ovMenu', 'ovPause']) $(ov).addEventListener('pointermove', e => { const b = e.target.closest('.bs button'); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); });
 $('mSet').onclick = () => { pop(); syncSet(); push('ovSet'); };
 $('mTitle').onclick = () => { pop(); show('title'); };
 $('setClose').onclick = () => { binding = null; pop(); };
@@ -2161,7 +2163,7 @@ addEventListener('keydown', e => {
   }
   if (ov) {
     if (e.code === 'Escape') { e.preventDefault(); if (ov === 'ovPause') togglePause(); else if (ov !== 'ovLoad') { binding = null; pop(); } }
-    else if (ov === 'ovMenu' && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) { e.preventDefault(); const bs = [...$('ovMenu').querySelectorAll('button')], i = bs.indexOf(document.activeElement); bs[(i + (e.code === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); uiTick(); }
+    else if ((ov === 'ovMenu' || ov === 'ovPause') && (e.code === 'ArrowUp' || e.code === 'ArrowDown') && !(document.activeElement && document.activeElement.matches('input, select'))) { e.preventDefault(); const bs = [...$(ov).querySelectorAll('.bs button')], i = bs.indexOf(document.activeElement); bs[(i + (e.code === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); uiTick(); }
     return;
   }
   if (scr === 'title') { if (!e.repeat) { e.preventDefault(); leaveTitle(); } return; }
