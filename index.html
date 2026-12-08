@@ -655,9 +655,9 @@ const META = {
 };
 const meta = id => META[id] || META.mine;
 const WHITE_LANE = { 4: [1,0,0,1], 5: [1,0,1,0,1], 6: [1,0,1,1,0,1], 7: [1,0,1,0,1,0,1] };
-const WIN = { P: .04167, G: .0897, D: .18 };
+const WIN = { P: .050, G: .108, D: .216 };
 // DJMAX-style MAX % judgement: upper edge (seconds) for 100, 90, 80 … 10; up to WIN.D is MAX 1%, anything later is BREAK
-const PCT_EDGE = [.04167, .060, .078, .0897, .1014, .1131, .1248, .1365, .1482, .160];
+const PCT_EDGE = [.050, .072, .094, .108, .122, .136, .150, .164, .178, .192];   // DJMAX normal judge widened ×1.2 (more forgiving)
 const pctOf = a => { for (let i = 0; i < PCT_EDGE.length; i++) if (a <= PCT_EDGE[i]) return 100 - i * 10; return a <= WIN.D ? 1 : 0; };
 const bucketOf = pct => pct >= 100 ? 'PERFECT' : pct >= 70 ? 'GREAT' : pct >= 10 ? 'GOOD' : pct >= 1 ? 'BAD' : 'MISS';
 const JNAME = { PERFECT: 'PERFECT', GREAT: 'GREAT', GOOD: 'GOOD', BAD: 'BAD', MISS: 'MISS' };
