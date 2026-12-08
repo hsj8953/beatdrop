@@ -337,6 +337,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 </section>
 
 <style>
+html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{animation-play-state:paused!important}
+.mod>div{overscroll-behavior:contain}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgb(6 8 22/.72);backdrop-filter:blur(8px);z-index:20}
 .ov.on{display:flex}
 .mod{width:min(560px,100%);padding:1px;background:var(--song);animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
@@ -667,13 +669,14 @@ const curScreen = () => document.querySelector('.screen.on')?.id;
 const topOv = () => stack[stack.length-1];
 function show(id){
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
-  stack.length = 0;
+  stack.length = 0; ovState();
   $('rain').style.display = id === 'title' ? '' : 'none';
   if (id !== 'select') pvStop();
   focusFirst(id);
 }
-function push(id){ $(id).classList.add('on'); stack.push(id); focusFirst(id); }
-function pop(){ const id = stack.pop(); if (id) $(id).classList.remove('on'); const top = topOv() || curScreen(); if (top) focusFirst(top); return id; }
+function ovState(){ document.documentElement.classList.toggle('ovon', stack.length > 0); }
+function push(id){ $(id).classList.add('on'); stack.push(id); ovState(); focusFirst(id); if (id === 'ovMenu') pvStop(); }
+function pop(){ const id = stack.pop(); if (id) $(id).classList.remove('on'); ovState(); const top = topOv() || curScreen(); if (top) focusFirst(top); if (!stack.length) setTimeout(() => { if (curScreen() === 'select' && !topOv()) pvPlay(cur); }, 0); return id; }
 function focusFirst(id){
   if (id === 'game' || id === 'title') { if (document.activeElement) document.activeElement.blur(); return; }
   const el = $(id); if (!el) return;
@@ -684,11 +687,13 @@ function focusFirst(id){
 /* ---------- background canvas: night sky + equalizer skyline + perspective grid ---------- */
 const bg = $('bg'), bx = bg.getContext('2d');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const songCol = () => getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
+let songColC = '', songColAt = -1e9;
+const songCol = () => { const n = performance.now(); if (n - songColAt > 300) { songColC = getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff'; songColAt = n; } return songColC; };
 function bgLoop(ts){
   requestAnimationFrame(bgLoop);
-  if (curScreen() === 'game') return;
+  if (curScreen() === 'game' || document.hidden) return;
   const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  if (stack.length && bg.width === Math.round(w*d) && bg.height === Math.round(h*d)) return;
   if (bg.width !== Math.round(w*d) || bg.height !== Math.round(h*d)) { bg.width = Math.round(w*d); bg.height = Math.round(h*d); }
   bx.setTransform(d,0,0,d,0,0);
   const c = songCol(), t = reduced ? 0 : ts/1000, hy = h*.62;
