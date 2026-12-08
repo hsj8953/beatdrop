@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 관리자 구글 계정 (firebase-config.js의 adminEmail과 같게)
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "ADMIN_EMAIL_HERE" && request.auth.token.email_verified == true;
+    }
+    // 곡 정보: 누구나 읽기, 관리자만 쓰기
+    match /songs/{songId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      // 채보 (4키, 6키 문서)
+      match /charts/{chartId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+    // 그 밖의 문서는 모두 막기
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

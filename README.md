@@ -61,6 +61,11 @@ index.html        게임 전체 (HTML · CSS · JavaScript 한 파일)
 songs.json        곡 정보와 채보 (4KEY/6KEY × EASY/NORMAL/HARD/EXPERT)
 songs/            기본 곡 음원 (mp3)
 jackets/          곡 재킷 그림 (webp)
+gears/            설정 화면의 기어 미리보기 그림 (webp)
+media/            관리자가 게임 안에서 올린 곡의 음원 · 썸네일 · 배경 영상 (곡 id별 폴더)
+firebase-config.js 파이어베이스 웹 설정과 관리자 이메일, 업로드할 저장소
+firestore.rules   Firestore 보안 규칙 (파이어베이스 콘솔에 붙여 넣는 용도)
+vendor/firebase.js 파이어베이스 SDK 묶음 (firebase 13.4.0, esbuild로 번들)
 tools/compose.py  기본 곡 3개를 작곡하고 채보를 만드는 스크립트
 ```
 
@@ -77,10 +82,28 @@ python -m http.server 8000
 
 ## 배포
 
-빌드 과정이 없는 정적 사이트라서 폴더를 그대로 올리면 돼요.
+빌드 과정이 없는 정적 사이트라서 폴더를 그대로 올리면 돼요. 지금은 **Vercel**에 이 저장소가 연결돼 있어서, `main`에 커밋이 올라가면 자동으로 다시 배포돼요.
 
-- **Netlify**: 저장소를 연결하고 Publish directory를 `/`로 두면 끝이에요.
-- **GitHub Pages**: Settings → Pages → Branch를 `main` / `/ (root)`로 설정하세요.
+## 곡 서버 (파이어베이스 + GitHub)
+
+곡을 친구들과 같이 보려면 곡 정보를 서버에 저장해야 해요. 돈이 드는 서비스는 쓰지 않아요.
+
+| 무엇 | 어디에 |
+|---|---|
+| 곡 정보, 채보 | 파이어베이스 Firestore (무료 Spark 요금제) |
+| 관리자 로그인 | 파이어베이스 Authentication (구글 로그인) |
+| 음원, 썸네일, 배경 영상 | 이 저장소의 `media/` 폴더 → Vercel이 같이 배포 |
+
+**처음 한 번 설정**
+1. 파이어베이스 프로젝트를 만들고 Authentication에서 Google 로그인을 켠 뒤, 승인된 도메인에 Vercel 주소를 넣어요.
+2. Firestore 데이터베이스를 만들고(프로덕션 모드), 규칙 탭에 `firestore.rules` 내용을 붙여 넣어요. `ADMIN_EMAIL_HERE`는 관리자 구글 이메일로 바꿔요.
+3. `firebase-config.js`에 웹 앱 설정값과 `adminEmail`을 넣고 커밋해요.
+4. GitHub에서 fine-grained 토큰을 만들어요: Repository access는 `beatdrop`만, Permissions → Contents는 **Read and write**.
+5. 게임 → 설정 → 관리자 탭에서 구글로 로그인하고, 토큰을 붙여 넣고 "연결 확인"을 눌러요. 토큰은 그 브라우저에만 저장돼요.
+
+**곡 추가 흐름**: 관리자가 곡 추가 창에서 음원·채보·썸네일·영상을 넣고 저장하면, 파일은 GitHub에 한 번의 커밋으로 올라가고 곡 정보와 채보는 Firestore에 저장돼요. Vercel이 다시 배포되는 1분 정도 동안은 GitHub 원본 주소에서 파일을 불러와요. 친구들은 로그인 없이 바로 플레이할 수 있어요.
+
+`firebase-config.js`의 `apiKey`가 비어 있으면 서버 없이 예전처럼 그 브라우저 안에서만 곡을 추가하는 모드로 동작해요.
 
 ## 곡과 그림 다시 만들기
 
@@ -95,7 +118,7 @@ python tools/compose.py   # ffmpeg 필요
 
 - 기본 곡 3개 (Neon Run · Sakura Drift · Overclock): Claude가 이 프로젝트를 위해 코드로 만든 오리지널 곡
 - 재킷 그림 3장: v0로 생성
-- 상업 음원은 저장소에 넣지 마세요. 개인적으로 좋아하는 곡은 게임 안의 "내 mp3 불러오기"로 하면 그 기기에서만 재생돼요.
+- 상업 음원은 저장소에 넣지 마세요. 관리자가 올린 파일은 공개 저장소의 `media/`에 들어가서 누구나 내려받을 수 있어요.
 
 ## 다음 계획
 

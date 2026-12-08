@@ -200,6 +200,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 <style>
 #game{background:var(--bg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .4s}
 .gctl.r{left:auto;right:clamp(12px,2.5vw,32px)}
 .gctl{position:absolute;left:clamp(12px,2.5vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:2}
 .stp{width:160px;padding:1px;background:var(--line)}
@@ -218,7 +219,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .cd.on{display:grid}
 @media(max-width:760px){.gctl{display:none}}
 </style>
-<section id="game" class="screen" aria-label="플레이 화면">
+<section id="game" class="screen" aria-label="플레이 화면"><video id="bgv" muted playsinline preload="auto" aria-hidden="true"></video>
   <canvas id="cv"></canvas>
   <div class="gctl">
     <div class="stp cut"><div class="cut"><span>SPEED <i><kbd id="hk1">1</kbd><kbd id="hk2">2</kbd></i></span><div class="r"><button class="cut-sm" id="spDn" aria-label="노트 속도 낮추기">−</button><b id="gSpd">4.0</b><button class="cut-sm" id="spUp" aria-label="노트 속도 높이기">+</button></div></div></div>
@@ -239,9 +240,13 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 .mh p{margin:0;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.35em;color:var(--song)}
 .mh h3{margin:0;font-size:24px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);margin-bottom:22px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);margin-bottom:22px}
 .tabs button{position:relative;padding:10px 0;font-weight:700;font-size:14px;color:var(--mute);transition:color .15s}
 .tabs button:hover{color:var(--fg)}
+[hidden]{display:none!important}
+#admToken{min-height:44px;padding:0 12px;background:rgb(238 241 255/.06);border:1px solid var(--line);color:var(--fg);font:500 15px "Chakra Petch",sans-serif}
+#admToken:focus{outline:none;border-color:var(--song)}
+#pAdmin{display:none;flex-direction:column;gap:16px}#pAdmin.on{display:flex}
 .tabs button.on{color:var(--song)}
 .tabs button.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--song);box-shadow:0 0 10px var(--song)}
 .pane{display:none;flex-direction:column;gap:22px;min-height:256px}.pane.on{display:flex}
@@ -319,7 +324,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 
 <div class="ov" id="ovSet"><div class="mod cut-lg"><div class="cut-lg">
   <div class="mh"><div><p>SETTINGS</p><h3>설정</h3></div><button class="ibtn cut-sm" id="setClose" aria-label="설정 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="tabs" id="setTabs" role="tablist"><button class="on" data-p="pGame" role="tab">게임</button><button data-p="pSound" role="tab">소리</button><button data-p="pSync" role="tab">싱크</button><button data-p="pKey" role="tab">키</button></div>
+  <div class="tabs" id="setTabs" role="tablist"><button class="on" data-p="pGame" role="tab">게임</button><button data-p="pSound" role="tab">소리</button><button data-p="pSync" role="tab">싱크</button><button data-p="pKey" role="tab">키</button><button data-p="pAdmin" role="tab">관리자</button></div>
   <div class="pane on" id="pGame">
     <div class="sl"><div class="h"><label for="speed">노트 속도</label><b id="vSpeed"></b></div><input class="rr" type="range" id="speed" min="1" max="9" step="0.1"></div>
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
@@ -328,7 +333,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
       <div class="gearGrid" id="gearSeg"><button data-g="wing"><img src="gears/wing.webp" alt="" loading="lazy" width="234" height="414"><span>네온 윙</span></button><button data-g="blade"><img src="gears/blade.webp" alt="" loading="lazy" width="234" height="414"><span>크림슨 블레이드</span></button><button data-g="moon"><img src="gears/moon.webp" alt="" loading="lazy" width="234" height="414"><span>달토끼</span></button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
       <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
-    <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
+    <div class="sl"><div class="h"><label for="bgDim">배경 밝기 (썸네일·영상)</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
+    <label class="tg">배경 영상 재생 (영상이 있는 곡) <input type="checkbox" id="optBgv"></label>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
   </div>
@@ -342,6 +348,16 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="off">싱크 보정</label><b id="vOff"></b></div><input class="rr" type="range" id="off" min="-200" max="200" step="5"></div>
     <p class="note">노트보다 늦게 치는 느낌이면 +, 일찍 치는 느낌이면 − 쪽으로 옮기세요. 잘 모르겠으면 자동 측정을 써보세요.</p>
     <button class="mbtn cut" id="btnCal" style="align-self:flex-start">자동 싱크 측정</button>
+  </div>
+  <div class="pane" id="pAdmin">
+    <p class="note" id="admState" style="margin:0"></p>
+    <div class="two" id="admBtns"><button class="mbtn pri cut" id="admLogin">구글로 관리자 로그인</button><button class="mbtn cut" id="admLogout" hidden>로그아웃</button></div>
+    <div class="col" id="admTok" style="gap:8px" hidden>
+      <label class="tg" style="display:block"><span style="display:block;margin-bottom:6px">GitHub 업로드 토큰 <small style="color:var(--mute)">(이 브라우저에만 저장돼요)</small></span>
+        <input id="admToken" type="password" autocomplete="off" placeholder="github_pat_..." style="width:100%"></label>
+      <div class="two"><button class="mbtn cut" id="admTokSave">토큰 저장</button><button class="mbtn cut" id="admTokTest">연결 확인</button></div>
+      <p class="note" id="admTokMsg" style="margin:0;font-size:12px"></p>
+    </div>
   </div>
   <div class="pane" id="pKey">
     <div class="col" style="gap:8px"><p class="lbl">4KEY</p><div class="kgrid" id="kb4" style="grid-template-columns:repeat(4,1fr)"></div></div>
@@ -409,6 +425,8 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
       <span><b>음원<i>필수 · mp3 wav ogg</i></b><small id="dAudioT">눌러서 고르거나 파일을 끌어다 놓으세요</small></span><button class="x cut-sm" data-clear="audio" aria-label="음원 비우기">✕</button></div>
     <div class="drop cut-sm" id="dThumb" role="button" tabindex="0"><span class="ic cut-sm" id="dThumbI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span>
       <span><b>썸네일<i>선택 · jpg png webp</i></b><small id="dThumbT">곡 선택 화면과 플레이 배경에 쓰여요</small></span><button class="x cut-sm" data-clear="thumb" aria-label="썸네일 비우기">✕</button></div>
+    <div class="drop cut-sm" id="dVideo" role="button" tabindex="0"><span class="ic cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="1"/><path d="M17 10l5-3v10l-5-3z"/></svg></span>
+      <span><b>배경 영상<i>선택 · mp4 webm</i></b><small id="dVideoT">플레이할 때 배경에 소리 없이 재생돼요 · 720p 권장</small></span><button class="x cut-sm" data-clear="video" aria-label="배경 영상 비우기">✕</button></div>
   </div>
   <div class="csec">
     <div class="csh"><span class="ct">채보 <i>키를 고르고 난이도 칸마다 JSON을 넣으세요</i></span>
@@ -420,7 +438,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <p class="aerr" id="aErr" role="alert"></p>
   <p class="note" style="font-size:12px;margin:4px 0 14px">채보는 그 채보를 만들 때 쓴 음원과 같은 파일을 넣어야 싱크가 맞아요. 자동 채우기를 끄면 넣은 칸만 쓰고, 나머지는 곡 선택에서 "채보 없음"으로 잠겨요.</p>
   <div class="two"><button class="mbtn cut" id="addCancel">취소</button><button class="mbtn pri cut" id="addGo">추가하기</button></div>
-  <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.ogg" hidden><input type="file" id="fSlot" accept=".json,application/json" multiple hidden><input type="file" id="fOsz" accept=".osz,.zip" hidden><input type="file" id="fThumb" accept="image/*" hidden>
+  <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.ogg" hidden><input type="file" id="fSlot" accept=".json,application/json" multiple hidden><input type="file" id="fOsz" accept=".osz,.zip" hidden><input type="file" id="fThumb" accept="image/*" hidden><input type="file" id="fVideo" accept="video/mp4,video/webm,.mp4,.webm" hidden>
 </div></div></div>
 
 <style>
@@ -479,6 +497,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   </div>
 </section>
 
+<script src="firebase-config.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -489,7 +508,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), bgv: store.get('bgv', true) };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -599,7 +618,7 @@ function renderList(){
   $('list').innerHTML = songs.map(s => {
     const b = bestOf(s.id), m = meta(s.id);
     return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일</small></span></button></li>`;
+  }).join('') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
 }
 let lastCenter = '';
 function renderSide(){
@@ -613,7 +632,7 @@ function renderSide(){
   const html = `<div class="jkw"><div class="jkb cut-lg"><div class="jki cut-lg">${jacketHTML(cur.id)}<span class="jtag" id="jtag"></span></div></div></div>
     <h2 class="tglow${cur.title.length > 20 ? ' long' : ''}" title="${esc(cur.title)}">${esc(cur.title)}</h2><p class="art">${esc(cur.artist)}</p>
     <ul class="chips">${cur.bpm ? `<li class="skew"><span>BPM</span><b>${esc(cur.bpm)}</b></li>` : ''}<li class="skew"><span>길이</span><b>${fmtT(cur.duration)}</b></li><li class="skew"><span>노트</span><b id="chipN"></b></li></ul>
-    ${cur.custom ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>곡 수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : ''}`;
+    ${cur.custom && (!CLOUD.on || CLOUD.admin) ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>곡 수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : ''}`;
   if (lastCenter !== key) { const c = $('center'); c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = key; }
   $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff] ?? '—'}`;
   $('chipN').textContent = n;
@@ -637,6 +656,7 @@ $('center').addEventListener('click', e => {
   if (Date.now() - delArm > 3000) { delArm = Date.now(); del.classList.add('arm'); del.querySelector('span').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (del.isConnected && Date.now() - delArm >= 3000) { del.classList.remove('arm'); del.querySelector('span').textContent = '삭제'; } }, 3100); return; }
   delArm = 0;
   const id = cur.id, title = cur.title;
+  if (cur.cloud) { cloudDelete(cur).then(() => { songs = songs.filter(x => x.id !== id); delete META[id]; delete bufCache[id]; delete bgCache[id]; S.song = songs[0] ? songs[0].id : null; renderAll(); gToast(`"${title}"을(를) 삭제했어요.`); }).catch(err => gToast('삭제하지 못했어요: ' + (err.message || err), 5000)); return; }
   songs = songs.filter(x => x.id !== id);
   const m = META[id]; if (m && m.jacket && m.jacket.startsWith('blob:')) URL.revokeObjectURL(m.jacket);
   delete META[id]; delete bufCache[id]; delete bgCache[id];
@@ -673,7 +693,7 @@ function syncSet(){
   for (const b of $('gearSeg').children) b.classList.toggle('on', b.dataset.g === S.gear);
   for (const b of $('gposSeg').children) b.classList.toggle('on', b.dataset.p === S.gpos);
   document.querySelector('.gctl').classList.toggle('r', S.gpos === 'left');
-  $('optShake').checked = S.shake; $('optFlash').checked = S.flash;
+  $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
   renderKB();
@@ -686,6 +706,7 @@ $('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target
 for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
+$('optBgv').onchange = e => setS('bgv', e.target.checked);
 $('gposSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gpos', b.dataset.p); uiTick(); });
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
 $('optFlash').onchange = e => setS('flash', e.target.checked);
@@ -777,7 +798,8 @@ function loadUI(t, h, m){ $('ldT').textContent = t; $('ldH').textContent = h; $(
 async function fetchBuf(song){
   if (bufCache[song.id]) return bufCache[song.id];
   push('ovLoad'); loadUI('LOADING', '불러오는 중', '음원을 내려받고 있어요'); $('ldBar').style.width = '0';
-  const res = await fetch(song.file);
+  let res = await fetch(song.file);
+  if (!res.ok && song.audioPath) res = await fetch(rawURL(song.audioPath));
   if (!res.ok) throw new Error('음원을 불러오지 못했어요');
   const total = +res.headers.get('Content-Length') || 0;
   const reader = res.body.getReader(); const parts = []; let got = 0;
@@ -792,6 +814,143 @@ async function fetchBuf(song){
   bufCache[song.id] = buf;
   return buf;
 }
+
+/* ---------- background video ---------- */
+const bgv = $('bgv');
+function startVideo(song){
+  R.vidOn = false; bgv.style.opacity = 0;
+  if (!S.bgv || !song.video) { bgv.removeAttribute('src'); bgv.load(); return; }
+  R.vidOn = true;
+  bgv.onerror = () => { if (song.videoPath && !bgv.dataset.raw) { bgv.dataset.raw = '1'; bgv.src = rawURL(song.videoPath); } else { R && (R.vidOn = false); bgv.style.opacity = 0; } };
+  delete bgv.dataset.raw; bgv.src = song.video; bgv.currentTime = 0; bgv.pause();
+}
+function syncVideo(){
+  if (!R || !R.vidOn) return;
+  bgv.style.opacity = (S.bgDim / 100).toFixed(2);
+  const t = songTime();
+  if (R.paused || R.ended || t < 0) { if (!bgv.paused) bgv.pause(); if (t < 0 && bgv.currentTime > 0.05) bgv.currentTime = 0; return; }
+  if (bgv.readyState >= 2 && Math.abs(bgv.currentTime - t) > 0.15 && t < (bgv.duration || 1e9)) bgv.currentTime = t;
+  if (bgv.paused && t < (bgv.duration || 1e9)) bgv.play().catch(() => {});
+}
+function stopVideo(){ if (!bgv.paused) bgv.pause(); bgv.style.opacity = 0; }
+
+/* ---------- cloud: firebase (song info + charts) + GitHub (media files) ---------- */
+const CFG = window.BD_CONFIG || {};
+const CLOUD = { on: !!(CFG.firebase && CFG.firebase.apiKey), ready: false, user: null, admin: false, fb: null, err: '' };
+const rawURL = path => `https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || 'main'}/${path}`;
+const ghToken = () => store.get('ghToken', '');
+const extOf = (name, fb) => { const m = /\.([a-z0-9]{2,5})$/i.exec(name || ''); return (m ? m[1] : fb).toLowerCase(); };
+async function cloudInit(){
+  updateAdminUI();
+  if (!CLOUD.on) return;
+  try {
+    const M = await import('./vendor/firebase.js'), A = M, U = M, F = M;
+    const app = A.initializeApp(CFG.firebase), auth = U.getAuth(app), db = F.getFirestore(app);
+    CLOUD.fb = { A, U, F, app, auth, db };
+    U.onAuthStateChanged(auth, u => {
+      CLOUD.user = u; CLOUD.admin = !!(u && u.email && CFG.adminEmail && u.email.toLowerCase() === CFG.adminEmail.toLowerCase());
+      updateAdminUI(); if (curScreen() === 'select') renderAll();
+    });
+    await cloudLoad();
+    CLOUD.ready = true;
+  } catch (err) {
+    console.error(err); CLOUD.err = String(err.message || err); updateAdminUI();
+    gToast('서버에서 곡을 불러오지 못했어요. 기본 곡만 보여요.', 5000);
+  }
+}
+async function cloudLoad(){
+  const { F, db } = CLOUD.fb;
+  const snap = await F.getDocs(F.collection(db, 'songs'));
+  const list = [];
+  await Promise.all(snap.docs.map(async d => {
+    const v = d.data(), id = d.id, charts = { 4: {}, 6: {} };
+    const cs = await F.getDocs(F.collection(db, 'songs', id, 'charts'));
+    cs.forEach(c => { const K = +c.id; if (K !== 4 && K !== 6) return; for (const [diff, str] of Object.entries(c.data())) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} } });
+    const src = v.src || { 4: {}, 6: {} }, slotsRaw = { 4: {}, 6: {} };
+    for (const K of [4, 6]) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
+    META[id] = { jacket: v.thumbPath ? v.thumbPath : null, jacketRaw: v.thumbPath ? rawURL(v.thumbPath) : null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
+    list.push({ id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
+      audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, thumbPath: v.thumbPath || null,
+      video: v.videoPath || null, videoPath: v.videoPath || null, videoName: v.videoName || '', createdAt: v.createdAt || 0 });
+  }));
+  list.sort((a, b) => a.createdAt - b.createdAt);
+  songs = songs.filter(x => !x.cloud).concat(list);
+  if (curScreen() === 'select') renderAll();
+}
+// one commit with every changed media file (keeps Vercel to a single redeploy)
+async function ghCommit(files, message, onStep){
+  const tok = ghToken(); if (!tok) throw new Error('GitHub 토큰이 없어요');
+  const api = (path, opt = {}) => fetch(`https://api.github.com/repos/${CFG.repo}/${path}`, { ...opt, headers: { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } })
+    .then(async r => { if (!r.ok) { const t = await r.text(); throw new Error(r.status === 401 ? 'GitHub 토큰이 맞지 않아요' : r.status === 403 || r.status === 404 ? 'GitHub 토큰에 이 저장소 쓰기 권한이 없어요' : `GitHub 오류 ${r.status}: ${t.slice(0, 120)}`); } return r.json(); });
+  const br = CFG.branch || 'main';
+  const ref = await api(`git/ref/heads/${br}`), head = ref.object.sha, base = await api(`git/commits/${head}`);
+  const tree = [];
+  for (const [i, f] of files.entries()) {
+    if (f.blob === null) { tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null }); continue; }
+    onStep && onStep(`파일 올리는 중 (${i + 1}/${files.length}) · ${(f.blob.size/1048576).toFixed(1)}MB`, i / files.length);
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(f.blob); });
+    const blob = await api('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+    tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  onStep && onStep('커밋 만드는 중', 0.95);
+  const nt = await api('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
+  const cm = await api('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: nt.sha, parents: [head] }) });
+  await api(`git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) });
+}
+async function cloudSave(song, up){
+  const { F, db } = CLOUD.fb, dir = `${CFG.mediaDir || 'media'}/${song.id}`, files = [];
+  const step = (m, p) => { $('ldM').textContent = m; $('ldBar').style.width = Math.round(10 + p * 75) + '%'; };
+  if (up.audio) { song.audioPath = `${dir}/audio.${extOf(up.audioName, 'mp3')}`; if (song.audioPath !== song.prevAudioPath) files.push({ path: song.audioPath, blob: up.audio }); }
+  if (up.thumb) { const tb = up.thumb.file || await (await fetch(up.thumb.url)).blob(); song.thumbPath = `${dir}/thumb.${extOf(up.thumb.name, tb.type === 'image/png' ? 'png' : 'jpg')}`; files.push({ path: song.thumbPath, blob: tb }); }
+  if (up.video) { song.videoPath = `${dir}/video.${extOf(up.video.name, 'mp4')}`; files.push({ path: song.videoPath, blob: up.video.file }); }
+  if (up.dropVideo) { files.push({ path: up.dropVideo, blob: null }); song.videoPath = null; song.video = null; }
+  if (!song.audioPath) throw new Error('음원 파일 경로가 없어요. 음원을 다시 넣어주세요.');
+  $('ldH').textContent = '서버에 저장 중';
+  if (files.length) await ghCommit(files, `곡 ${song.title}: 파일 업로드`, step);
+  step('곡 정보 저장 중', 0.97);
+  const m = META[song.id] || {};
+  const chartDoc = K => Object.fromEntries(DIFFS.map(d => [d, song.charts[K][d] ? JSON.stringify(song.charts[K][d]) : null]));
+  await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src,
+    audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoName: song.videoName || '',
+    color: m.song || '#9aa4ff', createdAt: song.createdAt || Date.now(), updatedAt: Date.now() });
+  await F.setDoc(F.doc(db, 'songs', song.id, 'charts', '4'), chartDoc(4));
+  await F.setDoc(F.doc(db, 'songs', song.id, 'charts', '6'), chartDoc(6));
+  song.cloud = true; song.file = song.file && song.file.startsWith('blob:') ? song.file : song.audioPath; song.createdAt = song.createdAt || Date.now();
+}
+async function cloudDelete(song){
+  if (!CLOUD.admin) throw new Error('관리자만 삭제할 수 있어요');
+  const { F, db } = CLOUD.fb;
+  await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', '4')); await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', '6'));
+  await F.deleteDoc(F.doc(db, 'songs', song.id));
+  const gone = [song.audioPath, song.thumbPath, song.videoPath].filter(Boolean).map(path => ({ path, blob: null }));
+  if (gone.length && ghToken()) { try { await ghCommit(gone, `곡 ${song.title}: 파일 삭제`); } catch (e) { gToast('곡은 지웠지만 GitHub 파일은 남아 있어요: ' + e.message, 6000); } }
+}
+function updateAdminUI(){
+  const st = $('admState'); if (!st) return;
+  const login = $('admLogin'), logout = $('admLogout'), tok = $('admTok');
+  if (!CLOUD.on) { st.textContent = '아직 파이어베이스가 연결되지 않았어요 (firebase-config.js가 비어 있어요). 지금은 곡을 이 브라우저 안에만 추가할 수 있어요.'; login.hidden = true; logout.hidden = true; tok.hidden = true; return; }
+  if (CLOUD.err) { st.textContent = '서버 연결 오류: ' + CLOUD.err; }
+  else if (!CLOUD.user) st.textContent = '로그인하지 않았어요. 친구들은 로그인 없이 곡을 플레이할 수 있고, 곡 추가·수정·삭제는 관리자만 할 수 있어요.';
+  else st.textContent = CLOUD.admin ? `관리자로 로그인했어요 (${CLOUD.user.email}). 곡 선택 화면에서 곡을 추가할 수 있어요.` : `${CLOUD.user.email} 계정은 관리자가 아니에요.`;
+  login.hidden = !!CLOUD.user; logout.hidden = !CLOUD.user; tok.hidden = !CLOUD.admin;
+  if (CLOUD.admin && !$('admToken').value) $('admToken').value = ghToken();
+}
+$('admLogin').onclick = async () => {
+  if (!CLOUD.fb) { gToast('서버에 아직 연결되지 않았어요. 잠시 후 다시 눌러주세요.'); return; }
+  const { U, auth } = CLOUD.fb;
+  try { await U.signInWithPopup(auth, new U.GoogleAuthProvider()); }
+  catch (err) { gToast(/popup-closed/.test(err.code || '') ? '로그인 창을 닫았어요.' : /unauthorized-domain/.test(err.code || '') ? '이 주소가 파이어베이스 승인된 도메인에 없어요.' : '로그인하지 못했어요: ' + (err.code || err.message), 5000); }
+};
+$('admLogout').onclick = () => CLOUD.fb && CLOUD.fb.U.signOut(CLOUD.fb.auth);
+$('admTokSave').onclick = () => { store.set('ghToken', $('admToken').value.trim()); $('admTokMsg').textContent = '저장했어요. 이 브라우저에만 저장되고 서버로는 보내지 않아요.'; };
+$('admTokTest').onclick = async () => {
+  const tok = $('admToken').value.trim(); $('admTokMsg').textContent = '확인 중…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${CFG.repo}`, { headers: { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json' } });
+    const j = await r.json();
+    $('admTokMsg').textContent = !r.ok ? '토큰이 맞지 않거나 저장소를 볼 수 없어요.' : j.permissions && j.permissions.push ? `연결됐어요. ${CFG.repo}에 파일을 올릴 수 있어요.` : '저장소는 보이지만 쓰기 권한이 없어요. 토큰 권한에서 Contents를 Read and write로 바꿔주세요.';
+  } catch (e) { $('admTokMsg').textContent = '확인하지 못했어요: ' + e.message; }
+};
 
 /* ---------- key binding ---------- */
 let binding = null;
@@ -1198,7 +1357,7 @@ function accentFrom(img){
   return '#' + f(0) + f(8) + f(4);
 }
 /* ---------- 곡 추가 (음원 · 키별 난이도 채보 · 썸네일) ---------- */
-const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: 4, target: null };
+const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, video: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: 4, target: null };
 const dropThumb = () => { if (ADD.thumb && !ADD.thumb.keep) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; };
 function mapDiff(v){ v = String(v || '').toLowerCase(); if (/expert|insane|extreme|master|another|extra|ex\b|maximum|chaos/.test(v)) return 'EXPERT'; if (/hard|hyper/.test(v)) return 'HARD'; if (/normal|medium|standard/.test(v)) return 'NORMAL'; if (/easy|beginner|basic|light/.test(v)) return 'EASY'; return null; }
 function parseChartJSON(obj, fname){
@@ -1260,6 +1419,10 @@ function setDrop(kind){
     $('dThumbI').innerHTML = ADD.thumb ? `<img src="${ADD.thumb.url}" alt="">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
     $('dThumbT').textContent = ADD.thumb ? ADD.thumb.name : '곡 선택 화면과 플레이 배경에 쓰여요';
   }
+  if (kind === 'video') {
+    $('dVideo').classList.toggle('ok', !!ADD.video);
+    $('dVideoT').textContent = ADD.video ? (ADD.video.keep ? `지금 영상 유지: ${ADD.video.name}` : `${ADD.video.name} · ${(ADD.video.file.size/1048576).toFixed(1)}MB`) : '플레이할 때 배경에 소리 없이 재생돼요 · 720p 권장';
+  }
 }
 function fillTitle(p){ if (p.title && !$('aTitle').dataset.touched) $('aTitle').value = p.title; if (p.artist && !$('aArtist').value) $('aArtist').value = p.artist; }
 async function takeSlotFiles(K, d0, files){
@@ -1291,7 +1454,7 @@ async function readOsz(file){
   const audioName = (use[0].audio || '').toLowerCase(), af = z.get(audioName);
   if (af && !ADD.audio) ADD.oszAudio = { name: use[0].audio, bytes: await inflate(af) };
   const bgName = (use.find(m => m.bg) || {}).bg;
-  if (bgName && !ADD.thumb && z.get(bgName.toLowerCase())) { const ext = bgName.split('.').pop().toLowerCase(); ADD.thumb = { name: bgName + ' (osz)', url: URL.createObjectURL(new Blob([await inflate(z.get(bgName.toLowerCase()))], { type: ext === 'png' ? 'image/png' : 'image/jpeg' })) }; }
+  if (bgName && !ADD.thumb && z.get(bgName.toLowerCase())) { const ext = bgName.split('.').pop().toLowerCase(); { const tb = new Blob([await inflate(z.get(bgName.toLowerCase()))], { type: ext === 'png' ? 'image/png' : 'image/jpeg' }); ADD.thumb = { name: bgName + ' (osz)', url: URL.createObjectURL(tb), file: tb }; } }
   for (const K of [4, 6]) {
     const items = use.filter(m => m.K === K && (m.audio || '').toLowerCase() === audioName).map(m => ({ diff: mapDiff(m.version), notes: m.notes, bpm: m.bpm, beat0: m.beat0, title: m.title, artist: m.artist, durMs: 0, name: `${m.version || '채보'} (osz)`, maxLane: K - 1, keys: K }));
     const slot = fitSlots(items);
@@ -1305,7 +1468,7 @@ function openAdd(){
   Object.assign(ADD, { audio: null, oszAudio: null, keepAudio: null, editId: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: S.keys, target: null });
   $('aTitle').value = ''; $('aArtist').value = ''; delete $('aTitle').dataset.touched; $('aErr').textContent = ''; $('aAuto').checked = true;
   $('aEyebrow').textContent = 'ADD SONG'; $('aHead').textContent = '곡 추가'; $('addGo').textContent = '추가하기';
-  setDrop('audio'); setDrop('thumb'); renderSlots();
+  ADD.video = null; setDrop('audio'); setDrop('thumb'); setDrop('video'); renderSlots();
   push('ovAdd');
 }
 function openEdit(song){
@@ -1318,6 +1481,8 @@ function openEdit(song){
   $('aAuto').checked = song.autoFill !== false;
   $('aTitle').value = song.title; $('aTitle').dataset.touched = '1'; $('aArtist').value = song.artist || '';
   const m = META[song.id]; if (m && m.jacket) ADD.thumb = { name: '지금 썸네일', url: m.jacket, keep: true };
+  if (song.video) ADD.video = { name: song.videoName || '지금 영상', keep: true };
+  setDrop('video');
   $('aEyebrow').textContent = 'EDIT SONG'; $('aHead').textContent = '곡 수정'; $('addGo').textContent = '저장하기';
   setDrop('audio'); setDrop('thumb'); renderSlots();
 }
@@ -1342,13 +1507,14 @@ $('fOsz').addEventListener('change', async e => {
   try { await readOsz(f); setDrop('audio'); setDrop('thumb'); renderSlots(); }
   catch (err) { $('aErr').textContent = err && err.message && /[가-힣]/.test(err.message) ? err.message : 'osz를 읽지 못했어요.'; }
 });
-for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['thumb', 'dThumb', 'fThumb']]) {
+for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['thumb', 'dThumb', 'fThumb'], ['video', 'dVideo', 'fVideo']]) {
   const el = $(id);
   const take = files => {
     $('aErr').textContent = '';
     files = [...files];
     if (kind === 'audio') { const f = files.find(x => /^audio\//.test(x.type) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(x.name)); if (!f) { $('aErr').textContent = '음원 칸에는 mp3, wav, ogg 파일을 넣어주세요.'; return; } ADD.audio = f; if (!$('aTitle').value) $('aTitle').value = f.name.replace(/\.[^.]+$/, ''); }
-    else { const f = files.find(x => /^image\//.test(x.type)); if (!f) { $('aErr').textContent = '썸네일 칸에는 jpg, png, webp 그림을 넣어주세요.'; return; } dropThumb(); ADD.thumb = { name: f.name, url: URL.createObjectURL(f) }; }
+    else if (kind === 'video') { const f = files.find(x => /^video\//.test(x.type) || /\.(mp4|webm)$/i.test(x.name)); if (!f) { $('aErr').textContent = '배경 영상 칸에는 mp4나 webm 영상을 넣어주세요.'; return; } if (f.size > 95 * 1048576) { $('aErr').textContent = `영상이 너무 커요 (${(f.size/1048576).toFixed(0)}MB). 95MB 아래로 줄여주세요. 720p로 다시 저장하면 보통 많이 줄어요.`; return; } ADD.video = { name: f.name, file: f }; }
+    else { const f = files.find(x => /^image\//.test(x.type)); if (!f) { $('aErr').textContent = '썸네일 칸에는 jpg, png, webp 그림을 넣어주세요.'; return; } dropThumb(); ADD.thumb = { name: f.name, url: URL.createObjectURL(f), file: f }; }
     setDrop(kind);
   };
   el.addEventListener('click', e => { if (e.target.closest('.x')) return; $(inp).click(); });
@@ -1360,7 +1526,7 @@ for (const [kind, id, inp] of [['audio', 'dAudio', 'fAudio'], ['thumb', 'dThumb'
 }
 document.querySelectorAll('#ovAdd .drop .x').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation(); const k = b.dataset.clear;
-  if (k === 'audio') { if (ADD.audio) ADD.audio = null; else ADD.keepAudio = null; } if (k === 'thumb') dropThumb();
+  if (k === 'audio') { if (ADD.audio) ADD.audio = null; else ADD.keepAudio = null; } if (k === 'thumb') dropThumb(); if (k === 'video') ADD.video = null;
   setDrop(k);
 }));
 $('addClose').onclick = $('addCancel').onclick = () => pop();
@@ -1368,6 +1534,9 @@ $('addGo').onclick = async () => {
   $('aErr').textContent = '';
   const auto = $('aAuto').checked, nFilled = filled(4) + filled(6);
   if (!ADD.audio && !ADD.oszAudio && !ADD.keepAudio) { $('aErr').textContent = '음원을 넣어주세요.'; return; }
+  if (CLOUD.on && !CLOUD.admin) { $('aErr').textContent = '곡 추가는 관리자만 할 수 있어요. 설정 → 관리자에서 로그인해 주세요.'; return; }
+  if (CLOUD.on && !ghToken()) { $('aErr').textContent = 'GitHub 업로드 토큰이 없어요. 설정 → 관리자에서 토큰을 먼저 저장해 주세요.'; return; }
+  const upThumb = ADD.thumb && !ADD.thumb.keep ? ADD.thumb : null, upVideo = ADD.video && !ADD.video.keep ? ADD.video : null, keepVideo = ADD.video && ADD.video.keep;
   if (!auto && !nFilled) { $('aErr').textContent = '채보가 하나도 없어요. 칸에 채보를 넣거나 "빈 칸은 자동 채보로 채우기"를 켜주세요.'; return; }
   const editing = ADD.editId && songs.some(x => x.id === ADD.editId);
   ensureCtx(); push('ovLoad'); loadUI(editing ? 'EDIT' : 'IMPORT', editing ? '곡 저장 중' : '곡 추가 중', '음원 읽는 중'); $('ldBar').style.width = '5%';
@@ -1394,12 +1563,17 @@ $('addGo').onclick = async () => {
     bufCache[id] = buf;
     const song = { id, custom: true, title: $('aTitle').value.trim() || audioName.replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src,
       audioName, autoFill: auto, slotsRaw: { 4: { ...ADD.slots[4] }, 6: { ...ADD.slots[6] } } };
+    const prev = songs.find(x => x.id === id);
+    if (upVideo) { song.video = URL.createObjectURL(upVideo.file); song.videoName = upVideo.name; }
+    else if (keepVideo && prev) { song.video = prev.video; song.videoName = prev.videoName; song.videoPath = prev.videoPath; }
+    if (prev && prev.cloud) Object.assign(song, { cloud: true, file: prev.file, audioPath: prev.audioPath, thumbPath: prev.thumbPath, createdAt: prev.createdAt });
     if (ADD.thumb && ADD.thumb.keep && oldMeta) META[id] = oldMeta;
     else if (ADD.thumb) { const im = await loadImg(ADD.thumb.url); META[id] = im ? { jacket: ADD.thumb.url, song: accentFrom(im), ink: '#0a0c22' } : { jacket: null, song: '#9aa4ff', ink: '#0a0c22' }; if (im) ADD.thumb = null; }
     else META[id] = { jacket: null, song: '#9aa4ff', ink: '#0a0c22' };
     if (oldMeta && oldMeta.jacket && oldMeta.jacket !== META[id].jacket && oldMeta.jacket.startsWith('blob:')) URL.revokeObjectURL(oldMeta.jacket);
     if (ADD.thumb && ADD.thumb.keep) ADD.thumb = null;
     delete bgCache[id];
+    if (CLOUD.on) await cloudSave(song, { audio: ADD.audio || (ADD.oszAudio ? new Blob([ADD.oszAudio.bytes], { type: 'audio/mpeg' }) : null), audioName, thumb: upThumb, video: upVideo, dropVideo: !ADD.video && prev && prev.videoPath });
     const at = songs.findIndex(x => x.id === id);
     if (at >= 0) songs[at] = song; else songs.push(song);
     S.song = id; if (!hasK(song, S.keys)) S.keys = S.keys === 4 ? 6 : 4;
@@ -1414,7 +1588,9 @@ $('addGo').onclick = async () => {
 
 /* ---------- game ---------- */
 const bgCache = {};
-function loadImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+function loadImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { const md = (CFG.mediaDir || 'media') + '/'; if (src && src.startsWith(md) && !im.dataset.raw) { im.dataset.raw = '1'; im.src = rawURL(src); } else res(null); }; im.src = src; }); }
+// media just uploaded may not be on Vercel yet: fall back to raw GitHub for <img>
+document.addEventListener('error', e => { const im = e.target; if (!im || im.tagName !== 'IMG' || im.dataset.raw) return; const a = im.getAttribute('src') || '', md = (CFG.mediaDir || 'media') + '/'; if (a.startsWith(md)) { im.dataset.raw = '1'; im.src = rawURL(a); } }, true);
 async function blurredJacket(id){
   if (id in bgCache) return bgCache[id];
   const src = meta(id).jacket; if (!src) return (bgCache[id] = null);
@@ -1447,7 +1623,7 @@ async function startGame(){
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
-    show('game'); resize(); syncSet();
+    show('game'); resize(); syncSet(); startVideo(cur);
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); gain.gain.value = S.mv / 100;
     src.connect(gain); gain.connect(actx.destination);
@@ -1866,7 +2042,8 @@ const backOut = p => { const c = 1.70158; return 1 + (c+1)*Math.pow(p-1,3) + c*M
 const FONT = (s, it) => `${it ? 'italic ' : ''}700 ${s}px "Chakra Petch",sans-serif`;
 
 function loop(){
-  if (!R || curScreen() !== 'game') return;
+  if (!R || curScreen() !== 'game') { stopVideo(); return; }
+  syncVideo();
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
@@ -1882,9 +2059,14 @@ function loop(){
   R.trauma = Math.max(0, R.trauma - 0.035);
   const sh = R.trauma * R.trauma, sx = 9*sh*Math.sin(now*0.051), sy = 6*sh*Math.sin(now*0.069);
   // background: night glow + perspective grid
-  g.fillStyle = '#060816'; g.fillRect(0,0,W,H);
+  const vidOn = R.vidOn && S.bgDim > 0;
+  if (vidOn) g.clearRect(0, 0, W, H); else { g.fillStyle = '#060816'; g.fillRect(0,0,W,H); }
   const bt = (t - R.beat0) / R.beatLen, pulse = t > 0 ? Math.pow(1 - (bt - Math.floor(bt)), 3) : 0;
-  if (R.bgImg && S.bgDim > 0) {
+  if (vidOn) {
+    const vg = g.createRadialGradient(W/2, H/2, Math.min(W, H) * 0.35, W/2, H/2, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, 'rgba(6,8,22,0)'); vg.addColorStop(1, 'rgba(6,8,22,.5)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  } else if (R.bgImg && S.bgDim > 0) {
     const iw = R.bgImg.width, ih = R.bgImg.height, z = (1.03 + pulse * 0.01) * Math.max(W / iw, H / ih);
     g.globalAlpha = (S.bgDim / 100) * (0.9 + pulse * 0.1);
     g.drawImage(R.bgImg, (W - iw * z) / 2, (H - ih * z) / 2, iw * z, ih * z);
@@ -1893,7 +2075,7 @@ function loop(){
     vg.addColorStop(0, 'rgba(6,8,22,0)'); vg.addColorStop(1, 'rgba(6,8,22,.45)');
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
-  const pic = R.bgImg && S.bgDim > 0;
+  const pic = (R.bgImg || vidOn) && S.bgDim > 0;
   let gr = g.createRadialGradient(W/2, 0, 0, W/2, 0, Math.max(W, H)*0.7); gr.addColorStop(0, a2(col, (pic ? .06 : .2) + pulse*.1)); gr.addColorStop(1, '#06081600');
   g.fillStyle = gr; g.fillRect(0,0,W,H);
   if (!pic) {
@@ -2322,6 +2504,7 @@ syncSet();
 fetch('songs.json').then(r => r.json()).then(data => {
   songs = data.map(s => ({ ...s, artist: 'Claude · 오리지널 테스트 곡' }));
   if (curScreen() === 'select') renderAll(); else { cur = songs.find(s => s.id === S.song) || songs[0]; setAcc(cur.id); }
+  cloudInit();
 }).catch(() => { $('list').innerHTML = '<li class="note">곡 목록을 불러오지 못했어요. 새로고침해 주세요.</li>'; });
 }
 </script>
