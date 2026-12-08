@@ -715,11 +715,11 @@ document.addEventListener('webkitfullscreenchange', fsSync);
   const C = 15, G = {
     r: { w: 42, d: `M0 60V${C}Q0 0 ${C} 0H42` },
     h: { w: 50, d: `M0 -32V60M0 ${C}Q0 0 ${C} 0H35Q50 0 50 ${C}V60` },
-    y: { w: 50, d: `M0 0V45Q0 60 ${C} 60H50M50 0V77Q50 92 35 92H4` },
+    y: { w: 50, d: `M0 0V30Q0 45 ${C} 45H50M50 0V63Q50 78 35 78H4` },
     t: { w: 44, d: `M14 -26V45Q14 60 29 60H44M0 0H40` },
     m: { w: 78, d: `M0 60V${C}Q0 0 ${C} 0H63Q78 0 78 ${C}V60M39 0V60` },
   };
-  const word = 'rhythm', hero = 2, gap = 24, TOP = -75, BOT = 135;
+  const word = 'rhythm', hero = -1, gap = 24, TOP = -75, BOT = 135;
   let x = 0; const parts = [], cuts = [];
   [...word].forEach((c, i) => { const sc = i === hero ? 1.32 : 1; parts.push({ c, x, sc }); cuts.push(x - gap / 2); x += G[c].w * sc + gap; });
   cuts.push(x - gap / 2); const W = x - gap;
