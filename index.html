@@ -161,6 +161,69 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .sfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;padding:12px 16px;border-top:1px solid var(--line);background:rgb(6 8 22/.7);font-size:12px;color:var(--mute)}
 .legal{margin:0;width:100%;text-align:center;font-size:11px;color:rgb(141 150 196/.6)}
 @media(max-width:1100px){.sgrid{grid-template-columns:260px minmax(0,1fr) 300px;gap:20px}}
+/* ---- song select v2 (arcade style) ---- */
+.sbg{position:absolute;inset:-60px;overflow:hidden;background:var(--sbg,none) center/cover;filter:blur(46px) brightness(.32) saturate(1.25);transition:background-image .3s;z-index:0;pointer-events:none}
+#select>header,#select>footer,.sgrid2{position:relative;z-index:1}
+.sgrid2{flex:1;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:clamp(18px,2.4vw,34px);padding:14px clamp(16px,2.5vw,34px);max-width:1440px;width:100%;margin:0 auto;min-height:0}
+.sL{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kban{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px 6px 16px;background:linear-gradient(90deg,color-mix(in oklab,var(--song) 55%,#3a1fb0),#2a5ce8)}
+.kn{display:flex;align-items:center;gap:8px}.kn b{font:900 52px/1 "Chakra Petch",sans-serif;letter-spacing:-2px}.kn span{font:800 17px/1.05 "Chakra Petch",sans-serif;letter-spacing:.04em}
+.kseg{display:flex;gap:3px}.kseg button{padding:5px 9px;background:#0005;font:800 12px "Chakra Petch",sans-serif;color:#ffffffb0;transition:background .15s}
+.kseg button.on{background:#fff;color:#1a1440}.kseg button:disabled{opacity:.3;cursor:not-allowed}
+.jcard{position:relative;aspect-ratio:1/0.82;max-height:38vh;overflow:hidden;border:1px solid rgb(255 255 255/.2);background:#111;animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+.jcard>img,.jcard>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jcard::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgb(0 0 0/.85));pointer-events:none}
+.jcard .jt{position:absolute;left:16px;right:16px;bottom:44px;z-index:1;margin:0;font:700 clamp(26px,3vw,40px)/1.05 "Chakra Petch","Noto Sans KR",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 10px #000}
+.jcard .ja{position:absolute;left:16px;bottom:24px;z-index:1;font-size:13px;color:#ddd}
+.jcard .jb{position:absolute;left:16px;bottom:8px;z-index:1;font:700 12px "Chakra Petch",sans-serif;color:var(--song)}
+.jcard .cact{position:absolute;top:10px;right:10px;z-index:2}
+.jcard .cact .tbtn{min-height:34px;padding:6px 12px;font-size:12px;background:#000a}
+.dtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dtabs button{padding:6px 0 5px;border:2px solid var(--dc);color:var(--dc);font:800 13px "Chakra Petch",sans-serif;letter-spacing:.04em;line-height:1.15;transition:background .15s,color .15s}
+.dtabs button small{display:block;font-size:11px;opacity:.85}
+.dtabs button.on{background:var(--dc);color:#120c00}
+.dtabs button:disabled{opacity:.28;cursor:not-allowed;border-style:dashed}
+.lvstars{font-size:16px;letter-spacing:1px;line-height:1;white-space:nowrap;overflow:hidden}.lvstars i{font-style:normal}.lvstars b{font:800 15px "Chakra Petch",sans-serif;margin-left:6px}
+.rec{position:relative;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;padding:10px 14px;background:rgb(0 0 0/.45);font:700 13px "Chakra Petch","Noto Sans KR",sans-serif}
+.rec span{color:#aaa}.rec b{text-align:right;padding-right:86px}
+.rec .rk{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:italic 900 56px/1 "Chakra Petch",sans-serif;color:var(--song);text-shadow:0 0 18px color-mix(in srgb,var(--song) 60%,transparent)}
+.rec .none{grid-column:1/-1;color:#999;font-weight:500;padding:6px 0}
+.sbot{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mseg button{padding:8px;background:rgb(255 255 255/.07);font:700 13px "Noto Sans KR",sans-serif;color:#ffffffa0}.mseg button.on{background:rgb(255 255 255/.92);color:#111}
+.go2{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;background:linear-gradient(90deg,#ffa31a,#b23cff);color:#fff;font:italic 800 22px "Chakra Petch",sans-serif;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%);box-shadow:0 0 24px #ff8a2a55;transition:transform .15s,filter .15s}
+.go2:hover{transform:translateY(-2px);filter:brightness(1.1)}.go2 svg{width:22px;height:22px}.go2:disabled{filter:grayscale(.7);cursor:wait}
+.sR{display:flex;flex-direction:column;min-width:0;min-height:0}
+.sortbar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgb(255 255 255/.07);font-size:13px}
+.sortbar button{font-size:13px;color:#ddd}.sortbar b{color:#ffcf5a}.sortbar #listLbl{color:#888;font-size:12px}
+.cats{display:flex;gap:2px;margin:10px 0 6px;overflow-x:auto;scrollbar-width:none}
+.cats button{padding:6px 16px;font:italic 900 15px "Chakra Petch","Noto Sans KR",sans-serif;color:rgb(255 255 255/.4);white-space:nowrap;transition:color .15s}
+.cats button:hover{color:#fff}.cats button.on{background:linear-gradient(90deg,#ffb020,#ff7a1a);color:#1a0a00;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);padding-right:22px}
+.lhd,.si2{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(4,38px) 28px;align-items:center;gap:10px}
+.lhd{padding:0 10px 4px;font:800 10px "Chakra Petch",sans-serif;color:#888;text-align:center}.lhd span:nth-child(2){text-align:left}
+.list2{flex:1;margin:0;padding:4px 6px 4px 0;list-style:none;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.si2{width:100%;padding:5px 10px;text-align:left;border-bottom:1px solid rgb(255 255 255/.07);transition:background .15s,transform .15s}
+.si2:hover{background:rgb(255 255 255/.06)}
+.si2 .th{width:44px;height:44px;object-fit:cover;font-size:18px}
+.si2 .tx{display:flex;flex-direction:column;min-width:0}.si2 .tx b{font:600 17px "Noto Sans KR",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.si2 .tx small{font-size:11px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si2 .lv{font:800 15px "Chakra Petch",sans-serif;text-align:center;color:rgb(255 255 255/.7)}.si2 .lv.x{color:rgb(255 255 255/.2)}.si2 .lv.sel{color:#fff;text-decoration:underline 2px;text-underline-offset:4px}
+.si2 .fav{font-size:16px;color:rgb(255 255 255/.25);text-align:center;cursor:pointer}.si2 .fav.on{color:#ffcf5a}
+.si2.on{background:linear-gradient(90deg,#ffa31a,#b23cff);transform:scale(1.015);box-shadow:0 0 20px #ff8a2a55;border-bottom-color:transparent}
+.si2.on .lv,.si2.on .tx small{color:#fff}
+.si2::before{display:none}.si2.on{animation:none}.si2.on .tx b{color:#fff}
+@media(min-width:961px){#select{overflow:hidden}.jcard{max-height:calc(100vh - 470px);min-height:150px}}
+@media(min-width:961px) and (max-height:820px){.lvstars{display:none}.rec{padding:8px 14px}.go2{padding:12px}.kn b{font-size:42px}}.si2.on .fav:not(.on){color:rgb(255 255 255/.5)}
+.si2.add{display:flex;gap:12px;justify-content:flex-start;margin-top:8px;border:1px dashed rgb(255 255 255/.3);color:#ccc;font-size:13px;padding:12px}
+.si2.add:hover{border-color:#ffcf5a;color:#fff}
+.lnote{padding:14px 4px;font-size:13px;color:var(--mute)}
+@media(max-width:960px){
+  #select{overflow-y:auto}
+  .sgrid2{grid-template-columns:minmax(0,1fr);gap:14px;flex:none}
+  .jcard{aspect-ratio:16/9;max-height:none}
+  .list2{overflow:visible;max-height:none}
+  .sbot{position:sticky;bottom:0;padding:8px 0 4px;background:linear-gradient(transparent,var(--bg) 35%);z-index:3;order:9}
+  .lhd,.si2{grid-template-columns:40px minmax(0,1fr) repeat(4,28px) 22px;gap:6px}
+  .si2 .tx b{font-size:15px}
+}
 @media(max-width:600px){.diffs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:960px){
   .sgrid{grid-template-columns:minmax(0,1fr);align-items:start;gap:18px}
@@ -180,19 +243,26 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div style="display:flex;gap:8px"><button class="tbtn cut-sm fsBtn" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
     <button class="tbtn cut-sm" id="btnSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></div>
   </header>
-  <div class="sgrid">
-    <div class="col colL"><p class="lbl" id="listLbl">곡 목록</p><ul class="list" id="list"></ul></div>
-    <div class="center" id="center"></div>
-    <div class="col colR" style="gap:16px">
-      <div class="col" style="gap:8px"><p class="lbl">플레이 모드</p><div class="seg" id="modeSeg"><button class="skew" data-m="normal" title="HP가 0이 되면 실패해요">일반 모드</button><button class="skew" data-m="nofail" title="HP 없이 끝까지 칠 수 있어요">무적 모드</button></div></div>
-      <div class="col" style="gap:8px"><p class="lbl">키 모드</p><div class="seg" id="keySeg"><button class="skew" data-k="4">4KEY</button><button class="skew" data-k="5">5KEY</button><button class="skew" data-k="6">6KEY</button><button class="skew" data-k="7">7KEY</button></div></div>
-      <div class="col" style="gap:8px"><p class="lbl">난이도</p><div class="diffs" id="diffSeg"></div></div>
-      <div class="pan best cut"><div class="cut" id="best"></div></div>
-      <div class="gowrap"><button class="go cut-lg glow shine" id="btnGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>GAME START</button></div>
+  <div class="sbg" id="sbg" aria-hidden="true"></div>
+  <div class="sgrid2">
+    <div class="sL">
+      <div class="kban"><div class="kn"><b id="kNum">4</b><span>KEY<br>TUNES</span></div><div class="kseg" id="keySeg"><button data-k="4">4K</button><button data-k="5">5K</button><button data-k="6">6K</button><button data-k="7">7K</button></div></div>
+      <div class="jcard" id="center"></div>
+      <div class="dtabs" id="diffSeg"></div>
+      <div class="lvstars" id="lvStars" aria-hidden="true"></div>
+      <div class="rec" id="best"></div>
+      <div class="sbot"><div class="mseg" id="modeSeg"><button data-m="normal" title="HP가 0이 되면 실패해요">일반 모드</button><button data-m="nofail" title="HP 없이 끝까지 칠 수 있어요">무적 모드</button></div>
+        <div class="gowrap"><button class="go2" id="btnGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>GAME START</button></div></div>
+    </div>
+    <div class="sR">
+      <div class="sortbar"><button id="sortBtn">☰ 정렬 : <b id="sortT"></b></button><span id="listLbl"></span></div>
+      <div class="cats" id="catSeg"><button data-c="all">ALL</button><button data-c="4">4K</button><button data-c="5">5K</button><button data-c="6">6K</button><button data-c="7">7K</button><button data-c="fav">★ 즐겨찾기</button></div>
+      <div class="lhd"><span></span><span>TITLE</span><span>EZ</span><span>NM</span><span>HD</span><span>EX</span><span></span></div>
+      <ul class="list2" id="list"></ul>
     </div>
   </div>
   <footer class="sfoot">
-    <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
+    <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>F</kbd>즐겨찾기</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
     <p class="legal" id="legal">곡은 관리자가 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.</p>
   </footer>
 </section>
@@ -512,7 +582,7 @@ const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), bgv: store.get('bgv', true) };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 5: ['KeyD','KeyF','Space','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'], 7: ['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'] };
 const KEYMAP = Object.assign(JSON.parse(JSON.stringify(DEFKEYS)), store.get('keymap', null) || {});
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -614,40 +684,64 @@ $('btnBack').onclick = () => show('title');
 function setAcc(id){ const m = meta(id); document.documentElement.style.setProperty('--song', m.song); document.documentElement.style.setProperty('--ink', m.ink); }
 const bestOf = (id, k = S.keys, d = S.diff) => store.get(`best:${id}:${k}:${d}`, null);
 const rbClass = r => !r ? '' : (r === 'S+' || r === 'S') ? 'r' : r === 'A' ? 'rA' : 'rB';
+const FAV = new Set(store.get('favs', []));
+const SORTS = { title: '곡 제목 (A to Z)', recent: '최근 추가 순', level: '레벨 낮은 순' };
+const DCOL = { EASY: '#7ee06b', NORMAL: '#ffcf5a', HARD: '#ff6b7a', EXPERT: '#c38bff' };
+function visSongs(){
+  let v = songs.filter(x => S.cat === 'all' ? true : S.cat === 'fav' ? FAV.has(x.id) : hasK(x, +S.cat));
+  const lv = x => { for (const d of DIFFS) if (hasC(x, S.keys, d)) return x.levels[d] || 0; return 99; };
+  if (S.sort === 'title') v.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+  else if (S.sort === 'recent') v.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  else v.sort((a, b) => lv(a) - lv(b) || a.title.localeCompare(b.title, 'ko'));
+  return v;
+}
 function renderList(){
-  $('listLbl').textContent = `곡 목록 · ${songs.length}`;
-  $('list').innerHTML = songs.map(s => {
-    const b = bestOf(s.id), m = meta(s.id);
-    return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + (CLOUD.on && CLOUD.err ? `<li class="note" style="padding:14px 4px;font-size:13px">곡 목록을 불러오지 못했어요 (${esc(CLOUD.err)}). <button class="tbtn cut-sm" id="cloudRetry" style="margin-top:8px">다시 시도</button></li>` : !songs.length && CLOUD.on && !CLOUD.admin ? `<li class="note" style="padding:14px 4px;font-size:13px">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>` : '') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
+  const v = visSongs();
+  $('listLbl').textContent = `곡 ${v.length}개${v.length !== songs.length ? ` / 전체 ${songs.length}` : ''}`;
+  $('sortT').textContent = SORTS[S.sort];
+  for (const b of $('catSeg').children) b.classList.toggle('on', b.dataset.c === String(S.cat));
+  const note = CLOUD.on && CLOUD.err ? `<li class="lnote">곡 목록을 불러오지 못했어요 (${esc(CLOUD.err)}). <button class="tbtn cut-sm" id="cloudRetry" style="margin-top:8px">다시 시도</button></li>`
+    : !songs.length && CLOUD.on && !CLOUD.admin ? `<li class="lnote">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>`
+    : songs.length && !v.length ? `<li class="lnote">${S.cat === 'fav' ? '즐겨찾기한 곡이 없어요. 곡 줄 오른쪽 ☆를 눌러 추가해요.' : `${S.cat}키 채보가 있는 곡이 없어요.`}</li>` : '';
+  $('list').innerHTML = v.map(x => {
+    const m = meta(x.id);
+    return `<li><button class="si si2${x.id === S.song ? ' on' : ''}" data-id="${esc(x.id)}" aria-pressed="${x.id === S.song}">${jacketHTML(x.id, 'th')}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.artist || '')}${x.bpm ? ' · ' + esc(x.bpm) + ' BPM' : ''}</small></span>${DIFFS.map(d => `<span class="lv${hasC(x, S.keys, d) ? '' : ' x'}" data-d="${d}">${hasC(x, S.keys, d) ? (x.levels[d] ?? '?') : '–'}</span>`).join('')}<span class="fav${FAV.has(x.id) ? ' on' : ''}" data-fav="${esc(x.id)}" role="button" aria-label="즐겨찾기">${FAV.has(x.id) ? '★' : '☆'}</span></button></li>`;
+  }).join('') + note + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si si2 add" id="addMine"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>곡 추가${CLOUD.on ? ' (관리자)' : ''} · 음원 · 채보 · 썸네일 · 영상</span></button></li>`);
 }
 let lastCenter = '';
 function renderSide(){
-  cur = songs.find(s => s.id === S.song) || songs[0];
-  if (!cur) return;
-  S.song = cur.id; setAcc(cur.id);
-  if (!hasK(cur, S.keys)) { const alt = KS.find(k => hasK(cur, k)); if (alt) S.keys = alt; }
-  if (!hasC(cur, S.keys, S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(d => hasC(cur, S.keys, d)); if (alt) S.diff = alt; }
-  const n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
-  const key = `${cur.id}`;
-  const html = `<div class="jkw"><div class="jkb cut-lg"><div class="jki cut-lg">${jacketHTML(cur.id)}<span class="jtag" id="jtag"></span></div></div></div>
-    <h2 class="tglow${cur.title.length > 20 ? ' long' : ''}" title="${esc(cur.title)}">${esc(cur.title)}</h2><p class="art">${esc(cur.artist)}</p>
-    <ul class="chips">${cur.bpm ? `<li class="skew"><span>BPM</span><b>${esc(cur.bpm)}</b></li>` : ''}<li class="skew"><span>길이</span><b>${fmtT(cur.duration)}</b></li><li class="skew"><span>노트</span><b id="chipN"></b></li></ul>
-    ${cur.custom && (!CLOUD.on || CLOUD.admin) ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>곡 수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : ''}`;
-  if (lastCenter !== key) { const c = $('center'); c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = key; }
-  $('jtag').textContent = `${S.keys}KEY · ${S.diff} Lv.${cur.levels[S.diff] ?? '—'}`;
-  $('chipN').textContent = n;
+  const v = visSongs();
+  cur = songs.find(x => x.id === S.song) || v[0] || songs[0];
+  for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !cur || !hasK(cur, +b.dataset.k); }
+  $('kNum').textContent = S.keys;
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.m === S.mode);
-  for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !hasK(cur, +b.dataset.k); b.title = b.disabled ? '이 곡에는 이 키 채보가 없어요' : ''; }
-  $('diffSeg').innerHTML = DIFFS.map(d => !hasC(cur, S.keys, d) ? `<button class="df cut none" data-d="${d}" disabled aria-disabled="true"><span class="n"><b>${d}</b><small>채보 없음</small></span><span class="lv"><i>LV</i>—</span></button>` : `<button class="df cut${d===S.diff?' on glow':''}" data-d="${d}" role="radio" aria-checked="${d===S.diff}"><span class="n"><b>${d}</b><small>${cur.charts[S.keys][d].length} NOTES${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></span><span class="lv"><i>LV</i>${cur.levels[d]}</span></button>`).join('');
-  const best = bestOf(cur.id);
-  $('best').innerHTML = `<div><small>최고 기록 · ${S.keys}KEY ${S.diff}</small><b>${best ? score7(best.score) : '-------'}</b></div>${best ? `<span class="rk tglow">${esc(best.rank)}</span>` : '<span class="none">기록 없음</span>'}`;
-  for (const el of $('list').querySelectorAll('.si[data-id]')) {
-    const on = el.dataset.id === S.song; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
-    const b = bestOf(el.dataset.id), rb = el.querySelector('.rb'); rb.textContent = b ? b.rank : '—'; rb.className = 'rb cut-sm ' + rbClass(b && b.rank);
+  if (!cur) { $('center').innerHTML = '<div class="ph">♪</div>'; $('diffSeg').innerHTML = DIFFS.map(d => `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled>${d}<small>—</small></button>`).join(''); $('lvStars').innerHTML = ''; $('best').innerHTML = '<span class="none">곡을 골라주세요</span>'; document.getElementById('sbg').style.removeProperty('--sbg'); return; }
+  S.song = cur.id; setAcc(cur.id);
+  if (!hasK(cur, S.keys)) { const alt = KS.find(k => hasK(cur, k)); if (alt) { S.keys = alt; $('kNum').textContent = S.keys; for (const b of $('keySeg').children) b.classList.toggle('on', +b.dataset.k === S.keys); } }
+  if (!hasC(cur, S.keys, S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(d => hasC(cur, S.keys, d)); if (alt) S.diff = alt; }
+  const m = meta(cur.id);
+  if (lastCenter !== cur.id) {
+    const c = $('center');
+    c.innerHTML = `${jacketHTML(cur.id)}<h2 class="jt" title="${esc(cur.title)}">${esc(cur.title)}</h2><span class="ja">${esc(cur.artist || '')}</span><span class="jb">${cur.bpm ? 'BPM ' + esc(cur.bpm) + ' · ' : ''}${fmtT(cur.duration)}</span>`
+      + (cur.custom && (!CLOUD.on || CLOUD.admin) ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : '');
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = cur.id;
+    const sb = document.getElementById('sbg'); if (m.jacket) sb.style.setProperty('--sbg', `url("${m.jacket}")`); else sb.style.removeProperty('--sbg');
   }
-  const on = $('list').querySelector('.si.on'); if (on && matchMedia('(min-width:961px)').matches) on.scrollIntoView({ block: 'nearest' });
-  ['keys','diff','song','mode'].forEach(k => store.set(k, S[k]));
+  $('diffSeg').innerHTML = DIFFS.map(d => hasC(cur, S.keys, d)
+    ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.${cur.levels[d] ?? '?'}${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></button>`
+    : `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled title="채보 없음">${d}<small>채보 없음</small></button>`).join('');
+  const lv = Math.max(0, Math.min(15, +(cur.levels[S.diff] || 0)));
+  $('lvStars').innerHTML = `<i style="color:#ff3aa8">${'★'.repeat(Math.min(lv, 10))}</i><i style="color:#3a8bff">${'★'.repeat(Math.max(0, lv - 10))}</i><i style="color:#ffffff30">${'★'.repeat(15 - lv)}</i><b>${lv || '?'}</b>`;
+  const best = bestOf(cur.id), n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
+  $('best').innerHTML = best
+    ? `<span>Score</span><b>${score7(best.score)}</b><span>Rate</span><b>${best.acc != null ? best.acc.toFixed(2) + '%' : '—'}</b><span>Max Combo</span><b>${best.combo ?? '—'}</b><span>Notes</span><b>${n}</b><span class="rk">${esc(best.rank)}</span>`
+    : `<span>Score</span><b>-------</b><span>Notes</span><b>${n}</b><span class="none" style="grid-column:1/-1">${S.keys}KEY ${S.diff} 기록 없음</span>`;
+  for (const el of $('list').querySelectorAll('.si2[data-id]')) {
+    const on = el.dataset.id === S.song; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    for (const l of el.querySelectorAll('.lv')) l.classList.toggle('sel', on && l.dataset.d === S.diff);
+  }
+  const on = $('list').querySelector('.si2.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  ['keys','diff','song','mode','sort','cat'].forEach(k => store.set(k, S[k]));
 }
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
 let delArm = 0;
@@ -665,15 +759,19 @@ $('center').addEventListener('click', e => {
 });
 $('list').addEventListener('click', e => {
   if (e.target.closest('#cloudRetry')) { cloudLoad(); return; }
+  const fv = e.target.closest('[data-fav]'); if (fv) { e.stopPropagation(); toggleFav(fv.dataset.fav); uiTick(); return; }
   const b = e.target.closest('.si'); if (!b) return;
   if (b.id === 'addMine') { openAdd(); return; }
   if (S.song === b.dataset.id && e.detail >= 2) { startGame(); return; }
   S.song = b.dataset.id; renderSide(); uiTick();
 });
 $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; renderSide(); uiTick(); });
-$('keySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.keys = +b.dataset.k; renderSide(); uiTick(); });
+$('keySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.keys = +b.dataset.k; renderList(); renderSide(); uiTick(); });
+$('catSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.c === 'all' || b.dataset.c === 'fav' ? b.dataset.c : +b.dataset.c; if (KS.includes(S.cat)) S.keys = S.cat; const v = visSongs(); if (v.length && !v.some(x => x.id === S.song)) S.song = v[0].id; renderAll(); uiTick(); });
+$('sortBtn').addEventListener('click', () => { const ks = Object.keys(SORTS); S.sort = ks[(ks.indexOf(S.sort) + 1) % ks.length]; renderAll(); uiTick(); });
+function toggleFav(id){ if (FAV.has(id)) FAV.delete(id); else FAV.add(id); store.set('favs', [...FAV]); renderList(); renderSide(); }
 $('diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.diff = b.dataset.d; renderSide(); uiTick(); });
-function moveSong(dir){ const i = songs.findIndex(s => s.id === S.song); S.song = songs[(i + dir + songs.length) % songs.length].id; renderSide(); uiTick(); }
+function moveSong(dir){ const v = visSongs(); if (!v.length) return; const i = v.findIndex(s => s.id === S.song); S.song = v[(i + dir + v.length) % v.length].id; renderSide(); uiTick(); }
 function moveDiff(dir){ let i = DIFFS.indexOf(S.diff); for (let j = i + dir; j >= 0 && j < DIFFS.length; j += dir) if (hasC(cur, S.keys, DIFFS[j])) { S.diff = DIFFS[j]; break; } renderSide(); uiTick(); }
 
 /* ---------- settings ---------- */
@@ -1759,7 +1857,8 @@ addEventListener('keydown', e => {
     else if (k === 'ArrowDown') { e.preventDefault(); moveSong(1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); moveDiff(-1); }
     else if (k === 'ArrowRight') { e.preventDefault(); moveDiff(1); }
-    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderSide(); uiTick(); } }
+    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
+    else if (e.code === 'KeyF' && cur) { e.preventDefault(); toggleFav(cur.id); uiTick(); }
     else if (k === 'Enter' && !document.activeElement?.closest('.shead, #addMine')) { e.preventDefault(); startGame(); }
     else if (k === 'Escape') show('title');
     return;
@@ -2503,7 +2602,7 @@ function finish(){
   $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.total}</span>`;
   const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = store.get(key, null);
   if (R.failed) { $('rNew').textContent = '실패한 판은 기록에 저장하지 않아요'; $('rNew').style.color = 'var(--mute)'; }
-  else if (!prev || score > prev.score) { store.set(key, { score, rank }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
+  else if (!prev || score > prev.score) { store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${j}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
