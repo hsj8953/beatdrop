@@ -2886,8 +2886,10 @@ function loop(){
     g.textAlign = 'center'; g.font = FONT(W < 600 ? 44 : 64, true); g.shadowColor = '#ff5a6e'; g.shadowBlur = 24; g.fillStyle = '#ff5a6e'; g.fillText('FAILED', 0, 0); g.shadowBlur = 0;
     g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText('HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
   }
-  const lastN = R.notes[R.notes.length-1];
-  if (!R.ended && (t > R.song.duration + 0.2 || (R.done >= R.total && (!lastN || t > lastN.t + lastN.h + 1.5)))) finish();
+  // end only after the last note (incl. long-note tails) had its full judge window, even if the audio stops first
+  if (R.lastEnd == null) R.lastEnd = R.notes.reduce((m, n) => Math.max(m, n.t + (n.h || 0)), 0);
+  const endT = Math.max(R.buf ? R.buf.duration : R.song.duration || 0, R.lastEnd);
+  if (!R.ended && ((R.done >= R.total && t > R.lastEnd + 1.5) || t > endT + 1.5)) finish();
 }
 
 /* ---------- pause ---------- */
