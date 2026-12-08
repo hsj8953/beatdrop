@@ -2988,10 +2988,8 @@ function loop(ts){
   const px = W < 600 ? 14 : Math.min(32, W*0.025), narrow = W < 600;
   // title · difficulty · time on ONE row, in whichever free strip (left or right of the gear) has room, so nothing overlaps the gear
   {
-    const gL = x0 - RW - 44, gR = x0 + GW + RW + 44, scoreW = narrow ? 250 : 260;
-    const leftAvail = gL - px, rightAvail = W - px - scoreW - gR;
-    let hx = px, avail;
-    if (leftAvail >= 230) avail = leftAvail; else if (rightAvail >= 230) { hx = gR; avail = rightAvail; } else avail = Math.max(120, W - 2*px - scoreW);
+    // always top-left, on a row that sits above the gear's top decorations
+    const scoreW = narrow ? 250 : 260, hx = px, avail = Math.max(120, W - 2*px - scoreW);
     const tag = `${R.diff} ${R.song.levels[R.diff] ?? ''}${R.mode === 'nofail' ? ' · 무적' : ''}`, tm = `${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`;
     g.font = FONT(12); const tw = g.measureText(tag).width + 26, tmw = g.measureText(tm).width;
     const two = avail < 230; // phones: no free strip beside the gear -> title on top, difficulty/time on a second line (gear starts lower there)
@@ -2999,7 +2997,7 @@ function loop(ts){
     g.textAlign = 'left'; g.fillStyle = '#eef1ff'; g.font = FONT(narrow ? 17 : 24, true);
     const maxT = two ? avail : Math.max(40, avail - tw - (showTm ? tmw + 10 : 0) - 14);
     let tt = R.song.title; if (g.measureText(tt).width > maxT) { while (tt.length > 1 && g.measureText(tt + '…').width > maxT) tt = tt.slice(0, -1); tt += '…'; }
-    const ty = narrow ? 34 : 40; g.fillText(tt, hx, ty);
+    const ty = 34; g.fillText(tt, hx, ty);
     let bx = two ? hx : hx + g.measureText(tt).width + 12; const by = two ? ty + 24 : ty;
     g.font = FONT(12); g.fillStyle = col; path(bx, by - (narrow ? 15 : 17), tw, 20, 8); g.fill(); g.fillStyle = R.ink; g.fillText(tag, bx + 13, by - (narrow ? 1 : 3));
     if (showTm) { g.fillStyle = '#8d96c4'; g.fillText(tm, bx + tw + 10, by - (narrow ? 1 : 3)); }
