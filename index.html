@@ -404,6 +404,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .pz .mbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;font-size:16px}
 .pz .esc{margin:14px 0 0;text-align:center;font:500 12px "Chakra Petch",sans-serif;color:var(--mute)}
 .bar{height:8px;background:rgb(238 241 255/.08);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--song);transition:width .15s}
+.mod.cal{width:min(680px,100%)}.calwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}#calCv{width:300px;height:360px;background:#000;display:block}.calside{display:flex;flex-direction:column;gap:14px}.callast{display:flex;align-items:baseline;gap:10px}.callast b{font:italic 800 36px "Chakra Petch",sans-serif;color:var(--song)}.callast span{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.1em}.calbar{position:relative;height:30px;background:rgb(238 241 255/.06);display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px 3px;font:700 10px "Chakra Petch",sans-serif;color:var(--mute)}.calbar em{font-style:normal}.calbar .z{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgb(238 241 255/.5)}.calbar i{position:absolute;top:4px;width:3px;height:16px;margin-left:-1px;border-radius:1px;transition:opacity .4s}.calavg{font:600 13px "Noto Sans KR",sans-serif;color:var(--mute)}.calavg b{font:700 16px "Chakra Petch",sans-serif;color:#eef1ff;margin-left:4px}@media(max-width:640px){.calwrap{grid-template-columns:1fr}#calCv{width:100%;height:280px}}
 .pulse{width:150px;height:150px;margin:8px auto;border-radius:50%;border:3px solid var(--song);display:grid;place-items:center;font:700 40px "Chakra Petch",sans-serif;transition:transform .08s,background .08s;touch-action:none;cursor:pointer}
 .pulse.hit{transform:scale(1.12);background:color-mix(in oklab,var(--song) 25%,transparent)}
 .taps{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:26px}
@@ -465,8 +466,8 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
   </div>
   <div class="pane" id="pSync">
     <div class="sl"><div class="h"><label for="off">싱크 보정</label><b id="vOff"></b></div><input class="rr" type="range" id="off" min="-200" max="200" step="5"></div>
-    <p class="note">노트보다 늦게 치는 느낌이면 +, 일찍 치는 느낌이면 − 쪽으로 옮기세요. 잘 모르겠으면 자동 측정을 써보세요.</p>
-    <button class="mbtn cut" id="btnCal" style="align-self:flex-start">자동 싱크 측정</button>
+    <p class="note">노트보다 늦게 치는 느낌이면 +, 일찍 치는 느낌이면 − 쪽으로 옮기세요. 잘 모르겠으면 아래 버튼으로 노트를 직접 쳐보면서 맞추세요.</p>
+    <button class="mbtn cut" id="btnCal" style="align-self:flex-start">노트 보면서 싱크 맞추기</button>
   </div>
   <div class="pane" id="pAdmin">
     <p class="note" id="admState" style="margin:0"></p>
@@ -488,13 +489,20 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
   </div>
 </div></div></div>
 
-<div class="ov" id="ovCal"><div class="mod sm cut-lg"><div class="cut-lg" style="text-align:center">
-  <div class="mh" style="text-align:left"><div><p>SYNC CHECK</p><h3>자동 싱크 측정</h3></div><button class="ibtn cut-sm" id="calClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="note" id="calMsg">"틱" 소리에 맞춰 아무 키나 누르거나 원을 터치하세요. 16번 들려주고, 처음 4번은 연습이라 빼고 계산해요.</p>
-  <div class="pulse" id="calPulse">♪</div>
-  <div class="taps" id="calTaps"></div>
-  <div class="calres" id="calRes"></div>
-  <div class="two" style="margin-top:12px"><button class="mbtn pri cut" id="calStart">시작</button><button class="mbtn cut" id="calApply" disabled>이 값으로 적용</button></div>
+<div class="ov" id="ovCal"><div class="mod cal cut-lg"><div class="cut-lg">
+  <div class="mh"><div><p>SYNC</p><h3>싱크 조절</h3></div><button class="ibtn cut-sm" id="calClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="calwrap">
+    <canvas id="calCv" width="300" height="360"></canvas>
+    <div class="calside">
+      <p class="note" style="margin:0">노트가 판정선에 닿는 순간 아무 키나 누르세요. 소리와 노트가 같이 맞게 될 때까지 아래 값을 조절하면 돼요.</p>
+      <div class="callast"><b id="calLast">—</b><span id="calLastJ"></span></div>
+      <div class="calbar" id="calBar"><span class="z"></span><em>FAST</em><em>SLOW</em></div>
+      <div class="calavg">최근 평균 <b id="calAvg">—</b></div>
+      <div class="sl"><div class="h"><label>싱크 보정</label><b id="calVal"></b></div>
+        <div class="slr"><button type="button" class="stp" id="calM">−</button><input class="rr" type="range" id="calOff" min="-200" max="200" step="1"><button type="button" class="stp" id="calP">+</button></div></div>
+      <button class="mbtn pri cut" id="calApply" disabled>평균에 맞춰 자동 조절</button>
+    </div>
+  </div>
 </div></div></div>
 
 <style>
@@ -958,6 +966,7 @@ $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('mBack').onclick = () => pop();
 // every slider gets − / + buttons (hold to repeat); they move one step and fire the same input/change events
 for (const inp of document.querySelectorAll('input.rr[type=range]')) {
+  if (inp.closest('.slr')) continue;
   const wrap = document.createElement('div'); wrap.className = 'slr'; inp.parentNode.insertBefore(wrap, inp);
   const mk = (d, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'stp'; b.textContent = txt; b.setAttribute('aria-label', (d < 0 ? '줄이기' : '늘리기')); b.tabIndex = -1;
     const step = () => { const st = +inp.step || 1, v = clamp(Math.round((+inp.value + d * st) / st) * st, +inp.min, +inp.max); if (v === +inp.value) return; inp.value = +v.toFixed(4); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -1424,58 +1433,81 @@ function bindKey(code){
 }
 $('kbReset').onclick = () => { for (const k of KS) KEYMAP[k] = DEFKEYS[k].slice(); store.set('keymap', KEYMAP); KEYMAP2[5] = KEYMAP2[7] = null; store.set('keymap2', KEYMAP2); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
 
-/* ---------- sync calibration ---------- */
-const CAL = { beats: [], taps: [], timer: 0, running: false };
-let calValue = 0;
+/* ---------- sync: DJMAX-style — notes fall to a judge line on a metronome, you tap, and tune the offset live ---------- */
+const CAL = { running: false, t0: 0, sched: 0, taps: [], raf: 0, flash: 0, last: null };
+const CAL_BPM = 120, CAL_IV = 60 / CAL_BPM;
 function calClick(when, accent){
   const o = actx.createOscillator(), gn = actx.createGain();
   o.frequency.value = accent ? 1760 : 1320;
-  gn.gain.setValueAtTime(0.0001, when); gn.gain.exponentialRampToValueAtTime(0.6, when + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+  gn.gain.setValueAtTime(0.0001, when); gn.gain.exponentialRampToValueAtTime(0.5 * (S.hv / 100 + .2), when + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
   o.connect(gn); gn.connect(actx.destination); o.start(when); o.stop(when + 0.08);
 }
+const calNow = () => clockNow() - lat() - S.offset / 1000;   // same "song time" rule the game uses
 function calStart(){
-  ensureCtx(); if (document.activeElement) document.activeElement.blur();
-  CAL.beats = []; CAL.taps = []; CAL.running = true;
-  $('calTaps').innerHTML = ''; $('calRes').textContent = ''; $('calApply').disabled = true; $('calStart').textContent = '다시 하기';
-  const t0 = actx.currentTime + 1.0;
-  for (let i = 0; i < 16; i++) { const bt = t0 + i*0.5; CAL.beats.push(bt); calClick(bt, i % 4 === 0); }
-  $('calMsg').textContent = '틱 소리에 맞춰 누르세요…';
-  cancelAnimationFrame(CAL.timer);
-  const tick = () => {
-    if (!CAL.running) return;
-    const heard = clockNow() - lat();
-    const idx = CAL.beats.findIndex(b => heard >= b && heard < b + 0.09);
-    $('calPulse').classList.toggle('hit', idx >= 0);
-    if (idx >= 0) $('calPulse').textContent = idx + 1;
-    if (heard > CAL.beats[CAL.beats.length-1] + 0.6) calDone(); else CAL.timer = requestAnimationFrame(tick);
-  };
-  CAL.timer = requestAnimationFrame(tick);
+  ensureCtx(); actx.resume();
+  CAL.running = true; CAL.taps = []; CAL.last = null; CAL.t0 = actx.currentTime + 1.2; CAL.sched = 0;
+  calUI(); cancelAnimationFrame(CAL.raf); CAL.raf = requestAnimationFrame(calFrame);
+}
+function calStop(){ CAL.running = false; cancelAnimationFrame(CAL.raf); }
+function calFrame(ts){
+  if (!CAL.running) return;
+  // keep ~2s of clicks scheduled ahead
+  while (CAL.t0 + CAL.sched * CAL_IV < actx.currentTime + 2) { calClick(CAL.t0 + CAL.sched * CAL_IV, CAL.sched % 4 === 0); CAL.sched++; }
+  const cv = $('calCv'), d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w*d)) { cv.width = Math.round(w*d); cv.height = Math.round(h*d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const col = getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
+  const jy = h - 56, sp = (h - 70) / 1.1, t = clockNow(ts) - lat() - S.offset / 1000 - CAL.t0, lanes = 4, lw = (w - 40) / lanes, x0 = 20;
+  g.fillStyle = '#05060f'; g.fillRect(x0, 0, lw * lanes, h);
+  g.strokeStyle = 'rgba(238,241,255,.08)'; for (let i = 1; i < lanes; i++) { g.beginPath(); g.moveTo(x0 + i*lw, 0); g.lineTo(x0 + i*lw, h); g.stroke(); }
+  // beat lines + notes (one note per beat, walking across the lanes)
+  for (let k = Math.max(0, Math.floor(t / CAL_IV) - 1); k < Math.floor(t / CAL_IV) + 4; k++) {
+    const y = jy - (k * CAL_IV - t) * sp; if (y < -20 || y > h + 20) continue;
+    const ln = [0, 1, 2, 3, 2, 1][k % 6];
+    g.fillStyle = k % 4 === 0 ? '#ffffff' : col; g.shadowColor = col; g.shadowBlur = 10;
+    g.fillRect(x0 + ln*lw + 4, y - 7, lw - 8, 14); g.shadowBlur = 0;
+  }
+  const fl = Math.max(0, 1 - (performance.now() - CAL.flash) / 220);
+  g.fillStyle = `rgba(255,255,255,${.55 + .45*fl})`; g.fillRect(x0, jy - 2, lw * lanes, 4);
+  if (fl > 0) { g.fillStyle = `rgba(255,255,255,${.18*fl})`; g.fillRect(x0, jy - 40, lw * lanes, 80); }
+  if (t < 0) { g.fillStyle = col; g.font = '700 40px "Chakra Petch",sans-serif'; g.textAlign = 'center'; g.fillText(Math.ceil(-t), x0 + lw*2, h*0.42); }
+  CAL.raf = requestAnimationFrame(calFrame);
 }
 function calTap(ts){
   if (!CAL.running) return;
-  const heard = clockNow() - lat() - lagOf(ts);
-  let bi = 0; for (let i = 1; i < CAL.beats.length; i++) if (Math.abs(CAL.beats[i] - heard) < Math.abs(CAL.beats[bi] - heard)) bi = i;
-  const d = heard - CAL.beats[bi]; if (Math.abs(d) > 0.25) return;
-  CAL.taps.push({ bi, d });
-  const el = document.createElement('i'); el.textContent = (d >= 0 ? '+' : '') + Math.round(d*1000);
-  el.style.color = bi < 4 ? 'var(--mute)' : (Math.abs(d) < 0.045 ? 'var(--song)' : 'var(--good)');
-  $('calTaps').appendChild(el);
+  CAL.flash = performance.now(); hitSound();
+  const t = clockNow() - lat() - lagOf(ts) - S.offset / 1000 - CAL.t0;
+  if (t < -0.3) return;
+  const k = Math.round(t / CAL_IV), dd = t - k * CAL_IV;
+  if (Math.abs(dd) > 0.2) return;
+  CAL.last = dd; CAL.taps.push(dd); if (CAL.taps.length > 12) CAL.taps.shift();
+  const bar = $('calBar'), m = document.createElement('i'), x = clamp(50 + dd * 1000 / 100 * 50, 1, 99);
+  m.style.left = x + '%'; m.style.background = Math.abs(dd) <= WIN.P ? col0() : dd < 0 ? '#7fd8ff' : '#ffa45c';
+  bar.appendChild(m); setTimeout(() => { m.style.opacity = '0'; setTimeout(() => m.remove(), 400); }, 2200);
+  calUI();
 }
-function calDone(){
-  CAL.running = false; $('calPulse').classList.remove('hit'); $('calPulse').textContent = '♪';
-  const ds = CAL.taps.filter(t => t.bi >= 4).map(t => t.d).sort((a, b) => a - b);
-  if (ds.length < 6) { $('calMsg').textContent = '입력이 너무 적어요. 다시 해볼까요?'; return; }
-  const med = ds[Math.floor(ds.length/2)], spread = ds[Math.floor(ds.length*0.8)] - ds[Math.floor(ds.length*0.2)];
-  calValue = clamp(Math.round(med*1000/5)*5, -200, 200);
-  $('calRes').textContent = `추천 싱크 ${calValue > 0 ? '+' : ''}${calValue}ms`;
-  $('calMsg').textContent = `${ds.length}번 입력, 흔들림 ±${Math.round(spread*500)}ms. ${spread > 0.06 ? '입력이 꽤 흔들려서 한 번 더 해보는 걸 추천해요.' : '안정적으로 쳤어요.'} 현재 값은 ${S.offset}ms예요.`;
-  $('calApply').disabled = false;
+const col0 = () => getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
+const calAvg = () => { if (CAL.taps.length < 4) return null; const a = CAL.taps.slice().sort((x, y) => x - y), cut = a.slice(Math.floor(a.length*.15), Math.ceil(a.length*.85)); return cut.reduce((p, c) => p + c, 0) / cut.length; };
+function calUI(){
+  const v = S.offset; $('calVal').textContent = (v > 0 ? '+' : '') + v + 'ms'; $('calOff').value = v;
+  const l = CAL.last; $('calLast').textContent = l == null ? '—' : (l >= 0 ? '+' : '') + Math.round(l * 1000) + 'ms';
+  $('calLastJ').textContent = l == null ? '' : Math.abs(l) <= WIN.P ? 'PERFECT' : l < 0 ? 'FAST' : 'SLOW';
+  $('calLastJ').style.color = l == null ? '' : Math.abs(l) <= WIN.P ? col0() : l < 0 ? '#7fd8ff' : '#ffa45c';
+  const a = calAvg(); $('calAvg').textContent = a == null ? '—' : (a >= 0 ? '+' : '') + Math.round(a * 1000) + 'ms';
+  $('calApply').disabled = a == null || Math.abs(a) < 0.004;
+  $('calApply').textContent = a == null ? '평균에 맞춰 자동 조절' : `평균에 맞춰 자동 조절 (${v > 0 ? '+' : ''}${v} → ${clamp(Math.round(v + a*1000), -200, 200) > 0 ? '+' : ''}${clamp(Math.round(v + a*1000), -200, 200)}ms)`;
 }
-$('btnCal').onclick = () => { push('ovCal'); $('calRes').textContent = ''; $('calTaps').innerHTML = ''; $('calApply').disabled = true; $('calStart').textContent = '시작'; };
-$('calStart').onclick = calStart;
-$('calPulse').addEventListener('pointerdown', e => { e.preventDefault(); calTap(e.timeStamp); });
-$('calApply').onclick = () => { setS('offset', calValue); $('calApply').disabled = true; $('calMsg').textContent = `싱크를 ${S.offset}ms로 적용했어요.`; };
-$('calClose').onclick = () => { CAL.running = false; pop(); };
+const calSet = v => { setS('offset', clamp(Math.round(v), -200, 200)); CAL.taps = []; CAL.last = null; $('calBar').querySelectorAll('i').forEach(i => i.remove()); calUI(); };
+$('calOff').addEventListener('input', e => calSet(+e.target.value));
+for (const [id, dv] of [['calM', -1], ['calP', 1]]) {
+  const b = $(id); let hold = 0, rep = 0; const stop = () => { clearTimeout(hold); clearInterval(rep); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); calSet(S.offset + dv); hold = setTimeout(() => { rep = setInterval(() => calSet(S.offset + dv * 5), 80); }, 380); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+}
+$('calApply').onclick = () => { const a = calAvg(); if (a == null) return; calSet(S.offset + a * 1000); };
+$('btnCal').onclick = () => { push('ovCal'); calStart(); };
+$('calCv').addEventListener('pointerdown', e => { e.preventDefault(); calTap(e.timeStamp); });
+$('calClose').onclick = () => { calStop(); pop(); };
 
 /* ---------- auto chart for user mp3 (beat tracking + vocal pitch) ---------- */
 /* RHYTHM RUSH auto-charter v2: beat tracking + center-vocal pitch tracking + drum onsets */
@@ -2262,7 +2294,7 @@ addEventListener('keydown', e => {
   }
   if (binding) { e.preventDefault(); bindKey(e.code); return; }
   const scr = curScreen(), ov = topOv();
-  if (ov === 'ovCal') { if (e.code === 'Escape') { CAL.running = false; pop(); } else if (!e.repeat && !['Tab','Enter'].includes(e.code)) { e.preventDefault(); calTap(e.timeStamp); } return; }
+  if (ov === 'ovCal') { if (e.code === 'Escape') { calStop(); pop(); } else if (!e.repeat && !['Tab','Enter','ArrowLeft','ArrowRight'].includes(e.code)) { e.preventDefault(); calTap(e.timeStamp); } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); calSet(S.offset + (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 1)); } return; }
   if (scr === 'game' && !ov) {
     if (e.code === 'Escape') { e.preventDefault(); togglePause(); return; }
     const lane = laneOf(R.keys, e.code);
