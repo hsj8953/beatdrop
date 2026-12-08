@@ -960,6 +960,18 @@ function ensureCtx(){
   return actx;
 }
 const lat = () => (actx.outputLatency || actx.baseLatency || 0);
+// smooth audio clock: AudioContext.currentTime only advances in ~10–20ms steps, which makes notes stutter.
+// Extrapolate with performance.now() and keep it locked to the audio clock with a slow low-pass.
+const CLK = { base: null, at: 0 };
+function clockNow(){
+  if (!actx) return 0;
+  const ac = actx.currentTime;
+  if (actx.state !== 'running') { CLK.base = null; return ac; }
+  const pn = performance.now() / 1000, d = ac - pn;
+  if (CLK.base === null || Math.abs(d - CLK.base) > 0.05) { CLK.base = d; CLK.at = pn; }
+  else if (pn - CLK.at > 0.004) { CLK.base += (d - CLK.base) * 0.05; CLK.at = pn; }
+  return pn + CLK.base;
+}
 const hitBufs = {};
 // ---- hit sounds: synthesized once per type, then cached ----
 function rng(seed){ let x = seed >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1; }
@@ -1401,7 +1413,7 @@ function calStart(){
   cancelAnimationFrame(CAL.timer);
   const tick = () => {
     if (!CAL.running) return;
-    const heard = actx.currentTime - lat();
+    const heard = clockNow() - lat();
     const idx = CAL.beats.findIndex(b => heard >= b && heard < b + 0.09);
     $('calPulse').classList.toggle('hit', idx >= 0);
     if (idx >= 0) $('calPulse').textContent = idx + 1;
@@ -1411,7 +1423,7 @@ function calStart(){
 }
 function calTap(ts){
   if (!CAL.running) return;
-  const heard = actx.currentTime - lat() - lagOf(ts);
+  const heard = clockNow() - lat() - lagOf(ts);
   let bi = 0; for (let i = 1; i < CAL.beats.length; i++) if (Math.abs(CAL.beats[i] - heard) < Math.abs(CAL.beats[bi] - heard)) bi = i;
   const d = heard - CAL.beats[bi]; if (Math.abs(d) > 0.25) return;
   CAL.taps.push({ bi, d });
@@ -2053,7 +2065,7 @@ async function startGame(){
   $('btnGo').disabled = false;
 }
 function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.disconnect(); R.src = null; } }
-const songTime = () => actx.currentTime - R.t0 - lat() - S.offset/1000;
+const songTime = () => clockNow() - R.t0 - lat() - S.offset/1000;
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
 function addJudge(j, lane, dt){
