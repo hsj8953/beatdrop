@@ -534,6 +534,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .slot .x{display:none;width:30px;height:30px;background:rgb(238 241 255/.08)}
 .slot.ok .x{display:grid;place-items:center}
 .slot .x:hover{background:var(--miss);color:#fff}
+.crow2{display:flex;gap:8px;flex-wrap:wrap}#ovAdd .mod.dirover{outline:2px dashed var(--song);outline-offset:-6px}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
 .crow .mbtn{padding:9px 14px;font-size:13px}
 .crow .tg{gap:10px;font-size:13px}
@@ -553,13 +554,13 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
     <div class="csh"><span class="ct">채보 <i>키를 고르고 난이도 칸마다 JSON을 넣으세요</i></span>
       <div class="seg ktab" id="aKeyTab"><button class="skew" data-k="4">4K <em id="aK4"></em></button><button class="skew" data-k="5">5K <em id="aK5"></em></button><button class="skew" data-k="6">6K <em id="aK6"></em></button><button class="skew" data-k="7">7K <em id="aK7"></em></button></div></div>
     <div class="slots" id="aSlots"></div>
-    <div class="crow"><button class="mbtn cut" id="aOsz">osz로 한 번에 채우기</button><label class="tg"><span>빈 칸은 자동 채보로 채우기</span><input type="checkbox" id="aAuto" checked></label></div>
+    <div class="crow"><span class="crow2"><button class="mbtn cut" id="aDir">폴더로 한 번에 채우기</button><button class="mbtn cut" id="aOsz">osz로 한 번에 채우기</button></span><label class="tg"><span>빈 칸은 자동 채보로 채우기</span><input type="checkbox" id="aAuto" checked></label></div>
   </div>
   <div class="txt"><label>제목<input id="aTitle" autocomplete="off" placeholder="채보나 파일 이름에서 자동으로 채워져요"></label><label>아티스트<input id="aArtist" autocomplete="off" placeholder="선택"></label></div>
   <p class="aerr" id="aErr" role="alert"></p>
   <p class="note" style="font-size:12px;margin:4px 0 14px">채보는 그 채보를 만들 때 쓴 음원과 같은 파일을 넣어야 싱크가 맞아요. 자동 채우기를 끄면 넣은 칸만 쓰고, 나머지는 곡 선택에서 "채보 없음"으로 잠겨요.</p>
   <div class="two"><button class="mbtn cut" id="addCancel">취소</button><button class="mbtn pri cut" id="addGo">추가하기</button></div>
-  <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.ogg" hidden><input type="file" id="fSlot" accept=".json,application/json" multiple hidden><input type="file" id="fOsz" accept=".osz,.zip" hidden><input type="file" id="fThumb" accept="image/*" hidden><input type="file" id="fVideo" accept="video/mp4,video/webm,.mp4,.webm" hidden>
+  <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.ogg" hidden><input type="file" id="fSlot" accept=".json,application/json" multiple hidden><input type="file" id="fOsz" accept=".osz,.zip" hidden><input type="file" id="fDir" webkitdirectory multiple hidden><input type="file" id="fThumb" accept="image/*" hidden><input type="file" id="fVideo" accept="video/mp4,video/webm,.mp4,.webm" hidden>
 </div></div></div>
 
 <style>
@@ -785,7 +786,7 @@ function chartFP(notes){
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
   const fp = (h >>> 0).toString(36) + '.' + notes.length; fpCache.set(notes, fp); return fp;
 }
-(() => { if (store.get('bestV2', false)) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith('br:best:')) localStorage.removeItem(k); } catch (e) {} store.set('bestV2', true); })();
+(() => { if (store.get('bestV3', false)) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith('br:best:')) localStorage.removeItem(k); } catch (e) {} store.set('bestV3', true); })();
 const bestOf = (id, k = S.keys, d = S.diff) => {
   const rec = store.get(`best:${id}:${k}:${d}`, null), song = songs.find(x => x.id === id);
   if (!rec || !song || !song.charts[k] || !song.charts[k][d]) return null;
@@ -1830,7 +1831,7 @@ function parseChartJSON(obj, fname){
   const tmap = (obj.generator && obj.generator.tempoMap) || obj.tempoMap;
   const beat0 = tmap && Number.isFinite(tmap.firstBeatMs) ? tmap.firstBeatMs / 1000 : (Number.isFinite(md.offsetMs) ? md.offsetMs / 1000 : 0);
   const keys = +(md.keys ?? md.keyCount ?? md.laneCount ?? md.lanes ?? obj.keys) || null;
-  return { diff: mapDiff(md.difficulty ?? md.diff ?? fname), notes, bpm: +md.bpm || 0, beat0, title: md.title || '', artist: md.artist || '', durMs: +md.audioDurationMs || 0, name: fname, maxLane: Math.max(...notes.map(n => n[1])), keys };
+  return { src: md.sourceFile || md.audio || '', diff: mapDiff(md.difficulty ?? md.diff ?? fname), notes, bpm: +md.bpm || 0, beat0, title: md.title || '', artist: md.artist || '', durMs: +md.audioDurationMs || 0, name: fname, maxLane: Math.max(...notes.map(n => n[1])), keys };
 }
 const npsOf = notes => notes.length / Math.max(1, notes[notes.length - 1][0] - notes[0][0]);
 function keyProblem(p, K){
@@ -1950,6 +1951,94 @@ $('aSlots').addEventListener('dragleave', e => { const sl = e.target.closest('.s
 $('aSlots').addEventListener('drop', e => { const sl = e.target.closest('.slot'); if (!sl) return; e.preventDefault(); takeSlotFiles(ADD.tab, sl.dataset.d, e.dataTransfer.files); });
 $('fSlot').addEventListener('change', e => { if (ADD.target) takeSlotFiles(ADD.target.K, ADD.target.d, e.target.files); e.target.value = ''; });
 $('aOsz').onclick = () => $('fOsz').click();
+/* ---------- folder import: every chart file sorted into its key tab / difficulty slot ---------- */
+const DNAMES = ['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER'];
+const nameKD = name => {
+  const base = name.replace(/\.[^.]+$/, ''), km = base.match(/(?:^|[^0-9])([4-7])\s*k(?:ey)?(?![a-z])/i), dm = base.match(/(easy|normal|hard|expert|master)/i);
+  return { K: km ? +km[1] : null, d: dm ? dm[1].toUpperCase() : null };
+};
+async function walkEntry(entry, out){
+  if (entry.isFile) { out.push(await new Promise((res, rej) => entry.file(res, rej))); return; }
+  if (!entry.isDirectory) return;
+  const rd = entry.createReader();
+  for (;;) { const batch = await new Promise((res, rej) => rd.readEntries(res, rej)); if (!batch.length) break; for (const e of batch) await walkEntry(e, out); }
+}
+async function importFolder(files){
+  files = [...files].filter(f => !/^\./.test(f.name));
+  $('aErr').textContent = '';
+  const charts = [], skipped = [], ext = f => (f.name.split('.').pop() || '').toLowerCase();
+  for (const f of files) {
+    const x = ext(f);
+    try {
+      if (x === 'osz') { await readOsz(f); continue; }
+      if (x === 'json') {
+        const p = parseChartJSON(JSON.parse(await f.text()), f.name), nk = nameKD(f.name);
+        const K = nk.K || p.keys || (KS.includes(p.maxLane + 1) ? p.maxLane + 1 : null);
+        charts.push({ ...p, K, want: nk.d || (DNAMES.includes(String(p.diff)) ? p.diff : null), fileName: f.name });
+      } else if (x === 'osu') {
+        const m = parseOsu(await f.text()); if (!m || !m.notes.length) { skipped.push(`${f.name} (4~7키 osu!mania 채보가 아님)`); continue; }
+        const nk = nameKD(f.name);
+        charts.push({ diff: mapDiff(m.version), notes: m.notes, bpm: m.bpm, beat0: m.beat0, title: m.title, artist: m.artist, durMs: 0, name: `${m.version || f.name} (osu)`, maxLane: m.K - 1, keys: m.K, K: nk.K || m.K, want: nk.d || mapDiff(m.version), src: m.audio || '', bg: m.bg, fileName: f.name });
+      }
+    } catch (e) { skipped.push(`${f.name} (${e instanceof SyntaxError ? 'JSON 형식이 아님' : e.message})`); }
+  }
+  let placed = 0; const perK = {};
+  for (const K of KS) {
+    const mine = charts.filter(c => c.K === K);
+    for (const c of charts) if (c.K && !KS.includes(c.K) && !c.bad) { c.bad = true; skipped.push(`${c.fileName} (${c.K}키는 지원하지 않음)`); }
+    if (!mine.length) continue;
+    const slot = {}, rest = [];
+    for (const c of mine.sort((a, b) => npsOf(a.notes) - npsOf(b.notes))) { if (c.want && !slot[c.want]) slot[c.want] = c; else rest.push(c); }
+    const target = { EASY: 1.3, NORMAL: 2.6, HARD: 4.2, EXPERT: 6.2, MASTER: 9 };
+    for (const c of rest) {
+      const free = DIFFS.filter(d => !slot[d]);
+      if (!free.length) { skipped.push(`${c.fileName} (${K}K 칸이 모두 찼음)`); continue; }
+      free.sort((x, y) => Math.abs(Math.log(npsOf(c.notes) / target[x])) - Math.abs(Math.log(npsOf(c.notes) / target[y])));
+      slot[free[0]] = c;
+    }
+    for (const d of DIFFS) if (slot[d]) {
+      const c = slot[d], prob = keyProblem(c, K);
+      if (prob) { skipped.push(`${c.fileName} (${prob})`); continue; }
+      ADD.slots[K][d] = { ...c, name: c.fileName || c.name }; ADD.err[K][d] = null; placed++; perK[K] = (perK[K] || 0) + 1;
+    }
+  }
+  for (const c of charts.filter(c => !c.K)) skipped.push(`${c.fileName} (키 수를 알 수 없음)`);
+  if (charts.length) fillTitle(charts.find(c => c.title) || charts[0]);
+  // media next to the charts
+  const lower = n => String(n || '').toLowerCase(), byName = n => files.find(f => lower(f.name) === lower(n));
+  const audios = files.filter(f => /^audio\//.test(f.type) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(f.name));
+  const srcName = (charts.find(c => c.src) || {}).src;
+  const au = (srcName && byName(srcName.split(/[\\/]/).pop())) || (audios.length ? audios.slice().sort((a, b) => b.size - a.size)[0] : null);
+  if (au && !ADD.audio) { ADD.audio = au; ADD.keepAudio = null; ADD.oszAudio = null; }
+  const imgs = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name));
+  const bgName = (charts.find(c => c.bg) || {}).bg;
+  const im = (bgName && byName(bgName)) || imgs.find(f => /cover|jacket|thumb|bg|background/i.test(f.name)) || imgs[0];
+  if (im && (!ADD.thumb || ADD.thumb.keep)) { dropThumb(); ADD.thumb = { name: im.name, url: URL.createObjectURL(im), file: im }; }
+  const vid = files.find(f => /^video\//.test(f.type) || /\.(mp4|webm)$/i.test(f.name));
+  if (vid && !ADD.video && vid.size <= 95 * 1048576) ADD.video = { name: vid.name, file: vid };
+  if (!filled(ADD.tab)) ADD.tab = KS.find(k => filled(k)) || ADD.tab;
+  setDrop('audio'); setDrop('thumb'); setDrop('video'); renderSlots();
+  const parts = KS.filter(k => perK[k]).map(k => `${k}K ${perK[k]}개`).join(' · ');
+  gToast(placed ? `채보 ${placed}개를 넣었어요 (${parts})${au ? ' · 음원' : ''}${im ? ' · 썸네일' : ''}${vid && ADD.video ? ' · 영상' : ''}` : '폴더에서 넣을 수 있는 채보를 찾지 못했어요.', 4500);
+  if (skipped.length) $('aErr').textContent = `넣지 못한 파일 ${skipped.length}개: ` + skipped.join(', ');
+}
+$('aDir').onclick = () => $('fDir').click();
+$('fDir').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await importFolder(fs); });
+{ // drop a folder (or a pile of files) anywhere on the add-song window
+  const mod = document.querySelector('#ovAdd .mod');
+  const isFolderDrop = e => e.dataTransfer && [...(e.dataTransfer.items || [])].some(it => it.webkitGetAsEntry && it.webkitGetAsEntry() && it.webkitGetAsEntry().isDirectory);
+  mod.addEventListener('dragover', e => { if (e.target.closest('.slot, .drop, [id^="d"]')) return; e.preventDefault(); mod.classList.add('dirover'); });
+  mod.addEventListener('dragleave', e => { if (!mod.contains(e.relatedTarget)) mod.classList.remove('dirover'); });
+  mod.addEventListener('drop', async e => {
+    mod.classList.remove('dirover');
+    const onZone = e.target.closest('.slot, #dAudio, #dThumb, #dVideo');
+    if (onZone && !isFolderDrop(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    const out = [], items = [...(e.dataTransfer.items || [])].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+    if (items.length) { for (const en of items) await walkEntry(en, out); } else out.push(...e.dataTransfer.files);
+    if (out.length) await importFolder(out);
+  }, true);
+}
 $('fOsz').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   $('aErr').textContent = '';
