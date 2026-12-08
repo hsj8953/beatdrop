@@ -199,7 +199,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 /* ---- song select v2 (arcade style) ---- */
 .sbg{position:absolute;inset:-60px;overflow:hidden;background:var(--sbg,none) center/cover;filter:blur(46px) brightness(.32) saturate(1.25);transition:background-image .3s;z-index:0;pointer-events:none}
 #select>header,#select>footer,.sgrid2{position:relative;z-index:1}
-.sgrid2{flex:1;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:clamp(18px,2.4vw,34px);padding:14px clamp(16px,2.5vw,34px);max-width:1440px;width:100%;margin:0 auto;min-height:0}
+.sgrid2{flex:1;display:grid;grid-template-columns:clamp(320px,28vw,560px) minmax(0,1fr);gap:clamp(18px,2vw,40px);padding:14px clamp(16px,2.2vw,40px);width:100%;min-height:0}
 .sL{display:flex;flex-direction:column;gap:10px;min-width:0}
 .kban{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px 6px 16px;background:linear-gradient(90deg,color-mix(in oklab,var(--song) 55%,#3a1fb0),#2a5ce8)}
 .kn{display:flex;align-items:center;gap:8px}.kn b{font:900 52px/1 "Chakra Petch",sans-serif;letter-spacing:-2px}.kn span{font:800 17px/1.05 "Chakra Petch",sans-serif;letter-spacing:.04em}
@@ -245,7 +245,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .si2.on{background:linear-gradient(90deg,#ffa31a,#b23cff);transform:scale(1.015);box-shadow:0 0 20px #ff8a2a55;border-bottom-color:transparent}
 .si2.on .lv,.si2.on .tx small{color:#fff}
 .si2::before{display:none}.si2.on{animation:none}.si2.on .tx b{color:#fff}
-@media(min-width:961px){#select{overflow:hidden}.jcard{max-height:calc(100vh - 470px);min-height:150px}}
+@media(min-width:961px){#select{overflow:hidden}.sL{min-height:0}.jcard{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:150px}}
 @media(min-width:961px) and (max-height:820px){.lvstars{display:none}.rec{padding:8px 14px}.go2{padding:12px}.kn b{font-size:42px}}.si2.on .fav:not(.on){color:rgb(255 255 255/.5)}
 .si2.add{display:flex;gap:12px;justify-content:flex-start;margin-top:8px;border:1px dashed rgb(255 255 255/.3);color:#ccc;font-size:13px;padding:12px}
 .si2.add:hover{border-color:#ffcf5a;color:#fff}
