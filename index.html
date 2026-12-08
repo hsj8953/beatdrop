@@ -974,14 +974,15 @@ const lat = () => (actx.outputLatency || actx.baseLatency || 0);
 // smooth audio clock: AudioContext.currentTime only advances in ~10–20ms steps, which makes notes stutter.
 // Extrapolate with performance.now() and keep it locked to the audio clock with a slow low-pass.
 const CLK = { base: null, at: 0 };
-function clockNow(){
+function clockNow(atMs){
   if (!actx) return 0;
   const ac = actx.currentTime;
   if (actx.state !== 'running') { CLK.base = null; return ac; }
   const pn = performance.now() / 1000, d = ac - pn;
   if (CLK.base === null || Math.abs(d - CLK.base) > 0.05) { CLK.base = d; CLK.at = pn; }
-  else if (pn - CLK.at > 0.004) { CLK.base += (d - CLK.base) * 0.05; CLK.at = pn; }
-  return pn + CLK.base;
+  else if (pn - CLK.at > 0.004) { CLK.base += (d - CLK.base) * 0.015; CLK.at = pn; }
+  // frames are drawn for the vsync time (rAF timestamp), so notes advance by exactly one frame's worth each frame
+  return (atMs != null ? atMs / 1000 : pn) + CLK.base;
 }
 const hitBufs = {};
 // ---- hit sounds: synthesized once per type, then cached ----
@@ -2076,7 +2077,7 @@ async function startGame(){
   $('btnGo').disabled = false;
 }
 function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.disconnect(); R.src = null; } }
-const songTime = () => clockNow() - R.t0 - lat() - S.offset/1000;
+const songTime = atMs => clockNow(atMs) - R.t0 - lat() - S.offset/1000;
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
 function addJudge(j, lane, dt){
@@ -2493,12 +2494,12 @@ const a2 = (hex, a) => hex + Math.round(clamp(a, 0, 1)*255).toString(16).padStar
 const backOut = p => { const c = 1.70158; return 1 + (c+1)*Math.pow(p-1,3) + c*Math.pow(p-1,2); };
 const FONT = (s, it) => `${it ? 'italic ' : ''}700 ${s}px "Chakra Petch",sans-serif`;
 
-function loop(){
+function loop(ts){
   if (!R || curScreen() !== 'game') { stopVideo(); return; }
   syncVideo();
   requestAnimationFrame(loop);
   if (R.paused) return;
-  const t = songTime(), now = performance.now();
+  const t = songTime(ts), now = performance.now();
   const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
