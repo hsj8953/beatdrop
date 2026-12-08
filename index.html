@@ -2608,6 +2608,27 @@ function loop(){
     g.strokeStyle = a2(f.c, fade * .9); g.lineWidth = 3.5 * fade + .5; g.beginPath(); g.arc(cx, cy, S2 * (0.25 + 0.85*e), 0, Math.PI*2); g.stroke();
     if (f.lvl === 3) { g.strokeStyle = a2(f.acc, fade * .7); g.lineWidth = 2 * fade + .5; g.beginPath(); g.ellipse(cx, cy, S2 * (0.3 + 1.2*e), S2 * (0.12 + 0.35*e), 0, 0, Math.PI*2); g.stroke(); }
   }
+  // long-note hold: steady glow on the judge line + rising sparks while the key stays down
+  if (!R.paused) for (let l = 0; l < k; l++) {
+    if (!R.holding[l]) continue;
+    const gear = S.gear, c1 = gear === 'wing' ? WP : gear === 'blade' ? BR : gear === 'moon' ? '#ffe38a' : JCOL('PERFECT'), c2 = gear === 'wing' ? WC : gear === 'moon' ? '#fff3c4' : '#ffffff';
+    const lx = x0 + l*lw, cx = lx + lw/2, cy = jy, pulse = .78 + .22*Math.sin(now / 55 + l), colH = lw * 1.9;
+    const lg = g.createLinearGradient(0, cy, 0, cy - colH); lg.addColorStop(0, a2(c1, .5 * pulse)); lg.addColorStop(.35, a2(c2, .18 * pulse)); lg.addColorStop(1, a2(c1, 0));
+    g.fillStyle = lg; g.fillRect(lx + 3, cy - colH, lw - 6, colH);
+    const cr = lw * (.62 + .12 * pulse), rg = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
+    rg.addColorStop(0, `rgba(255,255,255,${.85 * pulse})`); rg.addColorStop(.28, a2(c1, .7 * pulse)); rg.addColorStop(.6, a2(c2, .22 * pulse)); rg.addColorStop(1, a2(c1, 0));
+    g.fillStyle = rg; g.beginPath(); g.ellipse(cx, cy, cr, cr * .55, 0, 0, Math.PI*2); g.fill();
+    g.fillStyle = `rgba(255,255,255,${.55 + .45 * pulse})`; g.fillRect(lx + 2, cy - 2, lw - 4, 4);
+    const fl = lw * (.55 + .2 * pulse); g.save(); g.translate(cx, cy); g.rotate(now / 260);
+    for (const ang of [0, Math.PI / 2]) { g.rotate(ang); g.fillStyle = a2(c2, .75 * pulse); g.beginPath(); g.moveTo(-fl, 0); g.lineTo(0, -1.6); g.lineTo(fl, 0); g.lineTo(0, 1.6); g.closePath(); g.fill(); }
+    g.restore();
+    R.holdSp = R.holdSp || [];
+    if (!R.holdSp[l] || now - R.holdSp[l] > 34) {
+      R.holdSp[l] = now;
+      for (let i = 0; i < 2; i++) R.sparks.push({ l, t: now, a: -Math.PI/2 + (Math.random() - .5) * 1.3, v: 160 + Math.random() * 260, c: Math.random() < .3 ? '#ffffff' : (Math.random() < .5 ? c1 : c2), r: 1.4 + Math.random() * 1.6, life: 260 + Math.random() * 220 });
+      if (R.sparks.length > 200) R.sparks.splice(0, R.sparks.length - 200);
+    }
+  }
   R.sparks = R.sparks.filter(sp => now - sp.t < sp.life);
   for (const sp of R.sparks) {
     const dt = (now - sp.t)/1000, q = 1 - (now - sp.t)/sp.life, x = x0 + sp.l*lw + lw/2 + Math.cos(sp.a)*sp.v*dt, y = jy + Math.sin(sp.a)*sp.v*dt + 520*dt*dt, r = sp.r * (0.5 + 0.5*q);
