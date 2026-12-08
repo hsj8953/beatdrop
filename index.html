@@ -388,11 +388,12 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .mbtn:disabled{opacity:.45;cursor:default;transform:none;background:rgb(238 241 255/.1);color:var(--mute)}
 .note{margin:0;font-size:14px;line-height:1.6;color:var(--mute)}
 .kgrid{display:grid;gap:8px}
-.kgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0;background:rgb(238 241 255/.07);transition:background .15s}
+.kgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 0;background:rgb(238 241 255/.07);transition:background .15s}
 .kgrid button:hover{background:rgb(238 241 255/.15)}
 .kgrid button small{font:500 10px "Chakra Petch",sans-serif;color:var(--mute)}
 .kgrid button b{font:700 20px "Chakra Petch",sans-serif}
 .kgrid button.wait{background:var(--song);color:var(--ink);animation:gpulse 1s ease-in-out infinite}
+.kmid{display:grid;grid-template-rows:1fr auto;gap:4px}.kmid button.alt{padding:5px 0}.kmid button.alt b{font-size:14px}.kmid button.alt.empty b{color:var(--mute)}
 .kgrid button.wait small{color:color-mix(in oklab,var(--ink) 70%,transparent)}
 .pz h3{margin:0 0 18px;text-align:center;font:italic 700 48px "Chakra Petch",sans-serif;color:var(--song)}
 .pz .bs{display:flex;flex-direction:column;gap:8px;margin-top:22px}
@@ -630,6 +631,10 @@ const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: 
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 5: ['KeyD','KeyF','Space','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'], 7: ['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'] };
 const KEYMAP = Object.assign(JSON.parse(JSON.stringify(DEFKEYS)), store.get('keymap', null) || {});
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
+// odd key modes: the middle lane can take a second (shared) key
+const KEYMAP2 = Object.assign({ 5: null, 7: null }, store.get('keymap2', null) || {});
+const midOf = k => k % 2 ? (k - 1) / 2 : -1;
+const laneOf = (k, code) => { const i = KEYMAP[k].indexOf(code); return i >= 0 ? i : (KEYMAP2[k] && KEYMAP2[k] === code ? midOf(k) : -1); };
 const NAMES = { Space: 'SPC', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`', ShiftLeft: 'LSH', ShiftRight: 'RSH', ControlLeft: 'LCT', ControlRight: 'RCT', AltLeft: 'LAL', AltRight: 'RAL', Enter: 'ENT', Tab: 'TAB', CapsLock: 'CAP', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
 const keyName = c => NAMES[c] || c.replace(/^Key|^Digit|^Numpad/, m => m === 'Numpad' ? 'N' : '');
 const META = {
@@ -1347,26 +1352,35 @@ $('admTokTest').onclick = async () => {
 let binding = null;
 function renderKB(){
   for (const k of KS) {
-    $('kb'+k).innerHTML = KEYMAP[k].map((c, i) => { const w = binding && binding.k === k && binding.i === i; return `<button class="cut-sm${w ? ' wait' : ''}" data-k="${k}" data-i="${i}" aria-label="${k}KEY ${i+1}번 레인: ${esc(keyName(c))}"><small>LANE ${i+1}</small><b>${w ? '…' : esc(keyName(c))}</b></button>`; }).join('');
+    $('kb'+k).innerHTML = KEYMAP[k].map((c, i) => { const w = binding && binding.k === k && binding.i === i && !binding.alt;
+      if (i === midOf(k)) { const w2 = binding && binding.k === k && binding.alt, c2 = KEYMAP2[k];
+        return `<div class="kmid"><button class="cut-sm${w ? ' wait' : ''}" data-k="${k}" data-i="${i}" aria-label="${k}KEY ${i+1}번 레인 공용 키 1: ${esc(keyName(c))}"><small>LANE ${i+1} · 공용</small><b>${w ? '…' : esc(keyName(c))}</b></button><button class="cut-sm alt${w2 ? ' wait' : ''}${c2 ? '' : ' empty'}" data-k="${k}" data-i="${i}" data-alt="1" aria-label="${k}KEY ${i+1}번 레인 공용 키 2: ${c2 ? esc(keyName(c2)) : '없음'}"><b>${w2 ? '…' : c2 ? esc(keyName(c2)) : '+'}</b></button></div>`; }
+      return `<button class="cut-sm${w ? ' wait' : ''}" data-k="${k}" data-i="${i}" aria-label="${k}KEY ${i+1}번 레인: ${esc(keyName(c))}"><small>LANE ${i+1}</small><b>${w ? '…' : esc(keyName(c))}</b></button>`; }).join('');
   }
-  const lanes = KEYMAP[S.keys];
+  const lanes = KEYMAP[S.keys].concat(KEYMAP2[S.keys] ? [KEYMAP2[S.keys]] : []);
   for (const [code, n] of [['Digit1','hk1'],['Digit2','hk2'],['Digit3','hk3'],['Digit4','hk4']]) $(n).style.display = lanes.includes(code) ? 'none' : '';
 }
 for (const k of KS) $('kb'+k).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  binding = { k: +b.dataset.k, i: +b.dataset.i };
-  $('kbMsg').textContent = `${binding.k}KEY ${binding.i+1}번 레인에 쓸 키를 누르세요. (취소: Esc)`;
+  binding = { k: +b.dataset.k, i: +b.dataset.i, alt: !!b.dataset.alt };
+  $('kbMsg').textContent = binding.alt ? `${binding.k}KEY ${binding.i+1}번 레인에 같이 쓸 두 번째 키를 누르세요. (지우기: Backspace · 취소: Esc)` : `${binding.k}KEY ${binding.i+1}번 레인에 쓸 키를 누르세요. (취소: Esc)`;
   renderKB();
 });
 function bindKey(code){
-  const { k, i } = binding; binding = null;
+  const { k, i, alt } = binding; binding = null;
   if (code === 'Escape') { $('kbMsg').textContent = '취소했어요.'; renderKB(); return; }
+  if (alt) {
+    if (code === 'Backspace' || code === 'Delete' || code === KEYMAP[k][i]) { KEYMAP2[k] = null; $('kbMsg').textContent = `${k}KEY ${i+1}번 레인의 두 번째 키를 지웠어요.`; }
+    else { const j = KEYMAP[k].indexOf(code); if (j >= 0) { $('kbMsg').textContent = `${keyName(code)}는 이미 ${j+1}번 레인 키예요. 다른 키를 골라주세요.`; renderKB(); return; } KEYMAP2[k] = code; $('kbMsg').textContent = `${k}KEY ${i+1}번 레인 → ${keyName(KEYMAP[k][i])} + ${keyName(code)}`; }
+    store.set('keymap2', KEYMAP2); renderKB(); return;
+  }
+  if (KEYMAP2[k] === code) { KEYMAP2[k] = null; store.set('keymap2', KEYMAP2); }
   const j = KEYMAP[k].indexOf(code);
   if (j >= 0 && j !== i) { KEYMAP[k][j] = KEYMAP[k][i]; $('kbMsg').textContent = `이미 쓰던 키라서 ${j+1}번 레인과 서로 바꿨어요.`; }
   else $('kbMsg').textContent = `${k}KEY ${i+1}번 레인 → ${keyName(code)}`;
   KEYMAP[k][i] = code; store.set('keymap', KEYMAP); renderKB();
 }
-$('kbReset').onclick = () => { for (const k of KS) KEYMAP[k] = DEFKEYS[k].slice(); store.set('keymap', KEYMAP); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
+$('kbReset').onclick = () => { for (const k of KS) KEYMAP[k] = DEFKEYS[k].slice(); store.set('keymap', KEYMAP); KEYMAP2[5] = KEYMAP2[7] = null; store.set('keymap2', KEYMAP2); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
 
 /* ---------- sync calibration ---------- */
 const CAL = { beats: [], taps: [], timer: 0, running: false };
@@ -2119,8 +2133,8 @@ addEventListener('keydown', e => {
   if (ov === 'ovCal') { if (e.code === 'Escape') { CAL.running = false; pop(); } else if (!e.repeat && !['Tab','Enter'].includes(e.code)) { e.preventDefault(); calTap(e.timeStamp); } return; }
   if (scr === 'game' && !ov) {
     if (e.code === 'Escape') { e.preventDefault(); togglePause(); return; }
-    const lane = KEYMAP[R.keys].indexOf(e.code);
-    if (lane >= 0) { e.preventDefault(); if (!e.repeat) press(lane, e.timeStamp); return; }
+    const lane = laneOf(R.keys, e.code);
+    if (lane >= 0) { e.preventDefault(); if (!e.repeat) { (R.held || (R.held = new Set())).add(e.code); press(lane, e.timeStamp); } return; }
     if (HOT[e.code]) { e.preventDefault(); adj(...HOT[e.code]); }
     return;
   }
@@ -2147,7 +2161,7 @@ addEventListener('keydown', e => {
     else if (e.code === 'Escape') { show('select'); renderAll(); }
   }
 });
-addEventListener('keyup', e => { if (curScreen() !== 'game' || !R) return; const lane = KEYMAP[R.keys].indexOf(e.code); if (lane >= 0) release(lane, e.timeStamp); });
+addEventListener('keyup', e => { if (curScreen() !== 'game' || !R) return; const lane = laneOf(R.keys, e.code); if (lane < 0) return; if (R.held) R.held.delete(e.code); if (R.held && [...R.held].some(c => laneOf(R.keys, c) === lane)) return; release(lane, e.timeStamp); });
 function laneAt(x){ const { x0, lw } = geo(); return clamp(Math.floor((x - x0) / lw), 0, R.keys - 1); }
 cv.addEventListener('pointerdown', e => {
   if (!R) return; e.preventDefault();
@@ -2882,7 +2896,7 @@ $('pQuit').onclick = async () => { pop(); stopAudio(); R = null; await actx.resu
 function failRun(){
   if (R.failed) return;
   R.failed = true; R.ended = true; R.failT = performance.now();
-  for (let l = 0; l < R.keys; l++) { R.holding[l] = null; R.press[l] = false; }
+  for (let l = 0; l < R.keys; l++) { R.holding[l] = null; R.press[l] = false; } if (R.held) R.held.clear();
   if (R.gain) { const t0 = actx.currentTime; R.gain.gain.cancelScheduledValues(t0); R.gain.gain.setValueAtTime(R.gain.gain.value, t0); R.gain.gain.linearRampToValueAtTime(0.0001, t0 + 1.2); }
   const run = R;
   setTimeout(() => { if (R === run && curScreen() === 'game') finish(); }, 1900);
