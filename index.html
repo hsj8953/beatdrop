@@ -1898,7 +1898,17 @@ $('spDn').onclick = () => adj('spd', -0.1); $('spUp').onclick = () => adj('spd',
 $('mvDn').onclick = () => adj('vol', -10); $('mvUp').onclick = () => adj('vol', 10);
 
 /* ---------- input routing ---------- */
+let retrying = false;
+async function quickRetry(){
+  if (retrying || !cur) return; retrying = true;
+  try { if (topOv() === 'ovPause') pop(); stopAudio(); R = null; await actx.resume(); await startGame(); } finally { retrying = false; }
+}
 addEventListener('keydown', e => {
+  if (e.code === 'F5' || ((e.ctrlKey || e.metaKey) && e.code === 'KeyR')) {
+    e.preventDefault();
+    if (!e.repeat && !binding) { const sc = curScreen(), o = topOv(); if ((sc === 'game' && (!o || o === 'ovPause')) || (sc === 'result' && !o)) quickRetry(); }
+    return;
+  }
   if (binding) { e.preventDefault(); bindKey(e.code); return; }
   const scr = curScreen(), ov = topOv();
   if (ov === 'ovCal') { if (e.code === 'Escape') { CAL.running = false; pop(); } else if (!e.repeat && !['Tab','Enter'].includes(e.code)) { e.preventDefault(); calTap(e.timeStamp); } return; }
