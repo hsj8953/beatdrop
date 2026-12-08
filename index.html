@@ -1009,6 +1009,91 @@ const rawURL = path => `https://raw.githubusercontent.com/${CFG.repo}/${CFG.bran
 // big media is stored as <path>.part0..N-1 (GitHub rejects one huge upload); N = 0 means a single file
 const CHUNK = 10 * 1048576;
 const partPaths = (path, n) => n ? Array.from({ length: n }, (_, i) => `${path}.part${i}`) : [path];
+// shrink a background video in the browser: max 1280x720, 30fps, low bitrate H.264, no audio track
+const libs = {};
+const loadLib = (src, name) => libs[src] || (libs[src] = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(window[name]); sc.onerror = () => { delete libs[src]; rej(new Error(src)); }; document.head.appendChild(sc); }));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function makeEncoder(vw, vh){
+  const MX = await loadLib('vendor/mp4-muxer.js', 'Mp4Muxer');
+  const sc = Math.min(1, 1280 / vw, 720 / vh), w = Math.max(2, Math.round(vw * sc / 2) * 2), h = Math.max(2, Math.round(vh * sc / 2) * 2);
+  const base = { width: w, height: h, bitrate: 900000, framerate: 30, latencyMode: 'quality' };
+  let cfg = null;
+  for (const codec of ['avc1.4d0028', 'avc1.42e028', 'avc1.640028']) { const c = { ...base, codec, avc: { format: 'avc' } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) {} }
+  if (!cfg) return null;
+  const muxer = new MX.Muxer({ target: new MX.ArrayBufferTarget(), video: { codec: 'avc', width: w, height: h }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+  const E = { err: null, n: 0, next: -Infinity };
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { E.err = e; } });
+  enc.configure(cfg);
+  const cv2 = document.createElement('canvas'); cv2.width = w; cv2.height = h; const c2 = cv2.getContext('2d');
+  // keep ~30fps: drop source frames that come sooner than 1/30s after the last kept one
+  E.push = (src, tsUs) => {
+    if (tsUs < E.next) return false;
+    c2.drawImage(src, 0, 0, w, h);
+    const fr = new VideoFrame(cv2, { timestamp: Math.round(tsUs), duration: 33333 });
+    enc.encode(fr, { keyFrame: E.n % 60 === 0 }); fr.close(); E.n++; E.next = tsUs + 33333 - 4000; return true;
+  };
+  E.enc = enc;
+  E.done = async () => { await enc.flush(); if (E.err) throw E.err; enc.close(); muxer.finalize(); return E.n < 2 ? null : new Blob([muxer.target.buffer], { type: 'video/mp4' }); };
+  return E;
+}
+// fast path: demux mp4/mov with mp4box and decode with WebCodecs (faster than real time, keeps every frame)
+async function shrinkByDecode(file, onProg){
+  if (!('VideoDecoder' in window)) return null;
+  await loadLib('vendor/mp4box.js', 'MP4Box');
+  const buf = await file.arrayBuffer(); buf.fileStart = 0;
+  const mp4 = MP4Box.createFile(); let track = null, desc = null; const samples = [];
+  mp4.onReady = info => {
+    track = info.videoTracks[0]; if (!track) return;
+    const trak = mp4.getTrackById(track.id);
+    for (const e of trak.mdia.minf.stbl.stsd.entries) { const bx = e.avcC || e.hvcC || e.vpcC || e.av1C; if (bx) { const st = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); bx.write(st); desc = new Uint8Array(st.buffer, 8); break; } }
+    mp4.setExtractionOptions(track.id, null, { nbSamples: Infinity }); mp4.start();
+  };
+  mp4.onSamples = (id, u, ss) => { for (const x of ss) samples.push(x); };
+  mp4.appendBuffer(buf); mp4.flush();
+  if (!track || !samples.length) return null;
+  const dcfg = { codec: track.codec.startsWith('vp08') ? 'vp8' : track.codec, codedWidth: track.video.width, codedHeight: track.video.height, ...(desc ? { description: desc } : {}) };
+  if (!(await VideoDecoder.isConfigSupported(dcfg)).supported) return null;
+  const E = await makeEncoder(track.video.width, track.video.height); if (!E) return null;
+  let decErr = null;
+  const dec = new VideoDecoder({ output: f => { try { if (!E.err) E.push(f, f.timestamp); } finally { f.close(); } }, error: e => { decErr = e; } });
+  dec.configure(dcfg);
+  for (const [i, x] of samples.entries()) {
+    if (decErr || E.err) throw decErr || E.err;
+    dec.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: x.cts * 1e6 / x.timescale, duration: x.duration * 1e6 / x.timescale, data: x.data }));
+    while (dec.decodeQueueSize > 12 || E.enc.encodeQueueSize > 12) await sleep(4);
+    if (i % 30 === 0) { onProg && onProg(i / samples.length); await sleep(0); }
+  }
+  await dec.flush(); if (decErr) throw decErr; dec.close();
+  onProg && onProg(1);
+  return E.done();
+}
+// fallback (webm etc.): play the video muted and grab frames as they are shown
+async function shrinkByPlayback(file, onProg){
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const url = URL.createObjectURL(file); v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('영상을 읽지 못했어요')); });
+    const E = await makeEncoder(v.videoWidth, v.videoHeight); if (!E) return null;
+    const dur = v.duration || 1;
+    await new Promise((res, rej) => {
+      const step = async (_, md) => {
+        if (E.err) return rej(E.err);
+        if (E.push(v, md.mediaTime * 1e6)) { onProg && onProg(Math.min(1, md.mediaTime / dur)); if (E.enc.encodeQueueSize > 6) { v.pause(); while (E.enc.encodeQueueSize > 2) await sleep(8); v.play().catch(rej); } }
+        if (!v.ended) v.requestVideoFrameCallback(step);
+      };
+      v.onended = res; v.onerror = () => rej(new Error('영상을 읽지 못했어요'));
+      v.requestVideoFrameCallback(step); v.play().catch(rej);
+    });
+    return E.done();
+  } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+}
+async function shrinkVideo(file, onProg){
+  if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
+  let out = null;
+  if (/\.(mp4|m4v|mov)$/i.test(file.name || '') || /mp4|quicktime/.test(file.type)) { try { out = await shrinkByDecode(file, onProg); } catch (e) { console.warn('decode path failed', e); out = null; } }
+  if (!out) out = await shrinkByPlayback(file, onProg);
+  return out && out.size < file.size ? out : null;
+}
 async function fetchMedia(path, n, onProg){
   const urls = partPaths(path, n), out = [];
   for (const [i, u] of urls.entries()) {
@@ -1115,7 +1200,7 @@ async function ghCommit(files, message, onStep){
 }
 async function cloudSave(song, up){
   const { F, db } = CLOUD.fb, dir = `${CFG.mediaDir || 'media'}/${song.id}`, files = [];
-  const step = (m, p) => { $('ldM').textContent = m; $('ldBar').style.width = Math.round(10 + p * 75) + '%'; };
+  let pb = 10; const step = (m, p) => { $('ldM').textContent = m; $('ldBar').style.width = Math.round(pb + p * (85 - pb)) + '%'; };
   const add = (path, blob, label) => {
     if (blob.size <= CHUNK) { files.push({ path, blob, label }); return 0; }
     const n = Math.ceil(blob.size / CHUNK);
@@ -1124,7 +1209,18 @@ async function cloudSave(song, up){
   };
   if (up.audio) { song.audioPath = `${dir}/audio.${extOf(up.audioName, 'mp3')}`; if (song.audioPath !== song.prevAudioPath) song.audioParts = add(song.audioPath, up.audio, '음원 올리는 중'); }
   if (up.thumb) { const tb = up.thumb.file || await (await fetch(up.thumb.url)).blob(); song.thumbPath = `${dir}/thumb.${extOf(up.thumb.name, tb.type === 'image/png' ? 'png' : 'jpg')}`; files.push({ path: song.thumbPath, blob: tb }); }
-  if (up.video) { song.videoPath = `${dir}/video.${extOf(up.video.name, 'mp4')}`; song.videoParts = add(song.videoPath, up.video.file, '영상 올리는 중'); }
+  if (up.video) {
+    let vf = up.video.file, ext = extOf(up.video.name, 'mp4');
+    if (vf.size > 8 * 1048576) {
+      $('ldH').textContent = '영상 줄이는 중';
+      try {
+        const small = await shrinkVideo(vf, p => { $('ldM').textContent = `영상 크기를 줄이고 있어요 ${Math.round(p * 100)}% · 이 탭을 닫지 마세요`; $('ldBar').style.width = Math.round(5 + p * 40) + '%'; });
+        pb = 45;
+        if (small) { vf = small; ext = 'mp4'; } else gToast('이 브라우저에서는 영상을 줄일 수 없어서 원본 그대로 올려요.', 4000);
+      } catch (e) { console.error(e); gToast('영상을 줄이지 못해서 원본 그대로 올려요.', 4000); }
+    }
+    song.videoPath = `${dir}/video.${ext}`; song.videoParts = add(song.videoPath, vf, '영상 올리는 중');
+  }
   if (up.dropVideo) { for (const path of up.dropVideo) files.push({ path, blob: null }); song.videoPath = null; song.videoParts = 0; song.video = null; }
   if (!song.audioPath) throw new Error('음원 파일 경로가 없어요. 음원을 다시 넣어주세요.');
   $('ldH').textContent = '서버에 저장 중';
