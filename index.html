@@ -961,6 +961,11 @@ function loadUI(t, h, m){ $('ldT').textContent = t; $('ldH').textContent = h; $(
 async function fetchBuf(song){
   if (bufCache[song.id]) return bufCache[song.id];
   push('ovLoad'); loadUI('LOADING', '불러오는 중', '음원을 내려받고 있어요'); $('ldBar').style.width = '0';
+  if (song.audioParts && !String(song.file).startsWith('blob:')) {
+    const b = await fetchMedia(song.audioPath, song.audioParts, (g, n) => { $('ldBar').style.width = (g / n * 100).toFixed(0) + '%'; $('ldM').textContent = `${g} / ${n}`; });
+    $('ldM').textContent = '디코딩 중…';
+    return (bufCache[song.id] = await actx.decodeAudioData(await b.arrayBuffer()));
+  }
   let res = await fetch(song.file);
   if (!res.ok && song.audioPath) res = await fetch(rawURL(song.audioPath));
   if (!res.ok) throw new Error('음원을 불러오지 못했어요');
@@ -982,9 +987,9 @@ async function fetchBuf(song){
 const bgv = $('bgv');
 function startVideo(song){
   R.vidOn = false; bgv.style.opacity = 0;
-  if (!S.bgv || !song.video) { bgv.removeAttribute('src'); bgv.load(); return; }
+  if (!S.bgv || !song.video || (song.videoParts && !String(song.video).startsWith('blob:'))) { R.vidOn = false; bgv.removeAttribute('src'); bgv.load(); return; }
   R.vidOn = true;
-  bgv.onerror = () => { if (song.videoPath && !bgv.dataset.raw) { bgv.dataset.raw = '1'; bgv.src = rawURL(song.videoPath); } else { R && (R.vidOn = false); bgv.style.opacity = 0; } };
+  bgv.onerror = () => { if (song.videoPath && !song.videoParts && !bgv.dataset.raw) { bgv.dataset.raw = '1'; bgv.src = rawURL(song.videoPath); } else { R && (R.vidOn = false); bgv.style.opacity = 0; } };
   delete bgv.dataset.raw; bgv.src = song.video; bgv.currentTime = 0; bgv.pause();
 }
 function syncVideo(){
@@ -1001,6 +1006,19 @@ function stopVideo(){ if (!bgv.paused) bgv.pause(); bgv.style.opacity = 0; }
 const CFG = window.BD_CONFIG || {};
 const CLOUD = { on: !!(CFG.firebase && CFG.firebase.apiKey), ready: false, user: null, admin: false, fb: null, err: '' };
 const rawURL = path => `https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || 'main'}/${path}`;
+// big media is stored as <path>.part0..N-1 (GitHub rejects one huge upload); N = 0 means a single file
+const CHUNK = 10 * 1048576;
+const partPaths = (path, n) => n ? Array.from({ length: n }, (_, i) => `${path}.part${i}`) : [path];
+async function fetchMedia(path, n, onProg){
+  const urls = partPaths(path, n), out = [];
+  for (const [i, u] of urls.entries()) {
+    let r = await fetch(u).catch(() => null);
+    if (!r || !r.ok) r = await fetch(rawURL(u));
+    if (!r.ok) throw new Error('파일을 불러오지 못했어요');
+    out.push(await r.blob()); onProg && onProg(i + 1, urls.length);
+  }
+  return new Blob(out);
+}
 const ghToken = () => store.get('ghToken', '');
 const extOf = (name, fb) => { const m = /\.([a-z0-9]{2,5})$/i.exec(name || ''); return (m ? m[1] : fb).toLowerCase(); };
 // reads go through Firestore's plain REST API (no long-lived streams, works behind tracking blockers);
@@ -1061,8 +1079,8 @@ async function cloudLoad(){
       for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
       META[id] = { jacket: v.thumbPath || null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
       return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
-        audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, thumbPath: v.thumbPath || null,
-        video: v.videoPath || null, videoPath: v.videoPath || null, videoName: v.videoName || '', createdAt: v.createdAt || 0 };
+        audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, audioParts: v.audioParts || 0, thumbPath: v.thumbPath || null,
+        video: v.videoPath || null, videoPath: v.videoPath || null, videoParts: v.videoParts || 0, videoName: v.videoName || '', createdAt: v.createdAt || 0 };
     }));
     list.sort((a, b) => a.createdAt - b.createdAt);
     songs = songs.filter(x => !x.cloud).concat(list);
@@ -1085,7 +1103,7 @@ async function ghCommit(files, message, onStep){
   const tree = [];
   for (const [i, f] of files.entries()) {
     if (f.blob === null) { tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null }); continue; }
-    onStep && onStep(`파일 올리는 중 (${i + 1}/${files.length}) · ${(f.blob.size/1048576).toFixed(1)}MB`, i / files.length);
+    onStep && onStep(`${f.label || `파일 올리는 중 (${i + 1}/${files.length})`} · ${(f.blob.size/1048576).toFixed(1)}MB`, i / files.length);
     const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(f.blob); });
     const blob = await api('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
     tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
@@ -1098,10 +1116,16 @@ async function ghCommit(files, message, onStep){
 async function cloudSave(song, up){
   const { F, db } = CLOUD.fb, dir = `${CFG.mediaDir || 'media'}/${song.id}`, files = [];
   const step = (m, p) => { $('ldM').textContent = m; $('ldBar').style.width = Math.round(10 + p * 75) + '%'; };
-  if (up.audio) { song.audioPath = `${dir}/audio.${extOf(up.audioName, 'mp3')}`; if (song.audioPath !== song.prevAudioPath) files.push({ path: song.audioPath, blob: up.audio }); }
+  const add = (path, blob, label) => {
+    if (blob.size <= CHUNK) { files.push({ path, blob, label }); return 0; }
+    const n = Math.ceil(blob.size / CHUNK);
+    for (let i = 0; i < n; i++) files.push({ path: `${path}.part${i}`, blob: blob.slice(i * CHUNK, (i + 1) * CHUNK), label: `${label} (${i + 1}/${n})` });
+    return n;
+  };
+  if (up.audio) { song.audioPath = `${dir}/audio.${extOf(up.audioName, 'mp3')}`; if (song.audioPath !== song.prevAudioPath) song.audioParts = add(song.audioPath, up.audio, '음원 올리는 중'); }
   if (up.thumb) { const tb = up.thumb.file || await (await fetch(up.thumb.url)).blob(); song.thumbPath = `${dir}/thumb.${extOf(up.thumb.name, tb.type === 'image/png' ? 'png' : 'jpg')}`; files.push({ path: song.thumbPath, blob: tb }); }
-  if (up.video) { song.videoPath = `${dir}/video.${extOf(up.video.name, 'mp4')}`; files.push({ path: song.videoPath, blob: up.video.file }); }
-  if (up.dropVideo) { files.push({ path: up.dropVideo, blob: null }); song.videoPath = null; song.video = null; }
+  if (up.video) { song.videoPath = `${dir}/video.${extOf(up.video.name, 'mp4')}`; song.videoParts = add(song.videoPath, up.video.file, '영상 올리는 중'); }
+  if (up.dropVideo) { for (const path of up.dropVideo) files.push({ path, blob: null }); song.videoPath = null; song.videoParts = 0; song.video = null; }
   if (!song.audioPath) throw new Error('음원 파일 경로가 없어요. 음원을 다시 넣어주세요.');
   $('ldH').textContent = '서버에 저장 중';
   if (files.length) await ghCommit(files, `곡 ${song.title}: 파일 업로드`, step);
@@ -1109,7 +1133,7 @@ async function cloudSave(song, up){
   const m = META[song.id] || {};
   const chartDoc = K => Object.fromEntries(DIFFS.map(d => [d, song.charts[K][d] ? JSON.stringify(song.charts[K][d]) : null]));
   await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src,
-    audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoName: song.videoName || '',
+    audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, audioParts: song.audioParts || 0, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoParts: song.videoParts || 0, videoName: song.videoName || '',
     color: m.song || '#9aa4ff', createdAt: song.createdAt || Date.now(), updatedAt: Date.now() });
   for (const K of KS) await F.setDoc(F.doc(db, 'songs', song.id, 'charts', String(K)), chartDoc(K));
   song.cloud = true; song.file = song.file && song.file.startsWith('blob:') ? song.file : song.audioPath; song.createdAt = song.createdAt || Date.now();
@@ -1119,7 +1143,7 @@ async function cloudDelete(song){
   const { F, db } = CLOUD.fb;
   for (const K of KS) await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', String(K)));
   await F.deleteDoc(F.doc(db, 'songs', song.id));
-  const gone = [song.audioPath, song.thumbPath, song.videoPath].filter(Boolean).map(path => ({ path, blob: null }));
+  const gone = [...(song.audioPath ? partPaths(song.audioPath, song.audioParts) : []), song.thumbPath, ...(song.videoPath ? partPaths(song.videoPath, song.videoParts) : [])].filter(Boolean).map(path => ({ path, blob: null }));
   if (gone.length && ghToken()) { try { await ghCommit(gone, `곡 ${song.title}: 파일 삭제`); } catch (e) { gToast('곡은 지웠지만 GitHub 파일은 남아 있어요: ' + e.message, 6000); } }
 }
 function updateAdminUI(){
@@ -1763,15 +1787,15 @@ $('addGo').onclick = async () => {
       audioName, autoFill: auto, slotsRaw: Object.fromEntries(KS.map(k => [k, { ...ADD.slots[k] }])) };
     const prev = songs.find(x => x.id === id);
     if (upVideo) { song.video = URL.createObjectURL(upVideo.file); song.videoName = upVideo.name; }
-    else if (keepVideo && prev) { song.video = prev.video; song.videoName = prev.videoName; song.videoPath = prev.videoPath; }
-    if (prev && prev.cloud) Object.assign(song, { cloud: true, file: prev.file, audioPath: prev.audioPath, thumbPath: prev.thumbPath, createdAt: prev.createdAt });
+    else if (keepVideo && prev) { song.video = prev.video; song.videoName = prev.videoName; song.videoPath = prev.videoPath; song.videoParts = prev.videoParts || 0; }
+    if (prev && prev.cloud) Object.assign(song, { cloud: true, file: prev.file, audioPath: prev.audioPath, audioParts: prev.audioParts || 0, thumbPath: prev.thumbPath, createdAt: prev.createdAt });
     if (ADD.thumb && ADD.thumb.keep && oldMeta) META[id] = oldMeta;
     else if (ADD.thumb) { const im = await loadImg(ADD.thumb.url); META[id] = im ? { jacket: ADD.thumb.url, song: accentFrom(im), ink: '#0a0c22' } : { jacket: null, song: '#9aa4ff', ink: '#0a0c22' }; if (im) ADD.thumb = null; }
     else META[id] = { jacket: null, song: '#9aa4ff', ink: '#0a0c22' };
     if (oldMeta && oldMeta.jacket && oldMeta.jacket !== META[id].jacket && oldMeta.jacket.startsWith('blob:')) URL.revokeObjectURL(oldMeta.jacket);
     if (ADD.thumb && ADD.thumb.keep) ADD.thumb = null;
     delete bgCache[id];
-    if (CLOUD.on) await cloudSave(song, { audio: ADD.audio || (ADD.oszAudio ? new Blob([ADD.oszAudio.bytes], { type: 'audio/mpeg' }) : null), audioName, thumb: upThumb, video: upVideo, dropVideo: !ADD.video && prev && prev.videoPath });
+    if (CLOUD.on) await cloudSave(song, { audio: ADD.audio || (ADD.oszAudio ? new Blob([ADD.oszAudio.bytes], { type: 'audio/mpeg' }) : null), audioName, thumb: upThumb, video: upVideo, dropVideo: !ADD.video && prev && prev.videoPath ? partPaths(prev.videoPath, prev.videoParts) : null });
     const at = songs.findIndex(x => x.id === id);
     if (at >= 0) songs[at] = song; else songs.push(song);
     S.song = id; if (!hasK(song, S.keys)) S.keys = KS.find(k => hasK(song, k)) || 4;
@@ -1812,6 +1836,14 @@ async function startGame(){
   try {
     const buf = await fetchBuf(cur);
     const bgImg = await blurredJacket(cur.id);
+    if (S.bgv && cur.videoParts && !String(cur.video).startsWith('blob:')) {
+      if (topOv() !== 'ovLoad') push('ovLoad');
+      loadUI('LOADING', '불러오는 중', '배경 영상을 내려받고 있어요'); $('ldBar').style.width = '0';
+      try {
+        const b = await fetchMedia(cur.videoPath, cur.videoParts, (g, n) => { $('ldBar').style.width = (g / n * 100).toFixed(0) + '%'; $('ldM').textContent = `배경 영상 ${g} / ${n}`; });
+        cur.video = URL.createObjectURL(new Blob([b], { type: /\.webm$/i.test(cur.videoPath) ? 'video/webm' : 'video/mp4' }));
+      } catch (e) { gToast('배경 영상을 불러오지 못해서 영상 없이 시작해요.', 3500); }
+    }
     if (topOv() === 'ovLoad') pop();
     const notes = cur.charts[S.keys][S.diff].map(([t, l, h]) => ({ t, l, h, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
