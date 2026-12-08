@@ -136,7 +136,13 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .df .lv{display:flex;align-items:baseline;gap:4px;font:700 30px/1 "Chakra Petch",sans-serif}
 .df .lv i{font-style:normal;font-size:10px;color:var(--mute)}
 .df.none{opacity:.38;cursor:not-allowed;background:repeating-linear-gradient(135deg,rgb(238 241 255/.04) 0 8px,transparent 8px 16px)}
-#gearSeg button{padding:9px 4px;white-space:nowrap}
+.gearGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gearGrid button{display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--panel2,rgba(255,255,255,.04));border:2px solid transparent;border-radius:6px;color:var(--mute);font:600 13px "Noto Sans KR",sans-serif;cursor:pointer;transition:border-color .15s,transform .15s}
+.gearGrid button:hover{transform:translateY(-2px)}
+.gearGrid img{width:100%;height:auto;aspect-ratio:234/414;object-fit:cover;border-radius:4px;display:block;background:#0b0c14}
+.gearGrid button.on{border-color:var(--song);color:var(--fg);box-shadow:0 0 14px color-mix(in srgb,var(--song) 45%,transparent)}
+.gearGrid span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.gearGrid span{font-size:11px;letter-spacing:-.02em}.gearGrid{gap:6px}}
 .seg.hsGrid{display:grid;grid-template-columns:repeat(5,1fr)}
 .seg.hsGrid button{padding:9px 4px}
 @media (max-width:480px){.seg.hsGrid button{padding:9px 0;font-size:12px}}
@@ -319,7 +325,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sl"><div class="h"><label for="jgap">판정선 위치 (키와의 간격)</label><b id="vJudge"></b></div><input class="rr" type="range" id="jgap" min="0" max="240" step="4"></div>
     <div class="prev cut" id="prevBox" aria-hidden="true"><div class="pg"><div class="gap"></div><div class="nt" style="left:47px"></div><div class="nt" style="left:93px;background:var(--fg);animation-delay:-.7s"></div><div class="ln"></div><div class="keys"><i>D</i><i>F</i><i>J</i><i>K</i></div><div class="dim" id="prevDim"></div><em id="prevGapT"></em></div><span>PREVIEW</span></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 스킨</span>
-      <div class="seg" id="gearSeg"><button class="skew" data-g="wing">네온 윙</button><button class="skew" data-g="blade">크림슨 블레이드</button></div></div>
+      <div class="gearGrid" id="gearSeg"><button data-g="wing"><img src="gears/wing.webp" alt="" loading="lazy" width="234" height="414"><span>네온 윙</span></button><button data-g="blade"><img src="gears/blade.webp" alt="" loading="lazy" width="234" height="414"><span>크림슨 블레이드</span></button><button data-g="moon"><img src="gears/moon.webp" alt="" loading="lazy" width="234" height="414"><span>달토끼</span></button></div></div>
     <div class="col" style="gap:8px"><span style="font-size:14px;font-weight:500">기어 위치 <small style="color:var(--mute);font-weight:400">(폰 화면에서는 항상 가운데)</small></span>
       <div class="seg" id="gposSeg"><button class="skew" data-p="left">왼쪽</button><button class="skew" data-p="center">가운데</button><button class="skew" data-p="right">오른쪽</button></div></div>
     <div class="sl"><div class="h"><label for="bgDim">배경 썸네일 밝기</label><b id="vBg"></b></div><input class="rr" type="range" id="bgDim" min="0" max="90" step="5"></div>
@@ -483,7 +489,7 @@ const store = {
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal') };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
 const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -499,7 +505,7 @@ const meta = id => META[id] || META.mine;
 const WHITE_LANE = { 4: [1,0,0,1], 6: [1,0,1,1,0,1] };
 const WIN = { P: .045, G: .09, D: .135 };
 const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
-const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
+const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
 const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
 const DIFFS = ['EASY','NORMAL','HARD','EXPERT'];
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
@@ -1466,6 +1472,7 @@ function addJudge(j, lane, dt){
     R.hp = clamp(R.hp + (j === 'PERFECT' ? 0.6 : j === 'GREAT' ? 0.3 : j === 'GOOD' ? 0 : -(tail ? HP_MISS[R.diff] / 2 : HP_MISS[R.diff])), 0, 100);
     if (R.hp <= 0) failRun();
   }
+  R.lj = { j, t: now }; R.pstreak = j === 'PERFECT' ? (R.pstreak || 0) + 1 : 0;
   if (j === 'MISS') {
     if (R.combo >= 10 && S.shake) R.trauma = Math.min(1, R.trauma + 0.35);
     R.combo = 0; if (lane != null) R.miss[lane] = now;
@@ -1475,11 +1482,11 @@ function addJudge(j, lane, dt){
   }
   R.judge = { j, t: now, dt };
   if (j !== 'MISS' && lane != null) {
-    const isBlade = S.gear === 'blade', c = isBlade && j === 'PERFECT' ? BR : JCOL(j);
+    const isBlade = S.gear === 'blade', isMoon = S.gear === 'moon', c = isBlade && j === 'PERFECT' ? BR : JCOL(j);
     const lvl = j === 'PERFECT' ? 3 : j === 'GREAT' ? 2 : 1, acc = isBlade ? '#ffffff' : '#ff4fd8', rays = [];
     for (let i = 0, n = 6 + lvl*3; i < n; i++) rays.push({ a: Math.random()*Math.PI*2, len: .5 + Math.random()*(0.4 + lvl*.25), th: 1.5 + Math.random()*2.5, w: Math.random() < .5, c: Math.random() < .35 && lvl === 3 ? acc : c });
-    R.fx.push({ l: lane, t: now, c, acc, lvl, wing: S.gear === 'wing' && lvl > 1, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays, blade: isBlade, shards: isBlade ? Array.from({ length: [0, 5, 8, 12][lvl] }, (_, i) => ({ a: -Math.PI/2 + (Math.random() - .5) * 2.8, v: 160 + Math.random()*320, r: 2.5 + Math.random()*3, rot: Math.random()*6, spin: (Math.random() - .5) * 18, w: i % 3 === 0 })) : null });
-    for (let i = 0, n = isBlade ? [0, 2, 4, 6][lvl] : [0, 5, 9, 14][lvl]; i < n; i++) R.sparks.push({ l: lane, t: now, a: -Math.PI/2 + (Math.random()-0.5)*2.4, v: 180 + Math.random()*340, c: i % 3 === 0 ? '#ffffff' : (lvl === 3 && i % 3 === 1 ? acc : c), r: 2 + Math.random()*2.5, life: 380 + Math.random()*260 });
+    R.fx.push({ l: lane, t: now, c, acc, lvl, wing: S.gear === 'wing' && lvl > 1, sz: [0, .7, .95, 1.2][lvl], dur: [0, 300, 360, 440][lvl], rot: (Math.random() - .5) * .5, rays, moon: isMoon, stars: isMoon ? Array.from({ length: [0, 3, 6, 10][lvl] }, (_, i) => ({ a: -Math.PI/2 + (Math.random() - .5) * 2.6, v: 140 + Math.random()*300, r: 4 + Math.random()*5, spin: (Math.random() - .5) * 8, ph: Math.random()*6, c: lvl === 3 && i % 3 === 1 ? '#ffb3d9' : i % 3 === 2 ? '#ffffff' : MY })) : null, blade: isBlade, shards: isBlade ? Array.from({ length: [0, 5, 8, 12][lvl] }, (_, i) => ({ a: -Math.PI/2 + (Math.random() - .5) * 2.8, v: 160 + Math.random()*320, r: 2.5 + Math.random()*3, rot: Math.random()*6, spin: (Math.random() - .5) * 18, w: i % 3 === 0 })) : null });
+    for (let i = 0, n = isBlade || isMoon ? [0, 2, 4, 6][lvl] : [0, 5, 9, 14][lvl]; i < n; i++) R.sparks.push({ l: lane, t: now, a: -Math.PI/2 + (Math.random()-0.5)*2.4, v: 180 + Math.random()*340, c: i % 3 === 0 ? '#ffffff' : (lvl === 3 && i % 3 === 1 ? acc : c), r: 2 + Math.random()*2.5, life: 380 + Math.random()*260 });
     if (R.fx.length > 24) R.fx.splice(0, R.fx.length - 24); if (R.sparks.length > 160) R.sparks.splice(0, R.sparks.length - 160);
   }
 }
@@ -1563,12 +1570,13 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 /* ---------- render ---------- */
 const SH = 0, KEYH = 84;
 function geo(){
-  const k = R.keys, wing = S.gear === 'wing', blade = S.gear === 'blade', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : blade ? (W < 520 ? 14 : 24) : 0;
-  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : 48), W*0.1);
+  const k = R.keys, wing = S.gear === 'wing', blade = S.gear === 'blade', moon = S.gear === 'moon', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : blade ? (W < 520 ? 14 : 24) : moon ? (W < 520 ? 14 : 22) : 0;
+  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : moon ? 52 : 48), W*0.1);
   let x0 = (W - GW)/2;
   if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
-  const top = 84, kt = H - KEYH - 8, jy = Math.max(top + H*0.35, kt - S.jgap);
-  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing, blade };
+  const deck = moon ? Math.round(Math.min(170, Math.max(120, H*0.2))) : KEYH;
+  const top = moon ? (W < 520 ? 112 : 96) : 84, kt = H - deck - 8, jy = Math.max(top + H*0.3, kt - S.jgap);
+  return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing, blade, moon };
 }
 /* ---------- metal gear skin ---------- */
 const hexRgb = h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1754,6 +1762,102 @@ function gemDia(cx, y, r, red){
   g.fillStyle = dm; poly(g, [cx, y, cx + w, y, cx, y + r]); g.fill();
   g.fillStyle = 'rgba(255,255,255,.9)'; poly(g, [cx, y - r*.4, cx + w*.4, y, cx, y + r*.4, cx - w*.4, y]); g.globalAlpha = .55; g.fill(); g.globalAlpha = 1;
 }
+/* ---------- moon bunny gear skin ---------- */
+const MY = '#ffe38a', ML = '#c7a8ff', MG = '#ffd86b';
+let moonCache = { key: '', cv: null };
+function star5(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, r2 = i % 2 ? r*.45 : r; c.lineTo(x + Math.cos(a)*r2, y + Math.sin(a)*r2); } c.closePath(); c.fill(); }
+function crescent(c, x, y, r, fill){
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.clip();
+  c.fillStyle = fill; c.fillRect(x - r, y - r, r*2, r*2);
+  c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(x + r*.45, y - r*.25, r*.85, 0, Math.PI*2); c.fill(); c.restore();
+}
+function ellC(c, x, y, rx, ry, fill){ c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI*2); c.fill(); }
+function moonLayer(G){
+  const key = [W, H, DPR, G.k, G.lw, G.x0, G.jy, G.kt, G.RW].join('|');
+  if (moonCache.key === key) return moonCache.cv;
+  const cvs = document.createElement('canvas'); cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+  const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const { k, lw, x0, top, kt, RW } = G, GW = k*lw;
+  let sd = 11; const rnd = () => (sd = (sd*16807) % 2147483647) / 2147483647;
+  // soft night glow behind the gear
+  const ng = c.createLinearGradient(0, top - 60, 0, H); ng.addColorStop(0, 'rgba(20,11,54,0)'); ng.addColorStop(.25, 'rgba(28,18,72,.55)'); ng.addColorStop(1, 'rgba(58,38,112,.85)');
+  c.fillStyle = ng; c.fillRect(x0 - RW - 46, top - 60, GW + 2*RW + 92, H - top + 60);
+  for (let i = 0; i < 26; i++) { const x = x0 - RW - 44 + rnd()*(GW + 2*RW + 88), y = top - 40 + rnd()*(H - top); if (x > x0 - RW && x < x0 + GW + RW) continue; star5(c, x, y, rnd()*2.6 + 1.4, 'rgba(255,236,170,.75)'); }
+  // lanes
+  const lg = c.createLinearGradient(0, top, 0, kt); lg.addColorStop(0, '#0b0620'); lg.addColorStop(1, '#140a34');
+  c.clearRect(x0, top - 10, GW, kt - top + 10); c.fillStyle = lg; c.fillRect(x0, top - 10, GW, kt - top + 10);
+  c.fillStyle = 'rgba(200,180,255,.08)'; for (let i = 1; i < k; i++) c.fillRect(x0 + i*lw, top, 1, kt - top);
+  for (let i = 0; i < 34; i++) ellC(c, x0 + rnd()*GW, top + rnd()*(kt - top), rnd()*.9 + .3, rnd()*.9 + .3, 'rgba(255,255,255,.3)');
+  // pillars
+  for (const sd2 of [0, 1]) {
+    const x = sd2 ? x0 + GW : x0 - RW, w = RW, gr = c.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, '#3e2a86'); gr.addColorStop(.4, '#9f86ea'); gr.addColorStop(.5, '#c9b6ff'); gr.addColorStop(1, '#5a3fa0');
+    c.fillStyle = gr; c.beginPath(); c.roundRect(x, top - 16, w, H - top + 16, [w/2, w/2, 0, 0]); c.fill();
+    c.fillStyle = MG; c.fillRect(x + 2, top, 2, kt - top - 24); c.fillRect(x + w - 4, top, 2, kt - top - 24);
+    for (let y = top + 34; y < kt - 40; y += 52) { star5(c, x + w/2, y, w*0.3, MY); ellC(c, x + w/2, y + 26, 1.8, 1.8, 'rgba(255,240,200,.7)'); }
+    c.fillStyle = '#ff8ac8'; c.shadowColor = '#ff8ac8'; c.shadowBlur = 10; c.beginPath(); c.moveTo(x + w/2, top - 2); c.lineTo(x + w/2 + 6, top + 6); c.lineTo(x + w/2, top + 14); c.lineTo(x + w/2 - 6, top + 6); c.closePath(); c.fill(); c.shadowBlur = 0;
+    c.shadowColor = MY; c.shadowBlur = 12; crescent(c, x + w/2, top - 30, 12, MY); c.shadowBlur = 0;
+    for (const [dx, dy, r] of [[-12, 0, 9], [0, -6, 12], [13, 0, 9]]) ellC(c, x + w/2 + dx, kt - 12 + dy, r, r, '#e9e2ff');
+    c.fillStyle = '#e9e2ff'; c.fillRect(x + w/2 - 12, kt - 12, 25, 10);
+  }
+  // arch with dangling stars and a crescent in the middle
+  const ax0 = x0 - RW/2, ax1 = x0 + GW + RW/2, ay = top - 14, ah = W < 520 ? 22 : 40;
+  c.strokeStyle = MG; c.lineWidth = 3; c.beginPath(); c.moveTo(ax0, ay); c.quadraticCurveTo((ax0 + ax1)/2, ay - ah, ax1, ay); c.stroke();
+  c.strokeStyle = 'rgba(255,216,107,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax0, ay + 8); c.quadraticCurveTo((ax0 + ax1)/2, ay - ah + 12, ax1, ay + 8); c.stroke();
+  for (let i = 1; i < 8; i++) { const t = i/8, x = (1-t)*(1-t)*ax0 + 2*(1-t)*t*(ax0 + ax1)/2 + t*t*ax1, y = (1-t)*(1-t)*ay + 2*(1-t)*t*(ay - ah) + t*t*ay, L = 8 + (i % 3)*7;
+    c.strokeStyle = 'rgba(255,230,160,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + L); c.stroke(); star5(c, x, y + L + 4, 4.5, i % 2 ? MY : '#ffc2e0'); }
+  c.shadowColor = '#fff3c0'; c.shadowBlur = 16; crescent(c, (ax0 + ax1)/2, ay - ah + 4, 14, '#fff3c0'); c.shadowBlur = 0;
+  // key deck with cloud edge + gold trim
+  const dx0 = x0 - RW - 10, dw = GW + 2*RW + 20, dg = c.createLinearGradient(0, kt, 0, H); dg.addColorStop(0, '#5a3fa0'); dg.addColorStop(1, '#2a1a50');
+  c.fillStyle = dg; c.beginPath(); c.roundRect(dx0, kt - 2, dw, H - kt + 2, [14, 14, 0, 0]); c.fill();
+  c.strokeStyle = MG; c.lineWidth = 2; c.beginPath(); c.roundRect(dx0, kt - 2, dw, H - kt + 2, [14, 14, 0, 0]); c.stroke();
+  // moon hill with craters
+  const mx = x0 + GW/2, mr = Math.max(GW*0.75, 200), my = H + mr - (H - kt - 62);
+  c.save(); c.beginPath(); c.rect(dx0, kt, dw, H - kt); c.clip();
+  const mg = c.createRadialGradient(mx, my, mr*0.2, mx, my, mr); mg.addColorStop(0, '#fffaf0'); mg.addColorStop(.85, '#ffe9a0'); mg.addColorStop(1, '#f0c860');
+  c.shadowColor = MY; c.shadowBlur = 40; c.fillStyle = mg; c.beginPath(); c.arc(mx, my, mr, 0, Math.PI*2); c.fill(); c.shadowBlur = 0;
+  for (const [fx, fy, r] of [[-0.32, 26, 12], [0.26, 18, 9], [-0.06, 8, 7], [0.42, 4, 6]]) { ellC(c, mx + fx*GW, H - fy, r, r*.55, 'rgba(210,170,80,.35)'); ellC(c, mx + fx*GW + 1, H - fy - 1, r*.7, r*.35, 'rgba(255,255,255,.25)'); }
+  c.save(); c.translate(mx - GW*0.16, H - 24); c.rotate(.5); c.fillStyle = '#ff8a3a'; c.beginPath(); c.moveTo(-3, -9); c.lineTo(3, -9); c.lineTo(0, 10); c.closePath(); c.fill(); c.fillStyle = '#5ccf6a'; c.fillRect(-2, -14, 4, 5); c.restore();
+  ellC(c, mx + GW*0.17, H - 18, 8, 6, '#ffffff'); ellC(c, mx + GW*0.17, H - 24, 6, 4.5, '#ffd6e6');
+  c.restore();
+  for (let x = dx0 + 8; x < dx0 + dw - 4; x += 16) ellC(c, x, kt - 2, 8, 5, '#e9e2ff');
+  moonCache = { key, cv: cvs };
+  return cvs;
+}
+function drawBunny(c, x, y, s, body, mood, bow, blink){
+  c.save(); c.translate(x, y); c.scale(s, s);
+  for (const sd of [-1, 1]) { c.save(); c.translate(sd*9, -14); c.rotate(sd*(mood === 'shock' ? .45 : .15)); ellC(c, 0, -20, 7, 22, body); ellC(c, 0, -19, 3.5, 16, '#ffc2d4'); c.restore(); }
+  ellC(c, 0, 26, 24, 20, body); ellC(c, 0, 0, 23, 19, body);
+  c.strokeStyle = '#3a2a3a'; c.lineWidth = 2.2; c.lineCap = 'round';
+  if (mood === 'happy') { c.beginPath(); c.arc(-8, 1, 3.6, Math.PI*1.1, Math.PI*1.9); c.stroke(); c.beginPath(); c.arc(8, 1, 3.6, Math.PI*1.1, Math.PI*1.9); c.stroke(); }
+  else if (mood === 'shock') { ellC(c, -8, 0, 3.6, 4.4, '#2a1e2a'); ellC(c, 8, 0, 3.6, 4.4, '#2a1e2a'); ellC(c, -8, 0, 1.6, 2, '#fff'); ellC(c, 8, 0, 1.6, 2, '#fff'); }
+  else if (blink) { c.beginPath(); c.moveTo(-11, 1); c.lineTo(-5, 1); c.moveTo(5, 1); c.lineTo(11, 1); c.stroke(); }
+  else { ellC(c, -8, 0, 3, 3.6, '#2a1e2a'); ellC(c, 8, 0, 3, 3.6, '#2a1e2a'); ellC(c, -7, -1.2, 1, 1.2, '#fff'); ellC(c, 9, -1.2, 1, 1.2, '#fff'); }
+  ellC(c, 0, 6, 2.2, 1.6, '#ff8fa3'); c.lineWidth = 1.5;
+  if (mood === 'shock') { ellC(c, 0, 11, 2.6, 3.2, '#5a2a3a'); } else { c.beginPath(); c.moveTo(-3, 9); c.quadraticCurveTo(0, 12, 3, 9); c.stroke(); }
+  ellC(c, -14, 7, 4, 2.4, 'rgba(255,140,170,.5)'); ellC(c, 14, 7, 4, 2.4, 'rgba(255,140,170,.5)');
+  if (bow) { c.fillStyle = bow; c.beginPath(); c.moveTo(14, -16); c.lineTo(6, -22); c.lineTo(6, -10); c.closePath(); c.fill(); c.beginPath(); c.moveTo(14, -16); c.lineTo(22, -22); c.lineTo(22, -10); c.closePath(); c.fill(); ellC(c, 14, -16, 2.5, 2.5, bow); }
+  ellC(c, -10, 40, 8, 5, body); ellC(c, 10, 40, 8, 5, body);
+  c.restore();
+}
+// themed hit fx: crescent swoosh + popping stars + stardust ring
+function moonFx(f, cx, cy, lw, now){
+  const p = (now - f.t) / f.dur, fade = 1 - p, S2 = lw * f.sz, e = 1 - Math.pow(1 - p, 3);
+  const cg = g.createRadialGradient(cx, cy, 0, cx, cy, S2*(0.4 + 0.6*e)); cg.addColorStop(0, `rgba(255,250,225,${fade*.9})`); cg.addColorStop(.4, a2(MY, fade*.55)); cg.addColorStop(1, a2(MY, 0));
+  g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, S2*(0.4 + 0.6*e), 0, Math.PI*2); g.fill();
+  // crescent swoosh
+  const sw = Math.min(1, p * 3), a0 = Math.PI*1.05 + f.rot, a1 = a0 + Math.PI*0.9*(1 - Math.pow(1 - sw, 3)), rr2 = S2*0.75;
+  g.strokeStyle = a2(MY, fade); g.lineWidth = 5*fade + 1; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, rr2, a0, a1); g.stroke();
+  g.strokeStyle = `rgba(255,255,255,${fade})`; g.lineWidth = 2*fade + .5; g.beginPath(); g.arc(cx, cy, rr2, a0 + .1, a1); g.stroke();
+  // stardust ring
+  for (let i = 0; i < 12; i++) { const a = i*Math.PI/6 + f.rot, d = S2*(0.3 + 0.9*e); ellC(g, cx + Math.cos(a)*d, cy + Math.sin(a)*d*0.6, 1.6*fade + .4, 1.6*fade + .4, `rgba(255,248,220,${fade})`); }
+  // popping stars
+  const dt = (now - f.t) / 1000;
+  for (const st of f.stars) {
+    const x = cx + Math.cos(st.a)*st.v*dt, y = cy + Math.sin(st.a)*st.v*dt + 520*dt*dt, tw = 0.75 + 0.25*Math.sin(now/60 + st.ph);
+    g.save(); g.translate(x, y); g.rotate(dt*st.spin); star5(g, 0, 0, st.r*(0.5 + 0.5*fade)*tw, a2(st.c, fade)); g.restore();
+  }
+}
 function star4(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); for (let q = 0; q < 8; q++) { const r2 = q % 2 ? r*.22 : r; c.lineTo(x + Math.cos(q*Math.PI/4 - Math.PI/2)*r2, y + Math.sin(q*Math.PI/4 - Math.PI/2)*r2); } c.closePath(); c.fill(); }
 function path(x, y, w, h, s){ g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w, y); g.lineTo(x + w - s, y + h); g.lineTo(x, y + h); g.closePath(); }
 function cutPath(x, y, w, h, c){ g.beginPath(); g.moveTo(x + c, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x, y + h); g.lineTo(x, y + c); g.closePath(); }
@@ -1766,7 +1870,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(), now = performance.now();
-  const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : col;
+  const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
@@ -1801,7 +1905,7 @@ function loop(){
     g.globalAlpha = 1;
   }
   // side equalizers on the beat
-  if (!wing && !blade) for (let s = 0; s < 2; s++) {
+  if (!wing && !blade && !moon) for (let s = 0; s < 2; s++) {
     const ex = s ? x0 + GW + RW + 22 : x0 - RW - 32;
     for (let i = 0; i < 16; i++) { const v = (Math.sin(i*0.9 + t*7 + s)*0.5 + 0.5) * (0.35 + pulse*0.65); g.fillStyle = a2(col, i < 16*v ? .6 : .1); path(ex, jy - 16 - i*13, 10, 8, 3); g.fill(); }
   }
@@ -1809,7 +1913,11 @@ function loop(){
   // playfield
   const kh = Math.max(0, Math.min(KEYH - 16 - SH, H - kt - 30 - SH));
   const G = { k, lw, x0, jy, kt, top, RW, gc, kh };
-  if (blade) {
+  if (moon) {
+    g.drawImage(moonLayer(G), 0, 0, W, H);
+    const pg2 = g.createLinearGradient(0, jy, 0, jy - 110); pg2.addColorStop(0, a2(MY, .16 * pulse)); pg2.addColorStop(1, a2(MY, 0));
+    g.fillStyle = pg2; g.fillRect(x0, jy - 110, GW, 110);
+  } else if (blade) {
     g.drawImage(bladeLayer(G), 0, 0, W, H);
     // red neon slits inside the pillars, pulsing on the beat
     g.shadowColor = BR; g.shadowBlur = 10 + pulse*14; g.fillStyle = BR;
@@ -1859,6 +1967,7 @@ function loop(){
       const eg = g.createLinearGradient(0, jy, 0, jy - bh*0.6); eg.addColorStop(0, `rgba(255,255,255,${.7*a})`); eg.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = eg; g.fillRect(lx + 1, jy - bh*0.6, 2, bh*0.6); g.fillRect(lx + lw - 3, jy - bh*0.6, 2, bh*0.6);
       if (kt - jy > 4) { const gb = g.createLinearGradient(0, jy, 0, kt); gb.addColorStop(0, a2(gc, .55*a + .3*b)); gb.addColorStop(1, a2(gc, .15*a)); g.fillStyle = gb; g.fillRect(lx, jy, lw, kt - jy); }
+      if (moon) for (let q = 0; q < 3; q++) { const ph = ((now / 900) + q/3) % 1; star5(g, lx + lw*(0.3 + 0.2*q), jy - ph*bh*0.7, 3 + q, `rgba(255,240,190,${(1 - ph)*a})`); }
       g.globalCompositeOperation = 'source-over';
     }
     const ma = Math.max(0, 1 - (now - R.miss[i]) / 300);
@@ -1897,7 +2006,12 @@ function loop(){
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - ex, by - 4, GW + ex*2, th + 8);
     const jg = g.createLinearGradient(0, by, 0, by + th);
     const jc = gc;
-    if (blade) {
+    if (moon) {
+      g.shadowColor = MY; g.shadowBlur = 12 + pulse*10; g.fillStyle = MY; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
+      const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.6)'); sh2.addColorStop(.4, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(160,110,20,.35)');
+      g.fillStyle = sh2; g.fillRect(x0, by, GW, th);
+      for (let i = 1; i < k; i++) star5(g, x0 + i*lw, jy, 6 + pulse*2, '#fff6d0');
+    } else if (blade) {
       const hg2 = g.createLinearGradient(x0, 0, x0 + GW, 0); hg2.addColorStop(0, '#8a0718'); hg2.addColorStop(.5, BR); hg2.addColorStop(1, '#8a0718');
       g.shadowColor = BR; g.shadowBlur = 14 + pulse*12; g.fillStyle = hg2; g.fillRect(x0, by, GW, th); g.shadowBlur = 0;
       const sh2 = g.createLinearGradient(0, by, 0, by + th); sh2.addColorStop(0, 'rgba(255,255,255,.5)'); sh2.addColorStop(.35, 'rgba(255,255,255,.05)'); sh2.addColorStop(1, 'rgba(0,0,0,.45)');
@@ -1927,7 +2041,7 @@ function loop(){
     const n = R.notes[i], y = jy - (n.t - t) * pps;
     if (y < -H) break;
     if (n.j === 'MISS' && n.h === 0) continue;
-    const white = WHITE_LANE[k][n.l], nc = wing ? (n.wc || (n.wc = Math.random() < .5 ? WP : WC)) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
+    const white = WHITE_LANE[k][n.l], nc = wing ? (n.wc || (n.wc = Math.random() < .5 ? WP : WC)) : moon ? (n.wc || (n.wc = Math.random() < .5 ? MY : ML)) : white ? '#eef1ff' : blade ? BR : col, x = x0 + n.l*lw + 4, w = lw - 8;
     if (n.h > 0) {
       // long note = one solid bar from head to tail
       // missed (head not hit, or released too early): keep falling, greyed out, instead of vanishing
@@ -1936,13 +2050,14 @@ function loop(){
       const ty = jy - (n.t + n.h - t) * pps, by0 = ty - nh/2, by1 = (n.hold && !dead ? jy : y) + nh/2;
       if (dead) {
         if (ty - nh/2 > jy + 14) continue;
-        const bx = metal || wing || blade ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+        const bx = metal || wing || blade || moon ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade || moon ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
         const dg = g.createLinearGradient(bx, 0, bx + bw, 0); dg.addColorStop(0, '#2a2c33'); dg.addColorStop(.5, '#6a6e7a'); dg.addColorStop(1, '#2a2c33');
         g.globalAlpha = .55; g.fillStyle = dg; g.fillRect(bx, by0, bw, bh); g.globalAlpha = 1;
         continue;
       }
       if (by1 < top || by0 > H + 20) continue;
-      const bx = metal || wing || blade ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+      const bx = metal || wing || blade || moon ? x0 + n.l*lw + 2 : x, bw = metal || wing || blade || moon ? lw - 4 : w, bh = Math.max(nh, by1 - by0);
+      if (moon) { const mg2 = g.createLinearGradient(bx, 0, bx + bw, 0); mg2.addColorStop(0, mixC(nc, '#000000', .2)); mg2.addColorStop(.5, mixC(nc, '#ffffff', .35)); mg2.addColorStop(1, mixC(nc, '#000000', .2)); g.globalAlpha = n.hold ? 1 : .9; g.fillStyle = mg2; g.beginPath(); g.roundRect(bx + 1, by0, bw - 2, bh, 9); g.fill(); g.globalAlpha = 1; continue; }
       g.fillStyle = a2(nc, n.hold ? .3 : .2); g.fillRect(bx - 3, by0 - 3, bw + 6, bh + 6);
       const hg = g.createLinearGradient(bx, 0, bx + bw, 0);
       hg.addColorStop(0, mixC(nc, '#000000', .35)); hg.addColorStop(.25, nc); hg.addColorStop(.5, mixC(nc, '#ffffff', .35)); hg.addColorStop(.75, nc); hg.addColorStop(1, mixC(nc, '#000000', .35));
@@ -1954,7 +2069,12 @@ function loop(){
     }
     if (n.j) continue;
     if (y > H + 20) continue;
-    if (metal || wing || blade) {
+    if (moon) {
+      const bx = x0 + n.l*lw + 3, bw = lw - 6, bh = nh - 2, by = y - bh/2, rr3 = Math.min(10, bh/2);
+      const ng2 = g.createLinearGradient(0, by, 0, by + bh); ng2.addColorStop(0, mixC(nc, '#ffffff', .55)); ng2.addColorStop(.45, nc); ng2.addColorStop(1, mixC(nc, '#000000', .25));
+      g.shadowColor = nc; g.shadowBlur = 8; g.fillStyle = ng2; g.beginPath(); g.roundRect(bx, by, bw, bh, rr3); g.fill(); g.shadowBlur = 0;
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.roundRect(bx + 6, by + 3, bw - 12, Math.max(2, bh*0.18), 2); g.fill();
+    } else if (metal || wing || blade) {
       const bx = x0 + n.l*lw + 2, bw = lw - 4, bh = nh - 2, by = y - bh/2;
       g.fillStyle = a2(nc, .22); g.fillRect(bx - 2, by - 3, bw + 4, bh + 6);
       const ng = g.createLinearGradient(0, by, 0, by + bh); ng.addColorStop(0, '#ffffff'); ng.addColorStop(.3, nc); ng.addColorStop(1, mixC(nc, '#000000', .35));
@@ -1978,6 +2098,27 @@ function loop(){
       if (p && kh > 22) { const sr = Math.min(kh, lw) * .32 * (1 + Math.max(0, 1 - (now - R.flash[i]) / 160) * .5), sx2 = cx, sy2 = cy; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(sx2, sy2); g.rotate(now / 900); g.shadowColor = gc; g.shadowBlur = 16; g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? sr*.18 : sr; g.lineTo(Math.cos(q*Math.PI/4)*rr, Math.sin(q*Math.PI/4)*rr); } g.closePath(); g.fill(); g.restore(); g.shadowBlur = 0; }
       else if (kh > 22) { g.fillStyle = p ? R.ink : 'rgba(255,255,255,.72)'; g.font = FONT(kh > 46 ? 18 : 13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(keyName(KEYMAP[k][i]), cx, cy + 1); }
     }
+  } else if (moon) {
+    const ky = kt + 10, kh2 = Math.max(26, Math.min(48, (H - kt) * 0.3));
+    for (let i = 0; i < k; i++) {
+      const p = R.press[i], x = x0 + i*lw + 4, w = lw - 8, fl = Math.max(0, 1 - (now - R.flash[i]) / 160);
+      const kg = g.createLinearGradient(0, ky, 0, ky + kh2);
+      if (p) { kg.addColorStop(0, '#fff3c0'); kg.addColorStop(1, MG); g.shadowColor = MY; g.shadowBlur = 18; } else { kg.addColorStop(0, '#8a6fe0'); kg.addColorStop(1, '#5a3fa0'); }
+      g.fillStyle = kg; g.beginPath(); g.roundRect(x, ky, w, kh2, 10); g.fill(); g.shadowBlur = 0;
+      g.strokeStyle = p ? '#ffffff' : 'rgba(255,216,107,.75)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x + .75, ky + .75, w - 1.5, kh2 - 1.5, 10); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.roundRect(x + 6, ky + 3, w - 12, 4, 2); g.fill();
+      star5(g, x + w/2, ky + kh2/2 + 1, Math.min(10, kh2*0.26) * (1 + fl*.4), p ? '#ffffff' : MY);
+    }
+    // bunnies: bob on the beat, blink, react to judgements
+    const bt2 = t > 0 ? bt : now / 500;
+    const lj = R.lj, sinceJ = lj ? now - lj.t : 1e9, shock = lj && lj.j === 'MISS' && sinceJ < 450, happy = !shock && (R.pstreak || 0) >= 8;
+    const jump = R.mile && now - R.mile.t < 600 ? Math.sin((now - R.mile.t) / 600 * Math.PI) : 0;
+    const area = H - (ky + kh2), sc = Math.max(0.55, Math.min(1.15, area / 105, lw / 70)), baseY = H - 46*sc;
+    [[0.18, '#ffffff', '#ff8fb0', 0], [0.5, '#f5d9c4', MG, 1.3], [0.82, '#d9d4e8', '#8fd0ff', 2.6]].forEach(([fx, body, bow, ph], i) => {
+      const bob = Math.abs(Math.sin((bt2 + ph*0.12) * Math.PI)) * 5 * sc, blink = ((now / 1000 + ph) % 3.7) < 0.12;
+      const hop = jump * (18 + i*4) * sc + (happy ? Math.abs(Math.sin(now/140 + ph)) * 4 * sc : 0);
+      drawBunny(g, x0 + GW*fx, baseY - bob - hop + (shock ? 3 : 0), sc * (i === 1 ? 1.08 : 1), body, shock ? 'shock' : happy ? 'happy' : 'idle', bow, blink);
+    });
   } else if (blade) {
     const ky = kt + 8, kh2 = Math.min(KEYH - 14, H - ky - 12);
     for (let i = 0; i < k; i++) {
@@ -2023,6 +2164,7 @@ function loop(){
   g.globalCompositeOperation = 'lighter';
   for (const f of R.fx) {
     if (f.blade) { bladeFx(f, x0 + f.l*lw + lw/2, jy, lw, now); continue; }
+    if (f.moon) { moonFx(f, x0 + f.l*lw + lw/2, jy, lw, now); continue; }
     const p = (now - f.t) / f.dur, cx = x0 + f.l*lw + lw/2, cy = jy, e = 1 - Math.pow(1 - p, 3), S2 = lw * f.sz, fade = 1 - p;
     if (p < .35) { g.fillStyle = `rgba(255,255,255,${(1 - p/.35) * .7})`; g.fillRect(x0 + f.l*lw + 2, cy - nhJ*0.5, lw - 4, nhJ); }
     const cr = S2 * (0.45 + 0.75*e), cg = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
