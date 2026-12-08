@@ -303,7 +303,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 </section>
 
 <style>
-#game{background:var(--bg)}
+#game{background:var(--bg)}#game.fadeout{animation:gfade 1.4s ease-in forwards}@keyframes gfade{to{opacity:0}}#result.on{animation:rfade .7s ease-out both}@keyframes rfade{from{opacity:0}to{opacity:1}}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .4s}
 .gctl.r{left:auto;right:clamp(12px,2.5vw,32px)}
@@ -2170,7 +2170,7 @@ async function startGame(){
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
-    show('game'); resize(); syncSet(); startVideo(cur);
+    $('game').classList.remove('fadeout'); show('game'); resize(); syncSet(); startVideo(cur);
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); gain.gain.value = S.mv / 100;
     src.connect(gain); gain.connect(actx.destination);
@@ -3018,12 +3018,12 @@ function loop(ts){
   // end only after the last note (incl. long-note tails) had its full judge window, even if the audio stops first
   if (R.lastEnd == null) R.lastEnd = R.notes.reduce((m, n) => Math.max(m, n.t + (n.h || 0)), 0);
   const endT = Math.max(R.buf ? R.buf.duration : R.song.duration || 0, R.lastEnd);
-  if (!R.ended && ((R.done >= R.total && t > R.lastEnd + 1.5) || t > endT + 1.5)) finish();
+  if (!R.ended && !R.finishing && ((R.done >= R.total && t > Math.min(R.lastEnd + 4, Math.max(R.lastEnd + 2, (R.buf ? R.buf.duration : 0) - 0.5))) || t > endT + 1.5)) beginFinish();
 }
 
 /* ---------- pause ---------- */
 function togglePause(){
-  if (!R || R.ended || R.resuming) return;
+  if (!R || R.ended || R.resuming || R.finishing) return;
   if (!R.paused) {
     R.paused = true; actx.suspend();
     for (let l = 0; l < R.keys; l++) R.press[l] = false;
@@ -3040,6 +3040,12 @@ $('pResume').onclick = togglePause;
 $('pRetry').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); startGame(); };
 $('pQuit').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); show('select'); renderAll(); };
 
+function beginFinish(){
+  R.finishing = true; const run = R;
+  if (R.gain) { const t0 = actx.currentTime; R.gain.gain.cancelScheduledValues(t0); R.gain.gain.setValueAtTime(R.gain.gain.value, t0); R.gain.gain.linearRampToValueAtTime(0.0001, t0 + 1.4); }
+  $('game').classList.add('fadeout');
+  setTimeout(() => { if (R === run && curScreen() === 'game' && !R.ended) finish(); }, 1500);
+}
 function failRun(){
   if (R.failed) return;
   R.failed = true; R.ended = true; R.failT = performance.now();
@@ -3084,7 +3090,7 @@ function finish(){
   $('rApply').hidden = !(offs.length >= 20 && Math.abs(avg) >= 0.012);
   $('rApply').textContent = `싱크 ${nv > 0 ? '+' : ''}${nv}ms 적용`;
   setTimeout(() => {
-    show('result'); if (document.activeElement) document.activeElement.blur();
+    $('game').classList.remove('fadeout'); show('result'); if (document.activeElement) document.activeElement.blur();
     requestAnimationFrame(() => { for (const i of $('rJudge').querySelectorAll('i')) i.style.width = i.dataset.w + '%'; });
     const t0 = performance.now();
     const roll = () => { const p = Math.min(1, (performance.now() - t0) / 900), e = 1 - Math.pow(1-p, 3); $('rScore').textContent = score7(score*e); if (p < 1) requestAnimationFrame(roll); };
