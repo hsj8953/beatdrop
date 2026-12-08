@@ -363,6 +363,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .sl .h{display:flex;justify-content:space-between;align-items:baseline}
 .sl label{font-size:14px;font-weight:500}
 .sl b{font:700 18px "Chakra Petch",sans-serif;color:var(--song)}
+.slr{display:flex;align-items:center;gap:8px}.slr .rr{flex:1;min-width:0}.slr .stp{flex:none;width:30px;height:26px;display:grid;place-items:center;background:rgb(238 241 255/.08);font:700 17px/1 "Chakra Petch",sans-serif;color:#eef1ff;border-radius:3px;transition:background .12s}.slr .stp:hover{background:rgb(238 241 255/.18)}.slr .stp:active{background:var(--song);color:var(--ink)}
 .rr{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
 .rr::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--song) var(--fill,50%),rgb(255 255 255/.1) var(--fill,50%));clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
 .rr::-moz-range-track{height:6px;background:rgb(255 255 255/.1)}
@@ -579,8 +580,8 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .rr2{display:flex;flex-direction:column;gap:16px}
 .rp>div{display:flex;flex-direction:column;gap:12px;padding:20px}
 .jl{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
-.jl li{display:grid;grid-template-columns:84px 1fr 48px;align-items:center;gap:12px}
-.jl li>span:first-child{font:700 14px "Chakra Petch",sans-serif;letter-spacing:.06em}
+.jl li{display:grid;grid-template-columns:112px 1fr 48px;align-items:center;gap:12px}
+.jl li>span:first-child{font:700 14px "Chakra Petch",sans-serif;letter-spacing:.04em;white-space:nowrap}
 .jl .m{height:10px;background:rgb(238 241 255/.07)}
 .jl .m i{display:block;height:100%;width:0;transition:width .9s cubic-bezier(.2,1,.3,1)}
 .jl li>span:last-child{text-align:right;font:700 18px "Chakra Petch",sans-serif}
@@ -611,7 +612,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
     <div class="rr2">
       <div class="pan rp cut"><div class="cut"><p class="lbl">판정</p><ul class="jl" id="rJudge"></ul></div></div>
       <div class="st2"><div class="pan rp cut"><div class="cut"><small>정확도</small><b id="rAcc" style="color:var(--song)"></b></div></div><div class="pan rp cut"><div class="cut"><small>최대 콤보</small><b id="rMax"></b></div></div></div>
-      <div class="pan rp cut"><div class="cut"><div class="hh"><p class="lbl">타이밍 분포</p><span id="rSum"></span></div><div class="hist" id="hist" role="img" aria-label="타이밍 분포"></div><div class="hx"><span>-135ms 빠름</span><span>0</span><span>느림 +135ms</span></div><p class="tip" id="rTip"></p></div></div>
+      <div class="pan rp cut"><div class="cut"><div class="hh"><p class="lbl">타이밍 분포</p><span id="rSum"></span></div><div class="hist" id="hist" role="img" aria-label="타이밍 분포"></div><div class="hx"><span>-180ms 빠름</span><span>0</span><span>느림 +180ms</span></div><p class="tip" id="rTip"></p></div></div>
       <div class="racts"><button class="mbtn cut" id="rRetry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button><button class="mbtn cut" id="rApply" hidden>추천 싱크 적용</button><button class="mbtn pri cut glow" id="rBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12M3 12h9M3 18h7"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>곡 선택으로</button></div>
     </div>
   </div>
@@ -645,9 +646,14 @@ const META = {
 };
 const meta = id => META[id] || META.mine;
 const WHITE_LANE = { 4: [1,0,0,1], 5: [1,0,1,0,1], 6: [1,0,1,1,0,1], 7: [1,0,1,0,1,0,1] };
-const WIN = { P: .045, G: .09, D: .135 };
-const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
-const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
+const WIN = { P: .04167, G: .0897, D: .18 };
+// DJMAX-style MAX % judgement: upper edge (seconds) for 100, 90, 80 … 10; up to WIN.D is MAX 1%, anything later is BREAK
+const PCT_EDGE = [.04167, .060, .078, .0897, .1014, .1131, .1248, .1365, .1482, .160];
+const pctOf = a => { for (let i = 0; i < PCT_EDGE.length; i++) if (a <= PCT_EDGE[i]) return 100 - i * 10; return a <= WIN.D ? 1 : 0; };
+const bucketOf = pct => pct >= 100 ? 'PERFECT' : pct >= 70 ? 'GREAT' : pct >= 10 ? 'GOOD' : pct >= 1 ? 'BAD' : 'MISS';
+const JNAME = { PERFECT: 'PERFECT', GREAT: 'GREAT', GOOD: 'GOOD', BAD: 'BAD', MISS: 'MISS' };
+const JW = { PERFECT: 1, GREAT: .8, GOOD: .35, BAD: .01, MISS: 0 };
+const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : j === 'BAD' ? '#ff9a4a' : '#ff5a6e';
 const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
 const DIFFS = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
@@ -729,7 +735,7 @@ async function toggleFS(){
     try { if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch (e) {}
   } catch (e) { gToast(FS_HELP); }
 }
-for (const b of document.querySelectorAll('.fsBtn')) { b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); toggleFS(); }); }
+for (const b of document.querySelectorAll('.fsBtn')) { b.tabIndex = -1; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }); b.addEventListener('click', e => { e.stopPropagation(); if (e.detail === 0) return; toggleFS(); b.blur(); }); }
 // leaving fullscreen in the middle of a song (e.g. Esc on browsers without keyboard lock) pauses instead of playing on
 const fsLeftPause = () => { if (!fsEl() && R && R.src && !R.paused && !R.ended && !R.resuming && curScreen() === 'game' && !topOv()) togglePause(); };
 document.addEventListener('fullscreenchange', () => { fsSync(); fsLeftPause(); if (!fsEl()) try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} if (R && R.keys) requestAnimationFrame(resize); });
@@ -949,6 +955,17 @@ function syncSet(){
 const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k === 'gear' ? 'gear2' : k, v); syncSet(); };
 $('btnSet').onclick = () => { syncSet(); push('ovSet'); };
 $('mBack').onclick = () => pop();
+// every slider gets − / + buttons (hold to repeat); they move one step and fire the same input/change events
+for (const inp of document.querySelectorAll('input.rr[type=range]')) {
+  const wrap = document.createElement('div'); wrap.className = 'slr'; inp.parentNode.insertBefore(wrap, inp);
+  const mk = (d, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'stp'; b.textContent = txt; b.setAttribute('aria-label', (d < 0 ? '줄이기' : '늘리기')); b.tabIndex = -1;
+    const step = () => { const st = +inp.step || 1, v = clamp(Math.round((+inp.value + d * st) / st) * st, +inp.min, +inp.max); if (v === +inp.value) return; inp.value = +v.toFixed(4); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); };
+    let hold = 0, rep = 0; const stop = () => { clearTimeout(hold); clearInterval(rep); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); step(); hold = setTimeout(() => { rep = setInterval(step, 70); }, 380); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    return b; };
+  wrap.append(mk(-1, '−'), inp, mk(1, '+'));
+}
 for (const ov of ['ovMenu', 'ovPause']) $(ov).addEventListener('pointermove', e => { const b = e.target.closest('.bs button'); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); });
 $('mSet').onclick = () => { pop(); syncSet(); push('ovSet'); };
 $('mTitle').onclick = () => { pop(); show('title'); };
@@ -2060,7 +2077,7 @@ async function startGame(){
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
-      cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
+      cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
@@ -2080,13 +2097,14 @@ function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.d
 const songTime = atMs => clockNow(atMs) - R.t0 - lat() - S.offset/1000;
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
-function addJudge(j, lane, dt){
+function addJudge(j, lane, dt, pct){
   if (R.failed) return;
-  R.cnt[j]++; R.done++; R.wsum += JW[j];
+  if (pct == null) pct = j === 'PERFECT' ? 100 : j === 'GREAT' ? 80 : j === 'GOOD' ? 30 : j === 'BAD' ? 1 : 0;
+  R.cnt[j]++; R.done++; R.wsum += pct / 100;
   const now = performance.now();
   if (R.mode === 'normal') {
     const tail = lane == null && j === 'MISS';
-    R.hp = clamp(R.hp + (j === 'PERFECT' ? 0.6 : j === 'GREAT' ? 0.3 : j === 'GOOD' ? 0 : -(tail ? HP_MISS[R.diff] / 2 : HP_MISS[R.diff])), 0, 100);
+    R.hp = clamp(R.hp + (j === 'PERFECT' ? 0.6 : j === 'GREAT' ? 0.3 : (j === 'GOOD' || j === 'BAD') ? 0 : -(tail ? HP_MISS[R.diff] / 2 : HP_MISS[R.diff])), 0, 100);
     if (R.hp <= 0) failRun();
   }
   R.lj = { j, t: now }; R.pstreak = j === 'PERFECT' ? (R.pstreak || 0) + 1 : 0;
@@ -2097,7 +2115,7 @@ function addJudge(j, lane, dt){
     R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); R.comboT = now;
     if (R.combo % 100 === 0) R.mile = { n: R.combo, t: now };
   }
-  R.judge = { j, t: now, dt };
+  R.judge = { j, t: now, dt, pct };
   if (j !== 'MISS' && lane != null) {
     const isBlade = S.gear === 'blade', isMoon = S.gear === 'moon', c = isBlade && j === 'PERFECT' ? BR : JCOL(j);
     const lvl = j === 'PERFECT' ? 3 : j === 'GREAT' ? 2 : 1, acc = isBlade ? '#ffffff' : '#ff4fd8', rays = [];
@@ -2108,8 +2126,8 @@ function addJudge(j, lane, dt){
   }
 }
 function judgeNote(n, dt){
-  const a = Math.abs(dt), j = a <= WIN.P ? 'PERFECT' : a <= WIN.G ? 'GREAT' : 'GOOD';
-  n.j = j; R.offs.push(dt); addJudge(j, n.l, dt);
+  const pct = Math.max(1, pctOf(Math.abs(dt))), j = bucketOf(pct);
+  n.j = j; n.pct = pct; R.offs.push(dt); addJudge(j, n.l, dt, pct);
   if (n.h > 0) { n.hold = true; R.holding[n.l] = n; }
 }
 const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
@@ -2128,8 +2146,9 @@ function release(lane, ts){
   const n = R.holding[lane];
   if (n && !R.paused) {
     R.holding[lane] = null; n.hold = false;
-    n.tailJ = (n.t + n.h - (songTime() - lagOf(ts))) <= 0.12 ? 'PERFECT' : 'MISS';
-    addJudge(n.tailJ, lane, 0);
+    const ok = (n.t + n.h - (songTime() - lagOf(ts))) <= PCT_EDGE[9];
+    n.tailJ = ok ? n.j : 'MISS';
+    addJudge(n.tailJ, lane, 0, ok ? n.pct : 0);
   }
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 700); }
@@ -2505,7 +2524,7 @@ function loop(ts){
     const n = R.notes[i]; if (n.t > t) break;
     if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
   }
-  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && t >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = 'PERFECT'; addJudge('PERFECT', l, 0); } }
+  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && t >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; addJudge(n.j, l, 0, n.pct); } }
   while (R.ptr < R.notes.length) { const n = R.notes[R.ptr]; if (n.j && (n.h === 0 || n.tailJ) && n.t + n.h < t - 0.3) R.ptr++; else break; }
 
   g.setTransform(DPR,0,0,DPR,0,0);
@@ -2855,8 +2874,8 @@ function loop(ts){
     const p = (now - R.judge.t)/520, s = 1.35 - 0.35*backOut(Math.min(1, (now - R.judge.t)/120)), jc = JCOL(R.judge.j);
     g.globalAlpha = (p < .7 ? 1 : 1 - (p - .7)/.3) * .95;
     g.save(); g.translate(midX, jdY); g.scale(s, s); g.font = FONT(GW < 300 ? 24 : 30, true);
-    g.shadowColor = jc; g.shadowBlur = 14; g.fillStyle = jc; g.fillText(R.judge.j.split('').join(String.fromCharCode(8202)), 0, 0); g.shadowBlur = 0; g.restore();
-    if ((R.judge.j === 'GREAT' || R.judge.j === 'GOOD') && Math.abs(R.judge.dt) > 0.02) { g.font = FONT(12); g.fillStyle = R.judge.dt < 0 ? '#7fd8ff' : '#ffa45c'; g.fillText(R.judge.dt < 0 ? 'FAST' : 'SLOW', midX, jdY + 16); }
+    g.shadowColor = jc; g.shadowBlur = 14; g.fillStyle = jc; g.fillText((R.judge.j === 'GREAT' || R.judge.j === 'GOOD' ? `${R.judge.j} ${R.judge.pct}%` : R.judge.j).split('').join(String.fromCharCode(8202)), 0, 0); g.shadowBlur = 0; g.restore();
+    if (R.judge.j !== 'PERFECT' && R.judge.j !== 'MISS' && Math.abs(R.judge.dt) > 0.02) { g.font = FONT(12); g.fillStyle = R.judge.dt < 0 ? '#7fd8ff' : '#ffa45c'; g.fillText(R.judge.dt < 0 ? 'FAST' : 'SLOW', midX, jdY + 16); }
     g.globalAlpha = 1;
   }
   if (R.combo >= 2) {
@@ -2945,14 +2964,14 @@ function finish(){
   else if (!prev || score > prev.score) { store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS, fp }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
-  $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${j}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
+  $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${JNAME[j]}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
   const offs = R.offs, avg = offs.length ? offs.reduce((a,b) => a+b, 0) / offs.length : 0;
   const fast = offs.filter(d => d < 0).length, slow = offs.length - fast;
   $('rSum').textContent = offs.length ? `평균 ${avg >= 0 ? '+' : ''}${(avg*1000).toFixed(1)}ms · 빠름 ${Math.round(fast/offs.length*100)}% / 느림 ${Math.round(slow/offs.length*100)}%` : '';
   const bins = 27, cnt = new Array(bins).fill(0);
-  for (const o of offs) cnt[clamp(Math.floor((o + 0.135) / 0.27 * bins), 0, bins-1)]++;
+  for (const o of offs) cnt[clamp(Math.floor((o + WIN.D) / (2 * WIN.D) * bins), 0, bins-1)]++;
   const mx = Math.max(1, ...cnt);
-  $('hist').innerHTML = cnt.map((c, i) => { const a = Math.abs((i + .5)/bins*.27 - .135), cl = a <= WIN.P ? 'var(--song)' : a <= WIN.G ? 'rgb(159 232 112/.7)' : 'rgb(245 215 110/.6)'; return `<i style="height:${Math.max(c/mx*100, 3)}%;background:${cl}"></i>`; }).join('');
+  $('hist').innerHTML = cnt.map((c, i) => { const a = Math.abs((i + .5)/bins*2*WIN.D - WIN.D), cl = a <= WIN.P ? 'var(--song)' : a <= WIN.G ? 'rgb(159 232 112/.7)' : 'rgb(245 215 110/.6)'; return `<i style="height:${Math.max(c/mx*100, 3)}%;background:${cl}"></i>`; }).join('');
   lastAvg = Math.round(avg*1000/5)*5;
   let tip = '';
   if (offs.length < 20) tip = '판정 데이터가 적어서 분석은 참고만 해요.';
