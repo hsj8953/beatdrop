@@ -829,7 +829,7 @@ let lastCenter = '';
 /* ---------- song preview on the select screen (highlight loop, fades in/out) ---------- */
 const PV = { el: new Audio(), id: null, timer: 0, fade: 0, seg: null, looping: false, url: {} };
 PV.el.preload = 'auto';
-const pvVol = () => S.mv / 100 * 0.8;
+const pvVol = () => clamp(S.mv / 100 * 0.6 * dbToLin(songGainDb(PV.song)), 0, 1);
 function pvFade(to, ms, done){
   cancelAnimationFrame(PV.fade); const a = PV.el, from = a.volume, t0 = performance.now();
   const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); a.volume = clamp(from + (to - from) * p, 0, 1); if (p < 1) PV.fade = requestAnimationFrame(tick); else done && done(); };
@@ -845,7 +845,7 @@ function pvLoad(src){ return new Promise((res, rej) => { const a = PV.el; a.onca
 function pvPlay(song){
   if (!song) return pvStop();
   if (PV.id === song.id) return;
-  PV.id = song.id; PV.seg = null; clearTimeout(PV.timer);
+  PV.id = song.id; PV.song = song; PV.seg = null; clearTimeout(PV.timer);
   if (!PV.el.paused) pvFade(0, 150);
   PV.timer = setTimeout(async () => {
     const live = () => PV.id === song.id && curScreen() === 'select';
@@ -957,7 +957,7 @@ function syncSet(){
   document.querySelector('.gctl').classList.toggle('r', S.gpos === 'left');
   $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
-  if (R && R.gain) R.gain.gain.value = S.mv / 100;
+  if (R && R.gain) R.gain.gain.value = S.mv / 100 * (R.norm || 1);
   if (PV.id && !PV.looping) { cancelAnimationFrame(PV.fade); PV.el.volume = pvVol(); }
   renderKB();
 }
@@ -1087,6 +1087,30 @@ function playBuf(type, vol){
 function hitSound(){ if (S.hs !== 'off' && S.hv > 0) playBuf(S.hs, S.hv / 100 * 0.8); }
 function uiTick(){ if (actx) playBuf('ui', 0.25); }
 function loadUI(t, h, m){ $('ldT').textContent = t; $('ldH').textContent = h; $('ldM').textContent = m; }
+/* ---------- loudness normalisation: every song is played back at about the same perceived volume ---------- */
+const LUFS_TARGET = -14, GAIN_MIN = -12, GAIN_MAX = 6;
+const gainCache = Object.assign({}, store.get('gainDb', null) || {});
+async function measureLoudness(buf){
+  const sr = buf.sampleRate, len = buf.length, ch = Math.min(2, buf.numberOfChannels);
+  const oc = new OfflineAudioContext(ch, len, sr), src = oc.createBufferSource(); src.buffer = buf;
+  const shelf = oc.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 1681; shelf.gain.value = 4;
+  const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
+  src.connect(shelf); shelf.connect(hp); hp.connect(oc.destination); src.start();
+  const out = await oc.startRendering(), data = [...Array(ch)].map((_, i) => out.getChannelData(i));
+  const blk = Math.round(sr * 0.4), hop = Math.round(sr * 0.1), ms = [];
+  for (let st = 0; st + blk <= len; st += hop) { let sum = 0; for (const d of data) { for (let i = st; i < st + blk; i += 2) sum += d[i] * d[i]; } ms.push(sum / (blk / 2)); }
+  const L = m => -0.691 + 10 * Math.log10(m || 1e-12);
+  let g = ms.filter(m => L(m) > -70); if (!g.length) return null;
+  const rel = L(g.reduce((a, b) => a + b, 0) / g.length) - 10; g = g.filter(m => L(m) > rel);
+  return L(g.reduce((a, b) => a + b, 0) / g.length);
+}
+const gainFromLufs = l => l == null ? 0 : Math.round(clamp(LUFS_TARGET - l, GAIN_MIN, GAIN_MAX) * 10) / 10;
+const songGainDb = song => song ? (song.gainDb != null ? song.gainDb : gainCache[song.id]) : null;
+async function ensureGain(song, buf){
+  if (!song || songGainDb(song) != null || !buf) return;
+  try { gainCache[song.id] = gainFromLufs(await measureLoudness(buf)); store.set('gainDb', gainCache); } catch (e) { /* leave unnormalised */ }
+}
+const dbToLin = db => Math.pow(10, (db || 0) / 20);
 async function fetchBuf(song){
   if (bufCache[song.id]) return bufCache[song.id];
   push('ovLoad'); loadUI('LOADING', '불러오는 중', '음원을 내려받고 있어요'); $('ldBar').style.width = '0';
@@ -1293,7 +1317,7 @@ async function cloudLoad(){
       for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
       META[id] = { jacket: v.thumbPath || null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
       return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
-        audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, audioParts: v.audioParts || 0, thumbPath: v.thumbPath || null,
+        audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, audioParts: v.audioParts || 0, gainDb: v.gainDb ?? null, thumbPath: v.thumbPath || null,
         video: v.videoPath || null, videoPath: v.videoPath || null, videoParts: v.videoParts || 0, videoName: v.videoName || '', createdAt: v.createdAt || 0 };
     }));
     list.sort((a, b) => a.createdAt - b.createdAt);
@@ -1358,7 +1382,7 @@ async function cloudSave(song, up){
   const m = META[song.id] || {};
   const chartDoc = K => Object.fromEntries(DIFFS.map(d => [d, song.charts[K][d] ? JSON.stringify(song.charts[K][d]) : null]));
   await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src,
-    audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, audioParts: song.audioParts || 0, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoParts: song.videoParts || 0, videoName: song.videoName || '',
+    audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, audioParts: song.audioParts || 0, gainDb: song.gainDb ?? null, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoParts: song.videoParts || 0, videoName: song.videoName || '',
     color: m.song || '#9aa4ff', createdAt: song.createdAt || Date.now(), updatedAt: Date.now() });
   for (const K of KS) await F.setDoc(F.doc(db, 'songs', song.id, 'charts', String(K)), chartDoc(K));
   song.cloud = true; song.file = song.file && song.file.startsWith('blob:') ? song.file : song.audioPath; song.createdAt = song.createdAt || Date.now();
@@ -2131,7 +2155,7 @@ $('addGo').onclick = async () => {
     const charts = emptyK(), src = emptyK();
     for (const K of KS) for (const d of DIFFS) if (ADD.slots[K][d]) { charts[K][d] = ADD.slots[K][d].notes; src[K][d] = 'file'; }
     let autoR = null;
-    if (auto && nFilled < KS.length * 4) {
+    if (auto && nFilled < KS.length * DIFFS.length) {
       autoR = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(10 + p * 85) + '%'; $('ldM').textContent = (nFilled ? '빈 칸 자동 채보: ' : '') + msg; });
       for (const K of KS) for (const d of DIFFS) if (!charts[K][d] && autoR.charts[K]) { charts[K][d] = autoR.charts[K][d]; src[K][d] = 'auto'; }
     }
@@ -2146,7 +2170,8 @@ $('addGo').onclick = async () => {
     if (!editing) { const srcName = ADD.audio ? ADD.audio.name + ADD.audio.size : ADD.oszAudio.name + ADD.oszAudio.bytes.length; let hsh = 0; for (const ch of srcName + all.map(p => p.name).join() + Date.now()) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0; id = 'add-' + hsh.toString(36); }
     const oldMeta = META[id];
     bufCache[id] = buf;
-    const song = { id, custom: true, title: $('aTitle').value.trim() || audioName.replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src,
+    $('ldM').textContent = '음량 분석 중'; let gainDb = 0; try { gainDb = gainFromLufs(await measureLoudness(buf)); } catch (e) {}
+    const song = { id, custom: true, gainDb, title: $('aTitle').value.trim() || audioName.replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src,
       audioName, autoFill: auto, slotsRaw: Object.fromEntries(KS.map(k => [k, { ...ADD.slots[k] }])) };
     const prev = songs.find(x => x.id === id);
     if (upVideo) { song.video = URL.createObjectURL(upVideo.file); song.videoName = upVideo.name; }
@@ -2200,6 +2225,7 @@ async function startGame(){
   try {
     const buf = await fetchBuf(cur);
     const bgImg = await blurredJacket(cur.id);
+    await ensureGain(cur, buf);
     if (S.bgv && cur.videoParts && !String(cur.video).startsWith('blob:')) {
       if (topOv() !== 'ovLoad') push('ovLoad');
       loadUI('LOADING', '불러오는 중', '배경 영상을 내려받고 있어요'); $('ldBar').style.width = '0';
@@ -2219,8 +2245,9 @@ async function startGame(){
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
     $('game').classList.remove('fadeout'); show('game'); resize(); syncSet(); startVideo(cur);
     const src = actx.createBufferSource(); src.buffer = R.buf;
-    const gain = actx.createGain(); gain.gain.value = S.mv / 100;
-    src.connect(gain); gain.connect(actx.destination);
+    const gain = actx.createGain(); R.norm = dbToLin(songGainDb(cur)); gain.gain.value = S.mv / 100 * R.norm;
+    const lim = actx.createDynamicsCompressor(); lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+    src.connect(gain); gain.connect(lim); lim.connect(actx.destination);
     R.t0 = actx.currentTime + 2.0; src.start(R.t0); R.src = src; R.gain = gain;
     requestAnimationFrame(loop);
   } catch (err) {
