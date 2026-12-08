@@ -213,12 +213,12 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .jcard .jb{position:absolute;left:16px;bottom:8px;z-index:1;font:700 12px "Chakra Petch",sans-serif;color:var(--song)}
 .jcard .cact{position:absolute;top:10px;right:10px;z-index:2}
 .jcard .cact .tbtn{min-height:34px;padding:6px 12px;font-size:12px;background:#000a}
-.dtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .dtabs button{padding:6px 0 5px;border:2px solid var(--dc);color:var(--dc);font:800 13px "Chakra Petch",sans-serif;letter-spacing:.04em;line-height:1.15;transition:background .15s,color .15s}
 .dtabs button small{display:block;font-size:11px;opacity:.85}
 .dtabs button.on{background:var(--dc);color:#120c00}
 .dtabs button:disabled{opacity:.28;cursor:not-allowed;border-style:dashed}
-.lvstars{font-size:16px;letter-spacing:1px;line-height:1;white-space:nowrap;overflow:hidden}.lvstars i{font-style:normal}.lvstars b{font:800 15px "Chakra Petch",sans-serif;margin-left:6px}
+.lvstars{font-size:16px;letter-spacing:1px;line-height:1;white-space:nowrap;overflow:hidden}.lvstars i{font-style:normal}.lvstars b{font:800 15px "Chakra Petch",sans-serif;margin-left:6px}.lvstars.x20{font-size:13px;letter-spacing:0}
 .rec{position:relative;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;padding:10px 14px;background:rgb(0 0 0/.45);font:700 13px "Chakra Petch","Noto Sans KR",sans-serif}
 .rec span{color:#aaa}.rec b{text-align:right;padding-right:86px}
 .rec .rk{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:italic 900 56px/1 "Chakra Petch",sans-serif;color:var(--song);text-shadow:0 0 18px color-mix(in srgb,var(--song) 60%,transparent)}
@@ -230,12 +230,12 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .sR{display:flex;flex-direction:column;min-width:0;min-height:0}
 .sortbar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgb(255 255 255/.07);font-size:13px}
 .sortbar button{font-size:13px;color:#ddd}.sortbar b{color:#ffcf5a}.sortbar #listLbl{color:#888;font-size:12px}
-.cats{display:flex;gap:2px;margin:10px 0 6px;overflow-x:auto;scrollbar-width:none}
+.cats{display:flex;gap:2px;margin:10px 0 6px;overflow-x:auto;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
 .cats button{padding:6px 16px;font:italic 900 15px "Chakra Petch","Noto Sans KR",sans-serif;color:rgb(255 255 255/.4);white-space:nowrap;transition:color .15s}
 .cats button:hover{color:#fff}.cats button.on{background:linear-gradient(90deg,#ffb020,#ff7a1a);color:#1a0a00;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);padding-right:22px}
-.lhd,.si2{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(4,38px) 28px;align-items:center;gap:10px}
+.lhd,.si2{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(5,34px) 28px;align-items:center;gap:10px}
 .lhd{padding:0 10px 4px;font:800 10px "Chakra Petch",sans-serif;color:#888;text-align:center}.lhd span:nth-child(2){text-align:left}
-.list2{flex:1;margin:0;padding:4px 6px 4px 0;list-style:none;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.list2{flex:1;margin:0;padding:4px 6px 4px 0;list-style:none;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin}
 .si2{width:100%;padding:5px 10px;text-align:left;border-bottom:1px solid rgb(255 255 255/.07);transition:background .15s,transform .15s}
 .si2:hover{background:rgb(255 255 255/.06)}
 .si2 .th{width:44px;height:44px;object-fit:cover;font-size:18px}
@@ -292,7 +292,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="sR">
       <div class="sortbar"><button id="sortBtn">☰ 정렬 : <b id="sortT"></b></button><span id="listLbl"></span></div>
       <div class="cats" id="catSeg"><button data-c="all">ALL</button><button data-c="4">4K</button><button data-c="5">5K</button><button data-c="6">6K</button><button data-c="7">7K</button><button data-c="fav">★ 즐겨찾기</button></div>
-      <div class="lhd"><span></span><span>TITLE</span><span>EZ</span><span>NM</span><span>HD</span><span>EX</span><span></span></div>
+      <div class="lhd"><span></span><span>TITLE</span><span>EZ</span><span>NM</span><span>HD</span><span>EX</span><span>MX</span><span></span></div>
       <ul class="list2" id="list"></ul>
     </div>
   </div>
@@ -519,7 +519,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .ktab button{padding:7px 14px;font-size:13px}.ktab em{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
 .slots{display:grid;gap:6px}
 .slot{--c:var(--great);display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 8px 6px 12px;background:rgb(238 241 255/.04);border:1px dashed rgb(238 241 255/.18);border-left:3px solid var(--c);cursor:pointer;transition:border-color .15s,background .15s}
-.slot[data-d=NORMAL]{--c:var(--good)}.slot[data-d=HARD]{--c:var(--miss)}.slot[data-d=EXPERT]{--c:#b98cff}
+.slot[data-d=NORMAL]{--c:var(--good)}.slot[data-d=HARD]{--c:var(--miss)}.slot[data-d=EXPERT]{--c:#b98cff}.slot[data-d=MASTER]{--c:#ff3ea5}
 .slot:hover,.slot.over{background:color-mix(in oklab,var(--c) 10%,transparent);border-color:var(--c)}
 .slot.ok{border-style:solid;border-color:color-mix(in oklab,var(--c) 55%,transparent)}
 .slot b{font:700 13px "Chakra Petch",sans-serif;letter-spacing:.1em;color:var(--c)}
@@ -641,7 +641,7 @@ const WIN = { P: .045, G: .09, D: .135 };
 const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
 const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
 const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
-const DIFFS = ['EASY','NORMAL','HARD','EXPERT'];
+const DIFFS = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
 const hasK = (s, k) => DIFFS.some(d => hasC(s, k, d));
 
@@ -759,7 +759,7 @@ const bestOf = (id, k = S.keys, d = S.diff) => store.get(`best:${id}:${k}:${d}`,
 const rbClass = r => !r ? '' : (r === 'S+' || r === 'S') ? 'r' : r === 'A' ? 'rA' : 'rB';
 const FAV = new Set(store.get('favs', []));
 const SORTS = { title: '곡 제목 (A to Z)', recent: '최근 추가 순', level: '레벨 낮은 순' };
-const DCOL = { EASY: '#7ee06b', NORMAL: '#ffcf5a', HARD: '#ff6b7a', EXPERT: '#c38bff' };
+const DCOL = { EASY: '#7ee06b', NORMAL: '#ffcf5a', HARD: '#ff6b7a', EXPERT: '#c38bff', MASTER: '#ff3ea5' };
 function visSongs(){
   let v = songs.filter(x => S.cat === 'all' ? true : S.cat === 'fav' ? FAV.has(x.id) : hasK(x, +S.cat));
   const lv = x => { for (const d of DIFFS) if (hasC(x, S.keys, d)) return x.levels[d] || 0; return 99; };
@@ -848,8 +848,9 @@ function renderSide(){
   $('diffSeg').innerHTML = DIFFS.map(d => hasC(cur, S.keys, d)
     ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.${cur.levels[d] ?? '?'}${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></button>`
     : `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled title="채보 없음">${d}<small>채보 없음</small></button>`).join('');
-  const lv = Math.max(0, Math.min(15, +(cur.levels[S.diff] || 0)));
-  $('lvStars').innerHTML = `<i style="color:#ff3aa8">${'★'.repeat(Math.min(lv, 10))}</i><i style="color:#3a8bff">${'★'.repeat(Math.max(0, lv - 10))}</i><i style="color:#ffffff30">${'★'.repeat(15 - lv)}</i><b>${lv || '?'}</b>`;
+  const lv = Math.max(0, Math.min(20, +(cur.levels[S.diff] || 0)));
+  $('lvStars').classList.toggle('x20', lv > 15);
+  $('lvStars').innerHTML = `<i style="color:#ff3aa8">${'★'.repeat(Math.min(lv, 10))}</i><i style="color:#3a8bff">${'★'.repeat(Math.max(0, Math.min(lv, 15) - 10))}</i><i style="color:#ffcf3a">${'★'.repeat(Math.max(0, lv - 15))}</i><i style="color:#ffffff30">${'★'.repeat(Math.max(0, (lv > 15 ? 20 : 15) - lv))}</i><b>${lv || '?'}</b>`;
   const best = bestOf(cur.id), n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
   $('best').innerHTML = best
     ? `<span>Score</span><b>${score7(best.score)}</b><span>Rate</span><b>${best.acc != null ? best.acc.toFixed(2) + '%' : '—'}</b><span>Max Combo</span><b>${best.combo ?? '—'}</b><span>Notes</span><b>${n}</b><span class="rk">${esc(best.rank)}</span>`
@@ -1600,7 +1601,8 @@ const AutoChart = (() => {
     EASY:   { sub: [0], hold: 1.5, gap: 0.3, nps: [0.6, 1.5], vocW: 1.0, drum: ['kick', 'snare'], hats: false, chord: false, jackGap: 0.6 },
     NORMAL: { sub: [0, 2], hold: 0.85, gap: 0.15, nps: [1.2, 2.8], vocW: 1.4, drum: ['kick', 'snare'], hats: false, chord: false, jackGap: 0.3 },
     HARD:   { sub: [0, 1, 2, 3], hold: 0.7, gap: 0.075, nps: [2.4, 5.2], vocW: 1.3, drum: ['kick', 'snare', 'hat'], hats: true, chord: true, chordSub: [0], jackGap: 0.15 },
-    EXPERT: { sub: [0, 1, 2, 3], hold: 0.6, gap: 0.06, nps: [3.6, 7.4], vocW: 1.3, drum: ['kick', 'snare', 'hat'], hats: true, chord: true, chordSub: [0, 2], jackGap: 0.12 }
+    EXPERT: { sub: [0, 1, 2, 3], hold: 0.6, gap: 0.06, nps: [3.6, 7.4], vocW: 1.3, drum: ['kick', 'snare', 'hat'], hats: true, chord: true, chordSub: [0, 2], jackGap: 0.12 },
+    MASTER: { sub: [0, 1, 2, 3], hold: 0.5, gap: 0.045, nps: [5.5, 11], vocW: 1.2, drum: ['kick', 'snare', 'hat'], hats: true, chord: true, chordSub: [0, 1, 2, 3], jackGap: 0.09, fill: [0, 1, 2, 3], fillLoud: 0.3, chordBeat: true }
   };
   function build(A, keys, diff) {
     const c = CFG[diff], { grid, snap, beatLen } = A;
@@ -1618,6 +1620,8 @@ const AutoChart = (() => {
       const base = e.kind === 'kick' ? 0.75 : e.kind === 'snare' ? 0.7 : 0.35;
       put(gi, { kind: e.kind, p: base * (0.5 + 0.5 * e.s) + (grid[gi].sub === 0 ? 0.3 : grid[gi].sub === 2 ? 0.1 : 0) });
     }
+    // MASTER: fill loud stretches with extra 16th-note taps so density keeps climbing past the detected hits
+    if (c.fill) for (let gi = 0; gi < grid.length; gi++) { const gd = grid[gi]; if (c.fill.includes(gd.sub) && (A.loudN[Math.floor(gd.beat)] ?? 0) >= c.fillLoud && !cand.has(gi)) put(gi, { kind: 'hat', p: 0.12 + (gd.sub % 2 ? 0 : 0.08) }); }
     // choose per 4-beat window by loudness-driven quota
     const byWin = new Map();
     for (const x of cand.values()) { const w = Math.floor(grid[x.gi].beat / 4); if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push(x); }
@@ -1655,7 +1659,7 @@ const AutoChart = (() => {
         if (holdBeats >= c.hold) { const endGi = A.snap(t + x.len, 2); const te = endGi >= 0 ? grid[endGi].t : t + x.len; if (te - t >= c.hold * beatLen * 0.9) hold = Math.max(0, te - t - 0.03); }
         const lane = pickNear(want, t); place(lane, hold);
         if (lane >= 0) { lastLane = lane; lastM = x.m; lastT = t; }
-        if (c.chord && x.extra && (x.extra.kind === 'kick' || x.extra.kind === 'snare') && c.chordSub.includes(grid[x.gi].sub)) { const opp = lane < K / 2 ? K - 1 : 0; place(pickNear(opp, t, used), 0); }
+        if (c.chord && ((x.extra && (x.extra.kind === 'kick' || x.extra.kind === 'snare') && c.chordSub.includes(grid[x.gi].sub)) || (c.chordBeat && grid[x.gi].sub === 0 && (A.loudN[Math.floor(grid[x.gi].beat)] ?? 0) > 0.55))) { const opp = lane < K / 2 ? K - 1 : 0; place(pickNear(opp, t, used), 0); }
       } else {
         // drums go to the side away from the melody hand
         drumFlip ^= 1;
@@ -1665,18 +1669,18 @@ const AutoChart = (() => {
         const pool = ok.length ? ok : lanesSide.filter(l => free(l, t));
         let want = pool.length ? pool.reduce((a, b) => lastAt[a] <= lastAt[b] ? a : b) : (side ? K - 1 : 0);
         place(pool.length ? want : pickNear(want, t), 0);
-        if (c.chord && x.extra && x.extra.kind !== 'voc' && c.chordSub.includes(grid[x.gi].sub)) place(pickNear(K - 1 - want, t, used), 0);
+        if (c.chord && ((x.extra && x.extra.kind !== 'voc' && c.chordSub.includes(grid[x.gi].sub)) || (c.chordBeat && x.kind === 'kick' && grid[x.gi].sub === 0))) place(pickNear(K - 1 - want, t, used), 0);
       }
     }
     out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     return out;
   }
-  function level(chart, dur, bpm) { const nps = chart.length / Math.max(1, dur - 2); return Math.max(1, Math.min(15, Math.round(nps * 2.1 + (bpm > 150 ? 1 : 0)))); }
+  function level(chart, dur, bpm) { const nps = chart.length / Math.max(1, dur - 2); return Math.max(1, Math.min(20, Math.round(nps * 2.1 + (bpm > 150 ? 1 : 0)))); }
   async function run(buffer, prog) {
     const A = await analyze(buffer, prog);
     const charts = {}, levels = {};
-    for (const k of KS) { charts[k] = {}; for (const d of ['EASY', 'NORMAL', 'HARD', 'EXPERT']) charts[k][d] = build(A, k, d); }
-    for (const d of ['EASY', 'NORMAL', 'HARD', 'EXPERT']) levels[d] = level(charts[4][d], A.dur, A.bpm);
+    for (const k of KS) { charts[k] = {}; for (const d of DIFFS) charts[k][d] = build(A, k, d); }
+    for (const d of DIFFS) levels[d] = level(charts[4][d], A.dur, A.bpm);
     prog(1, '완료');
     return { bpm: Math.round(A.bpm * 10) / 10, beat0: A.beat0, charts, levels, debug: { vnotes: A.vnotes.length, beats: A.beats.length } };
   }
@@ -1736,7 +1740,7 @@ function accentFrom(img){
 /* ---------- 곡 추가 (음원 · 키별 난이도 채보 · 썸네일) ---------- */
 const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, video: null, slots: emptyK(), err: emptyK(), tab: 4, target: null };
 const dropThumb = () => { if (ADD.thumb && !ADD.thumb.keep) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; };
-function mapDiff(v){ v = String(v || '').toLowerCase(); if (/expert|insane|extreme|master|another|extra|ex\b|maximum|chaos/.test(v)) return 'EXPERT'; if (/hard|hyper/.test(v)) return 'HARD'; if (/normal|medium|standard/.test(v)) return 'NORMAL'; if (/easy|beginner|basic|light/.test(v)) return 'EASY'; return null; }
+function mapDiff(v){ v = String(v || '').toLowerCase(); if (/master|extreme|maximum|chaos|\bmx\b|\bsc\b|lunatic|ultimate/.test(v)) return 'MASTER'; if (/expert|insane|another|extra|ex\b/.test(v)) return 'EXPERT'; if (/hard|hyper/.test(v)) return 'HARD'; if (/normal|medium|standard/.test(v)) return 'NORMAL'; if (/easy|beginner|basic|light/.test(v)) return 'EASY'; return null; }
 function parseChartJSON(obj, fname){
   if (Array.isArray(obj) && obj.length && Array.isArray(obj[0])) {
     const notes = obj.map(n => [+n[0], +n[1], +(n[2] || 0)]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
@@ -1770,7 +1774,7 @@ function keyProblem(p, K){
 function fitSlots(items){
   const slot = {}, rest = [];
   for (const it of items.slice().sort((x, y) => npsOf(x.notes) - npsOf(y.notes))) { if (it.diff && !slot[it.diff]) slot[it.diff] = it; else rest.push(it); }
-  const target = { EASY: 1.3, NORMAL: 2.6, HARD: 4.2, EXPERT: 6.2 };
+  const target = { EASY: 1.3, NORMAL: 2.6, HARD: 4.2, EXPERT: 6.2, MASTER: 9 };
   for (const it of rest) {
     const free = DIFFS.filter(d => !slot[d]); if (!free.length) break;
     free.sort((x, y) => Math.abs(Math.log(npsOf(it.notes) / target[x])) - Math.abs(Math.log(npsOf(it.notes) / target[y])));
@@ -1782,7 +1786,7 @@ const filled = K => DIFFS.filter(d => ADD.slots[K][d]).length;
 function renderSlots(){
   const K = ADD.tab, auto = $('aAuto').checked;
   for (const b of $('aKeyTab').children) b.classList.toggle('on', +b.dataset.k === K);
-  for (const k of KS) $('aK' + k).textContent = filled(k) + '/4';
+  for (const k of KS) $('aK' + k).textContent = filled(k) + '/' + DIFFS.length;
   $('aSlots').innerHTML = DIFFS.map(d => {
     const p = ADD.slots[K][d], e = ADD.err[K][d];
     const info = e ? `<small class="e">${esc(e)}</small>` : p ? `<small>${esc(p.name)} · ${p.notes.length}노트${p.notes.some(n => n[2] > 0) ? ` · 롱노트 ${p.notes.filter(n => n[2] > 0).length}` : ''}</small>` : `<small>${auto ? '비우면 자동 채보' : '비우면 이 난이도 없음'} · 눌러서 JSON 넣기</small>`;
@@ -2024,7 +2028,7 @@ async function startGame(){
 function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.disconnect(); R.src = null; } }
 const songTime = () => actx.currentTime - R.t0 - lat() - S.offset/1000;
 
-const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8 };
+const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
 function addJudge(j, lane, dt){
   if (R.failed) return;
   R.cnt[j]++; R.done++; R.wsum += JW[j];
