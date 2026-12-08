@@ -1,23 +1,25 @@
 # BEAT RAIN
 
-브라우저에서 바로 하는 4KEY / 6KEY 낙하형 리듬게임이에요. 설치 없이 링크만 열면 PC 키보드나 폰 터치로 할 수 있어요.
+브라우저에서 바로 하는 4·5·6·7KEY 낙하형 리듬게임이에요. 설치 없이 링크만 열면 PC 키보드나 폰 터치로 할 수 있어요.
 
 ## 플레이 방법
 
 | 동작 | PC | 폰 |
 | --- | --- | --- |
 | 4KEY 레인 | `D` `F` `J` `K` | 레인 터치 |
+| 5KEY 레인 | `D` `F` `Space` `J` `K` | 레인 터치 |
 | 6KEY 레인 | `S` `D` `F` `J` `K` `L` | 레인 터치 |
+| 7KEY 레인 | `S` `D` `F` `Space` `J` `K` `L` | 레인 터치 |
 | 노트 속도 −/+ (0.1씩) | `1` / `2` | 일시정지 메뉴 |
 | 음악 볼륨 −/+ | `3` / `4` | 일시정지 메뉴 |
 | 일시정지 | `Esc` | 오른쪽 위 버튼 |
 | 전체화면 | 오른쪽 위 전체화면 버튼 (막히면 `F11`) | 전체화면 버튼 |
 
-곡 선택 화면에서는 `↑` `↓`로 곡, `←` `→`로 난이도, `Tab`으로 4KEY/6KEY, `Enter`로 시작해요. 레인 키는 설정에서 바꿀 수 있어요.
+곡 선택 화면에서는 `↑` `↓`로 곡, `←` `→`로 난이도, `Tab`으로 4·5·6·7KEY, `Enter`로 시작해요. 레인 키는 설정에서 바꿀 수 있어요.
 
 ## 기능
 
-- 4KEY / 6KEY, 곡마다 EASY · NORMAL · HARD · EXPERT 채보, 롱노트
+- 4KEY · 5KEY · 6KEY · 7KEY, 곡마다 EASY · NORMAL · HARD · EXPERT 채보, 롱노트
 - 플레이 모드: **일반 모드**는 HP가 있어서 0이 되면 FAILED (기록 저장 안 함), **무적 모드**는 HP 없이 끝까지
   - HP는 100에서 시작해요. PERFECT +0.6, GREAT +0.3, MISS는 EASY −4 · NORMAL −5 · HARD −6.5 · EXPERT −8 (롱노트 끝 놓침은 절반)
   - 레인 안 판정선 위쪽에 RATE(정확도)가 나오고, 일반 모드는 그 위에 HP 바도 나와요 (30 아래면 빨갛게 깜빡임). 노트는 그 위로 지나가요
@@ -31,7 +33,7 @@
 - 키 바꾸기, 노트 속도, 판정선 위치(키와의 간격), 기어 위치(왼쪽·가운데·오른쪽), 화면 흔들림·번쩍임 끄기
 - 곡 추가 창 (곡 목록 맨 아래 "곡 추가", 내 기기에서만 재생되고 새로고침하면 사라져요)
   - **음원 칸** (필수): mp3 · wav · ogg
-  - **채보** (선택): 4KEY / 6KEY 탭을 고르고 EASY · NORMAL · HARD · EXPERT 칸마다 JSON을 하나씩 넣어요
+  - **채보** (선택): 4K · 5K · 6K · 7K 탭을 고르고 EASY · NORMAL · HARD · EXPERT 칸마다 JSON을 하나씩 넣어요
     - 한 칸에 JSON 여러 개를 넣으면 안에 적힌 난이도대로 나눠 들어가요
     - 키가 안 맞는 채보(예: 4키 채보를 6KEY 칸에)는 막고 알려줘요
     - JSON은 RF Generator 형식(`notes[].timeMs / lane / type / endTimeMs`)과 BEAT RAIN 자체 형식(`[[초, 레인, 롱노트 길이]]`)을 읽어요
@@ -58,15 +60,13 @@
 
 ```
 index.html        게임 전체 (HTML · CSS · JavaScript 한 파일)
-songs.json        곡 정보와 채보 (4KEY/6KEY × EASY/NORMAL/HARD/EXPERT)
-songs/            기본 곡 음원 (mp3)
-jackets/          곡 재킷 그림 (webp)
+songs.json        저장소에 직접 넣는 곡 목록 (지금은 비어 있음, 곡은 서버에서 불러와요)
 gears/            설정 화면의 기어 미리보기 그림 (webp)
 media/            관리자가 게임 안에서 올린 곡의 음원 · 썸네일 · 배경 영상 (곡 id별 폴더)
 firebase-config.js 파이어베이스 웹 설정과 관리자 이메일, 업로드할 저장소
 firestore.rules   Firestore 보안 규칙 (파이어베이스 콘솔에 붙여 넣는 용도)
 vendor/firebase.js 파이어베이스 SDK 묶음 (firebase 13.4.0, esbuild로 번들)
-tools/compose.py  기본 곡 3개를 작곡하고 채보를 만드는 스크립트
+tools/compose.py  예전 테스트 곡을 작곡하던 스크립트 (지금은 쓰지 않음)
 ```
 
 채보 한 줄은 `[노트 시각(초), 레인 번호, 롱노트 길이(초)]` 형식이에요.
@@ -116,7 +116,6 @@ python tools/compose.py   # ffmpeg 필요
 
 ## 저작권
 
-- 기본 곡 3개 (Neon Run · Sakura Drift · Overclock): Claude가 이 프로젝트를 위해 코드로 만든 오리지널 곡
 - 재킷 그림 3장: v0로 생성
 - 상업 음원은 저장소에 넣지 마세요. 관리자가 올린 파일은 공개 저장소의 `media/`에 들어가서 누구나 내려받을 수 있어요.
 

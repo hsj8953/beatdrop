@@ -185,15 +185,15 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
     <div class="center" id="center"></div>
     <div class="col colR" style="gap:16px">
       <div class="col" style="gap:8px"><p class="lbl">플레이 모드</p><div class="seg" id="modeSeg"><button class="skew" data-m="normal" title="HP가 0이 되면 실패해요">일반 모드</button><button class="skew" data-m="nofail" title="HP 없이 끝까지 칠 수 있어요">무적 모드</button></div></div>
-      <div class="col" style="gap:8px"><p class="lbl">키 모드</p><div class="seg" id="keySeg"><button class="skew" data-k="4">4KEY</button><button class="skew" data-k="6">6KEY</button></div></div>
+      <div class="col" style="gap:8px"><p class="lbl">키 모드</p><div class="seg" id="keySeg"><button class="skew" data-k="4">4KEY</button><button class="skew" data-k="5">5KEY</button><button class="skew" data-k="6">6KEY</button><button class="skew" data-k="7">7KEY</button></div></div>
       <div class="col" style="gap:8px"><p class="lbl">난이도</p><div class="diffs" id="diffSeg"></div></div>
       <div class="pan best cut"><div class="cut" id="best"></div></div>
       <div class="gowrap"><button class="go cut-lg glow shine" id="btnGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>GAME START</button></div>
     </div>
   </div>
   <footer class="sfoot">
-    <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>4/6KEY</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
-    <p class="legal">기본 곡은 Claude가 코드로 만든 오리지널 테스트 곡이에요. 불러온 곡은 내 기기에서만 재생되고, 새로고침하면 사라져요.</p>
+    <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span>
+    <p class="legal" id="legal">곡은 관리자가 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.</p>
   </footer>
 </section>
 
@@ -361,7 +361,9 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   </div>
   <div class="pane" id="pKey">
     <div class="col" style="gap:8px"><p class="lbl">4KEY</p><div class="kgrid" id="kb4" style="grid-template-columns:repeat(4,1fr)"></div></div>
+    <div class="col" style="gap:8px"><p class="lbl">5KEY</p><div class="kgrid" id="kb5" style="grid-template-columns:repeat(5,1fr)"></div></div>
     <div class="col" style="gap:8px"><p class="lbl">6KEY</p><div class="kgrid" id="kb6" style="grid-template-columns:repeat(6,1fr)"></div></div>
+    <div class="col" style="gap:8px"><p class="lbl">7KEY</p><div class="kgrid" id="kb7" style="grid-template-columns:repeat(7,1fr)"></div></div>
     <p class="note" id="kbMsg" style="font-size:12px">레인을 누른 뒤 바꿀 키를 입력하세요. 게임 중 1·2는 속도, 3·4는 음악 볼륨이에요. 레인 키로 쓰면 그 단축키는 꺼져요.</p>
     <button class="mbtn cut" id="kbReset" style="align-self:flex-start">기본 키로 되돌리기</button>
   </div>
@@ -430,7 +432,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   </div>
   <div class="csec">
     <div class="csh"><span class="ct">채보 <i>키를 고르고 난이도 칸마다 JSON을 넣으세요</i></span>
-      <div class="seg ktab" id="aKeyTab"><button class="skew" data-k="4">4KEY <em id="aK4"></em></button><button class="skew" data-k="6">6KEY <em id="aK6"></em></button></div></div>
+      <div class="seg ktab" id="aKeyTab"><button class="skew" data-k="4">4K <em id="aK4"></em></button><button class="skew" data-k="5">5K <em id="aK5"></em></button><button class="skew" data-k="6">6K <em id="aK6"></em></button><button class="skew" data-k="7">7K <em id="aK7"></em></button></div></div>
     <div class="slots" id="aSlots"></div>
     <div class="crow"><button class="mbtn cut" id="aOsz">osz로 한 번에 채우기</button><label class="tg"><span>빈 칸은 자동 채보로 채우기</span><input type="checkbox" id="aAuto" checked></label></div>
   </div>
@@ -505,23 +507,22 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('br:'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('br:'+k, JSON.stringify(v)); }catch(e){} }
 };
+const KS = [4, 5, 6, 7];
+const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
-  keys: store.get('keys', 4), diff: store.get('diff', 'NORMAL'), song: store.get('song', 'neon-run'),
+  keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), bgv: store.get('bgv', true) };
-const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'] };
-const KEYMAP = store.get('keymap', null) || JSON.parse(JSON.stringify(DEFKEYS));
+const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 5: ['KeyD','KeyF','Space','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'], 7: ['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'] };
+const KEYMAP = Object.assign(JSON.parse(JSON.stringify(DEFKEYS)), store.get('keymap', null) || {});
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
 const NAMES = { Space: 'SPC', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`', ShiftLeft: 'LSH', ShiftRight: 'RSH', ControlLeft: 'LCT', ControlRight: 'RCT', AltLeft: 'LAL', AltRight: 'RAL', Enter: 'ENT', Tab: 'TAB', CapsLock: 'CAP', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
 const keyName = c => NAMES[c] || c.replace(/^Key|^Digit|^Numpad/, m => m === 'Numpad' ? 'N' : '');
 const META = {
-  'neon-run': { jacket: 'jackets/neon-run.webp', song: '#35d6ff', ink: '#04131a' },
-  'sakura-drift': { jacket: 'jackets/sakura-drift.webp', song: '#ff8fc8', ink: '#22050f' },
-  'overclock': { jacket: 'jackets/overclock.webp', song: '#ffb347', ink: '#1e0f00' },
   mine: { jacket: null, song: '#9aa4ff', ink: '#0a0c22' }
 };
 const meta = id => META[id] || META.mine;
-const WHITE_LANE = { 4: [1,0,0,1], 6: [1,0,1,1,0,1] };
+const WHITE_LANE = { 4: [1,0,0,1], 5: [1,0,1,0,1], 6: [1,0,1,1,0,1], 7: [1,0,1,0,1,0,1] };
 const WIN = { P: .045, G: .09, D: .135 };
 const JW = { PERFECT: 1, GREAT: .7, GOOD: .3, MISS: 0 };
 const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : '#ff5a6e';
@@ -618,14 +619,14 @@ function renderList(){
   $('list').innerHTML = songs.map(s => {
     const b = bestOf(s.id), m = meta(s.id);
     return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
+  }).join('') + (!songs.length && CLOUD.on && !CLOUD.admin ? `<li class="note" style="padding:14px 4px;font-size:13px">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>` : '') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
 }
 let lastCenter = '';
 function renderSide(){
   cur = songs.find(s => s.id === S.song) || songs[0];
   if (!cur) return;
   S.song = cur.id; setAcc(cur.id);
-  if (!hasK(cur, S.keys) && hasK(cur, S.keys === 4 ? 6 : 4)) S.keys = S.keys === 4 ? 6 : 4;
+  if (!hasK(cur, S.keys)) { const alt = KS.find(k => hasK(cur, k)); if (alt) S.keys = alt; }
   if (!hasC(cur, S.keys, S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(d => hasC(cur, S.keys, d)); if (alt) S.diff = alt; }
   const n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
   const key = `${cur.id}`;
@@ -852,7 +853,7 @@ async function cloudInit(){
       updateAdminUI(); if (curScreen() === 'select') renderAll();
     });
     await cloudLoad();
-    CLOUD.ready = true;
+    CLOUD.ready = true; if (curScreen() === 'select') renderAll();
   } catch (err) {
     console.error(err); CLOUD.err = String(err.message || err); updateAdminUI();
     gToast('서버에서 곡을 불러오지 못했어요. 기본 곡만 보여요.', 5000);
@@ -863,11 +864,11 @@ async function cloudLoad(){
   const snap = await F.getDocs(F.collection(db, 'songs'));
   const list = [];
   await Promise.all(snap.docs.map(async d => {
-    const v = d.data(), id = d.id, charts = { 4: {}, 6: {} };
+    const v = d.data(), id = d.id, charts = emptyK();
     const cs = await F.getDocs(F.collection(db, 'songs', id, 'charts'));
-    cs.forEach(c => { const K = +c.id; if (K !== 4 && K !== 6) return; for (const [diff, str] of Object.entries(c.data())) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} } });
-    const src = v.src || { 4: {}, 6: {} }, slotsRaw = { 4: {}, 6: {} };
-    for (const K of [4, 6]) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
+    cs.forEach(c => { const K = +c.id; if (!KS.includes(K)) return; for (const [diff, str] of Object.entries(c.data())) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} } });
+    const src = Object.assign(emptyK(), v.src || {}), slotsRaw = emptyK();
+    for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
     META[id] = { jacket: v.thumbPath ? v.thumbPath : null, jacketRaw: v.thumbPath ? rawURL(v.thumbPath) : null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
     list.push({ id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
       audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, thumbPath: v.thumbPath || null,
@@ -913,20 +914,20 @@ async function cloudSave(song, up){
   await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src,
     audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoName: song.videoName || '',
     color: m.song || '#9aa4ff', createdAt: song.createdAt || Date.now(), updatedAt: Date.now() });
-  await F.setDoc(F.doc(db, 'songs', song.id, 'charts', '4'), chartDoc(4));
-  await F.setDoc(F.doc(db, 'songs', song.id, 'charts', '6'), chartDoc(6));
+  for (const K of KS) await F.setDoc(F.doc(db, 'songs', song.id, 'charts', String(K)), chartDoc(K));
   song.cloud = true; song.file = song.file && song.file.startsWith('blob:') ? song.file : song.audioPath; song.createdAt = song.createdAt || Date.now();
 }
 async function cloudDelete(song){
   if (!CLOUD.admin) throw new Error('관리자만 삭제할 수 있어요');
   const { F, db } = CLOUD.fb;
-  await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', '4')); await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', '6'));
+  for (const K of KS) await F.deleteDoc(F.doc(db, 'songs', song.id, 'charts', String(K)));
   await F.deleteDoc(F.doc(db, 'songs', song.id));
   const gone = [song.audioPath, song.thumbPath, song.videoPath].filter(Boolean).map(path => ({ path, blob: null }));
   if (gone.length && ghToken()) { try { await ghCommit(gone, `곡 ${song.title}: 파일 삭제`); } catch (e) { gToast('곡은 지웠지만 GitHub 파일은 남아 있어요: ' + e.message, 6000); } }
 }
 function updateAdminUI(){
   const st = $('admState'); if (!st) return;
+  $('legal').textContent = CLOUD.on ? '곡은 관리자가 서버에 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.' : '추가한 곡은 이 기기에서만 재생되고, 새로고침하면 사라져요.';
   const login = $('admLogin'), logout = $('admLogout'), tok = $('admTok');
   if (!CLOUD.on) { st.textContent = '아직 파이어베이스가 연결되지 않았어요 (firebase-config.js가 비어 있어요). 지금은 곡을 이 브라우저 안에만 추가할 수 있어요.'; login.hidden = true; logout.hidden = true; tok.hidden = true; return; }
   if (CLOUD.err) { st.textContent = '서버 연결 오류: ' + CLOUD.err; }
@@ -955,13 +956,13 @@ $('admTokTest').onclick = async () => {
 /* ---------- key binding ---------- */
 let binding = null;
 function renderKB(){
-  for (const k of [4, 6]) {
+  for (const k of KS) {
     $('kb'+k).innerHTML = KEYMAP[k].map((c, i) => { const w = binding && binding.k === k && binding.i === i; return `<button class="cut-sm${w ? ' wait' : ''}" data-k="${k}" data-i="${i}" aria-label="${k}KEY ${i+1}번 레인: ${esc(keyName(c))}"><small>LANE ${i+1}</small><b>${w ? '…' : esc(keyName(c))}</b></button>`; }).join('');
   }
   const lanes = KEYMAP[S.keys];
   for (const [code, n] of [['Digit1','hk1'],['Digit2','hk2'],['Digit3','hk3'],['Digit4','hk4']]) $(n).style.display = lanes.includes(code) ? 'none' : '';
 }
-for (const k of [4, 6]) $('kb'+k).addEventListener('click', e => {
+for (const k of KS) $('kb'+k).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   binding = { k: +b.dataset.k, i: +b.dataset.i };
   $('kbMsg').textContent = `${binding.k}KEY ${binding.i+1}번 레인에 쓸 키를 누르세요. (취소: Esc)`;
@@ -975,7 +976,7 @@ function bindKey(code){
   else $('kbMsg').textContent = `${k}KEY ${i+1}번 레인 → ${keyName(code)}`;
   KEYMAP[k][i] = code; store.set('keymap', KEYMAP); renderKB();
 }
-$('kbReset').onclick = () => { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); store.set('keymap', KEYMAP); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
+$('kbReset').onclick = () => { for (const k of KS) KEYMAP[k] = DEFKEYS[k].slice(); store.set('keymap', KEYMAP); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
 
 /* ---------- sync calibration ---------- */
 const CAL = { beats: [], taps: [], timer: 0, running: false };
@@ -1282,8 +1283,8 @@ const AutoChart = (() => {
       } else {
         // drums go to the side away from the melody hand
         drumFlip ^= 1;
-        const side = t - lastT < 2 ? (lastLane < K / 2 ? 1 : 0) : drumFlip, half = K / 2;
-        const lanesSide = [...Array(half).keys()].map(q => side ? half + q : q);
+        const side = t - lastT < 2 ? (lastLane < K / 2 ? 1 : 0) : drumFlip, half = Math.floor(K / 2);
+        const lanesSide = [...Array(half).keys()].map(q => side ? K - half + q : q);
         const ok = lanesSide.filter(l => free(l, t) && t - lastAt[l] >= c.jackGap);
         const pool = ok.length ? ok : lanesSide.filter(l => free(l, t));
         let want = pool.length ? pool.reduce((a, b) => lastAt[a] <= lastAt[b] ? a : b) : (side ? K - 1 : 0);
@@ -1298,7 +1299,7 @@ const AutoChart = (() => {
   async function run(buffer, prog) {
     const A = await analyze(buffer, prog);
     const charts = {}, levels = {};
-    for (const k of [4, 6]) { charts[k] = {}; for (const d of ['EASY', 'NORMAL', 'HARD', 'EXPERT']) charts[k][d] = build(A, k, d); }
+    for (const k of KS) { charts[k] = {}; for (const d of ['EASY', 'NORMAL', 'HARD', 'EXPERT']) charts[k][d] = build(A, k, d); }
     for (const d of ['EASY', 'NORMAL', 'HARD', 'EXPERT']) levels[d] = level(charts[4][d], A.dur, A.bpm);
     prog(1, '완료');
     return { bpm: Math.round(A.bpm * 10) / 10, beat0: A.beat0, charts, levels, debug: { vnotes: A.vnotes.length, beats: A.beats.length } };
@@ -1357,7 +1358,7 @@ function accentFrom(img){
   return '#' + f(0) + f(8) + f(4);
 }
 /* ---------- 곡 추가 (음원 · 키별 난이도 채보 · 썸네일) ---------- */
-const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, video: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: 4, target: null };
+const ADD = { audio: null, oszAudio: null, keepAudio: null, editId: null, thumb: null, video: null, slots: emptyK(), err: emptyK(), tab: 4, target: null };
 const dropThumb = () => { if (ADD.thumb && !ADD.thumb.keep) URL.revokeObjectURL(ADD.thumb.url); ADD.thumb = null; };
 function mapDiff(v){ v = String(v || '').toLowerCase(); if (/expert|insane|extreme|master|another|extra|ex\b|maximum|chaos/.test(v)) return 'EXPERT'; if (/hard|hyper/.test(v)) return 'HARD'; if (/normal|medium|standard/.test(v)) return 'NORMAL'; if (/easy|beginner|basic|light/.test(v)) return 'EASY'; return null; }
 function parseChartJSON(obj, fname){
@@ -1385,9 +1386,9 @@ function parseChartJSON(obj, fname){
 }
 const npsOf = notes => notes.length / Math.max(1, notes[notes.length - 1][0] - notes[0][0]);
 function keyProblem(p, K){
-  if (p.keys && p.keys !== K) return `${p.keys}키 채보예요. ${p.keys === 4 || p.keys === 6 ? p.keys + 'KEY 탭에 넣어주세요.' : '4키, 6키만 쓸 수 있어요.'}`;
-  if (p.maxLane >= K) return `레인이 ${p.maxLane + 1}개라 ${K}키에 안 맞아요.${p.maxLane <= 5 ? ' 6KEY 탭에 넣어주세요.' : ''}`;
-  if (K === 6 && p.maxLane <= 3 && !p.keys) return '4키 채보예요. 4KEY 탭에 넣어주세요.';
+  if (p.keys && p.keys !== K) return `${p.keys}키 채보예요. ${KS.includes(p.keys) ? p.keys + 'K 탭에 넣어주세요.' : '4~7키만 쓸 수 있어요.'}`;
+  if (p.maxLane >= K) return `레인이 ${p.maxLane + 1}개라 ${K}키에 안 맞아요.${p.maxLane < 7 ? ` ${p.maxLane + 1}K 탭에 넣어주세요.` : ''}`;
+  if (!p.keys && p.maxLane < K - 1) return `레인이 ${p.maxLane + 1}개뿐이에요. ${p.maxLane + 1 >= 4 ? p.maxLane + 1 + 'K 탭에 넣어주세요.' : ''}`;
   return null;
 }
 function fitSlots(items){
@@ -1405,7 +1406,7 @@ const filled = K => DIFFS.filter(d => ADD.slots[K][d]).length;
 function renderSlots(){
   const K = ADD.tab, auto = $('aAuto').checked;
   for (const b of $('aKeyTab').children) b.classList.toggle('on', +b.dataset.k === K);
-  $('aK4').textContent = filled(4) + '/4'; $('aK6').textContent = filled(6) + '/4';
+  for (const k of KS) $('aK' + k).textContent = filled(k) + '/4';
   $('aSlots').innerHTML = DIFFS.map(d => {
     const p = ADD.slots[K][d], e = ADD.err[K][d];
     const info = e ? `<small class="e">${esc(e)}</small>` : p ? `<small>${esc(p.name)} · ${p.notes.length}노트${p.notes.some(n => n[2] > 0) ? ` · 롱노트 ${p.notes.filter(n => n[2] > 0).length}` : ''}</small>` : `<small>${auto ? '비우면 자동 채보' : '비우면 이 난이도 없음'} · 눌러서 JSON 넣기</small>`;
@@ -1449,23 +1450,23 @@ async function takeSlotFiles(K, d0, files){
 async function readOsz(file){
   const z = await unzip(await file.arrayBuffer()), maps = [];
   for (const [k, f] of z) if (k.endsWith('.osu')) { const m = parseOsu(new TextDecoder().decode(await inflate(f))); if (m && m.notes.length) maps.push(m); }
-  const use = maps.filter(m => m.K === 4 || m.K === 6);
-  if (!use.length) throw new Error(maps.length ? `osz 안에 4키나 6키 채보가 없어요 (${[...new Set(maps.map(m => m.K + 'K'))].join(', ')})` : 'osz 안에 osu!mania 채보가 없어요');
+  const use = maps.filter(m => KS.includes(m.K));
+  if (!use.length) throw new Error(maps.length ? `osz 안에 4~7키 채보가 없어요 (${[...new Set(maps.map(m => m.K + 'K'))].join(', ')})` : 'osz 안에 osu!mania 채보가 없어요');
   const audioName = (use[0].audio || '').toLowerCase(), af = z.get(audioName);
   if (af && !ADD.audio) ADD.oszAudio = { name: use[0].audio, bytes: await inflate(af) };
   const bgName = (use.find(m => m.bg) || {}).bg;
   if (bgName && !ADD.thumb && z.get(bgName.toLowerCase())) { const ext = bgName.split('.').pop().toLowerCase(); { const tb = new Blob([await inflate(z.get(bgName.toLowerCase()))], { type: ext === 'png' ? 'image/png' : 'image/jpeg' }); ADD.thumb = { name: bgName + ' (osz)', url: URL.createObjectURL(tb), file: tb }; } }
-  for (const K of [4, 6]) {
+  for (const K of KS) {
     const items = use.filter(m => m.K === K && (m.audio || '').toLowerCase() === audioName).map(m => ({ diff: mapDiff(m.version), notes: m.notes, bpm: m.bpm, beat0: m.beat0, title: m.title, artist: m.artist, durMs: 0, name: `${m.version || '채보'} (osz)`, maxLane: K - 1, keys: K }));
     const slot = fitSlots(items);
     for (const d of DIFFS) if (slot[d]) { ADD.slots[K][d] = slot[d]; ADD.err[K][d] = null; }
   }
   fillTitle(use[0]);
-  if (!filled(ADD.tab)) ADD.tab = filled(4) ? 4 : 6;
+  if (!filled(ADD.tab)) ADD.tab = KS.find(k => filled(k)) || 4;
 }
 function openAdd(){
   dropThumb();
-  Object.assign(ADD, { audio: null, oszAudio: null, keepAudio: null, editId: null, slots: { 4: {}, 6: {} }, err: { 4: {}, 6: {} }, tab: S.keys, target: null });
+  Object.assign(ADD, { audio: null, oszAudio: null, keepAudio: null, editId: null, slots: emptyK(), err: emptyK(), tab: S.keys, target: null });
   $('aTitle').value = ''; $('aArtist').value = ''; delete $('aTitle').dataset.touched; $('aErr').textContent = ''; $('aAuto').checked = true;
   $('aEyebrow').textContent = 'ADD SONG'; $('aHead').textContent = '곡 추가'; $('addGo').textContent = '추가하기';
   ADD.video = null; setDrop('audio'); setDrop('thumb'); setDrop('video'); renderSlots();
@@ -1475,9 +1476,9 @@ function openEdit(song){
   if (!song || !song.custom) return;
   openAdd();
   ADD.editId = song.id; ADD.keepAudio = { name: song.audioName || '지금 음원' };
-  const raw = song.slotsRaw || { 4: {}, 6: {} };
-  ADD.slots = { 4: { ...raw[4] }, 6: { ...raw[6] } };
-  ADD.tab = hasK(song, S.keys) ? S.keys : (S.keys === 4 ? 6 : 4);
+  const raw = song.slotsRaw || emptyK();
+  ADD.slots = Object.fromEntries(KS.map(k => [k, { ...(raw[k] || {}) }]));
+  ADD.tab = hasK(song, S.keys) ? S.keys : (KS.find(k => hasK(song, k)) || 4);
   $('aAuto').checked = song.autoFill !== false;
   $('aTitle').value = song.title; $('aTitle').dataset.touched = '1'; $('aArtist').value = song.artist || '';
   const m = META[song.id]; if (m && m.jacket) ADD.thumb = { name: '지금 썸네일', url: m.jacket, keep: true };
@@ -1532,7 +1533,7 @@ document.querySelectorAll('#ovAdd .drop .x').forEach(b => b.addEventListener('cl
 $('addClose').onclick = $('addCancel').onclick = () => pop();
 $('addGo').onclick = async () => {
   $('aErr').textContent = '';
-  const auto = $('aAuto').checked, nFilled = filled(4) + filled(6);
+  const auto = $('aAuto').checked, nFilled = KS.reduce((a, k) => a + filled(k), 0);
   if (!ADD.audio && !ADD.oszAudio && !ADD.keepAudio) { $('aErr').textContent = '음원을 넣어주세요.'; return; }
   if (CLOUD.on && !CLOUD.admin) { $('aErr').textContent = '곡 추가는 관리자만 할 수 있어요. 설정 → 관리자에서 로그인해 주세요.'; return; }
   if (CLOUD.on && !ghToken()) { $('aErr').textContent = 'GitHub 업로드 토큰이 없어요. 설정 → 관리자에서 토큰을 먼저 저장해 주세요.'; return; }
@@ -1543,17 +1544,17 @@ $('addGo').onclick = async () => {
   try {
     const buf = ADD.audio ? await actx.decodeAudioData(await ADD.audio.arrayBuffer()) : ADD.oszAudio ? await actx.decodeAudioData(ADD.oszAudio.bytes.slice().buffer) : bufCache[ADD.editId];
     if (!buf) throw new Error('음원을 다시 넣어주세요.');
-    const charts = { 4: {}, 6: {} }, src = { 4: {}, 6: {} };
-    for (const K of [4, 6]) for (const d of DIFFS) if (ADD.slots[K][d]) { charts[K][d] = ADD.slots[K][d].notes; src[K][d] = 'file'; }
+    const charts = emptyK(), src = emptyK();
+    for (const K of KS) for (const d of DIFFS) if (ADD.slots[K][d]) { charts[K][d] = ADD.slots[K][d].notes; src[K][d] = 'file'; }
     let autoR = null;
-    if (auto && nFilled < 8) {
+    if (auto && nFilled < KS.length * 4) {
       autoR = await AutoChart.run(buf, (p, msg) => { $('ldBar').style.width = Math.round(10 + p * 85) + '%'; $('ldM').textContent = (nFilled ? '빈 칸 자동 채보: ' : '') + msg; });
-      for (const K of [4, 6]) for (const d of DIFFS) if (!charts[K][d]) { charts[K][d] = autoR.charts[K][d]; src[K][d] = 'auto'; }
+      for (const K of KS) for (const d of DIFFS) if (!charts[K][d] && autoR.charts[K]) { charts[K][d] = autoR.charts[K][d]; src[K][d] = 'auto'; }
     }
-    const all = [4, 6].flatMap(K => DIFFS.map(d => ADD.slots[K][d]).filter(Boolean));
+    const all = KS.flatMap(K => DIFFS.map(d => ADD.slots[K][d]).filter(Boolean));
     const base = all.find(p => p.bpm) || null;
     const bpm = base ? base.bpm : autoR ? autoR.bpm : 0, beat0 = base ? base.beat0 : autoR ? autoR.beat0 : 0;
-    const levels = {}; for (const d of DIFFS) { const c = charts[4][d] || charts[6][d]; levels[d] = c && c.length ? AutoChart.level(c, buf.duration, bpm || 120) : null; }
+    const levels = {}; for (const d of DIFFS) { const c = KS.map(k => charts[k][d]).find(Boolean); levels[d] = c && c.length ? AutoChart.level(c, buf.duration, bpm || 120) : null; }
     const durMs = (all.find(p => p.durMs) || {}).durMs;
     if (durMs && Math.abs(durMs - buf.duration * 1000) > 1500) gToast(`음원 길이(${fmtT(buf.duration)})가 채보에 적힌 길이(${fmtT(durMs/1000)})와 달라요. 다른 음원 파일이면 싱크가 안 맞을 수 있어요.`, 6000);
     const audioName = ADD.audio ? ADD.audio.name : ADD.oszAudio ? ADD.oszAudio.name : ADD.keepAudio.name;
@@ -1562,7 +1563,7 @@ $('addGo').onclick = async () => {
     const oldMeta = META[id];
     bufCache[id] = buf;
     const song = { id, custom: true, title: $('aTitle').value.trim() || audioName.replace(/\.[^.]+$/, ''), artist: $('aArtist').value.trim() || (nFilled ? '가져온 채보' : '자동 채보'), bpm: bpm ? Math.round(bpm * 10) / 10 : 0, beat0, duration: buf.duration, levels, charts, src,
-      audioName, autoFill: auto, slotsRaw: { 4: { ...ADD.slots[4] }, 6: { ...ADD.slots[6] } } };
+      audioName, autoFill: auto, slotsRaw: Object.fromEntries(KS.map(k => [k, { ...ADD.slots[k] }])) };
     const prev = songs.find(x => x.id === id);
     if (upVideo) { song.video = URL.createObjectURL(upVideo.file); song.videoName = upVideo.name; }
     else if (keepVideo && prev) { song.video = prev.video; song.videoName = prev.videoName; song.videoPath = prev.videoPath; }
@@ -1576,7 +1577,7 @@ $('addGo').onclick = async () => {
     if (CLOUD.on) await cloudSave(song, { audio: ADD.audio || (ADD.oszAudio ? new Blob([ADD.oszAudio.bytes], { type: 'audio/mpeg' }) : null), audioName, thumb: upThumb, video: upVideo, dropVideo: !ADD.video && prev && prev.videoPath });
     const at = songs.findIndex(x => x.id === id);
     if (at >= 0) songs[at] = song; else songs.push(song);
-    S.song = id; if (!hasK(song, S.keys)) S.keys = S.keys === 4 ? 6 : 4;
+    S.song = id; if (!hasK(song, S.keys)) S.keys = KS.find(k => hasK(song, k)) || 4;
     pop(); if (topOv() === 'ovAdd') pop();
     renderAll(); uiTick(); if (editing) gToast('곡을 수정했어요.', 2200);
   } catch (err) {
@@ -1722,7 +1723,7 @@ addEventListener('keydown', e => {
     else if (k === 'ArrowDown') { e.preventDefault(); moveSong(1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); moveDiff(-1); }
     else if (k === 'ArrowRight') { e.preventDefault(); moveDiff(1); }
-    else if (k === 'Tab') { e.preventDefault(); if (hasK(cur, S.keys === 4 ? 6 : 4)) { S.keys = S.keys === 4 ? 6 : 4; renderSide(); uiTick(); } }
+    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderSide(); uiTick(); } }
     else if (k === 'Enter' && !document.activeElement?.closest('.shead, #addMine')) { e.preventDefault(); startGame(); }
     else if (k === 'Escape') show('title');
     return;
@@ -1747,7 +1748,7 @@ cv.addEventListener('pointerup', pUp); cv.addEventListener('pointercancel', pUp)
 const SH = 0, KEYH = 84;
 function geo(){
   const k = R.keys, wing = S.gear === 'wing', blade = S.gear === 'blade', moon = S.gear === 'moon', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : blade ? (W < 520 ? 14 : 24) : moon ? (W < 520 ? 14 : 22) : 0;
-  const lw = Math.min(k === 4 ? 92 : 74, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : moon ? 52 : 48), W*0.1);
+  const lw = Math.min({ 4: 92, 5: 84, 6: 74, 7: 66 }[k] || 66, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : moon ? 52 : 48), W*0.1);
   let x0 = (W - GW)/2;
   if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
   const deck = moon ? Math.round(Math.min(170, Math.max(120, H*0.2))) : KEYH;
@@ -2502,7 +2503,7 @@ $('btnGo').onclick = startGame;
 /* ---------- boot ---------- */
 syncSet();
 fetch('songs.json').then(r => r.json()).then(data => {
-  songs = data.map(s => ({ ...s, artist: 'Claude · 오리지널 테스트 곡' }));
+  songs = data.map(s => ({ ...s }));
   if (curScreen() === 'select') renderAll(); else { cur = songs.find(s => s.id === S.song) || songs[0]; setAcc(cur.id); }
   cloudInit();
 }).catch(() => { $('list').innerHTML = '<li class="note">곡 목록을 불러오지 못했어요. 새로고침해 주세요.</li>'; });
