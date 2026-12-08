@@ -664,6 +664,7 @@ function show(id){
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
   stack.length = 0;
   $('rain').style.display = id === 'title' ? '' : 'none';
+  if (id !== 'select') pvStop();
   focusFirst(id);
 }
 function push(id){ $(id).classList.add('on'); stack.push(id); focusFirst(id); }
@@ -781,9 +782,54 @@ function renderList(){
   }).join('') + note + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si si2 add" id="addMine"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>곡 추가${CLOUD.on ? ' (관리자)' : ''} · 음원 · 채보 · 썸네일 · 영상</span></button></li>`);
 }
 let lastCenter = '';
+/* ---------- song preview on the select screen (highlight loop, fades in/out) ---------- */
+const PV = { el: new Audio(), id: null, timer: 0, fade: 0, seg: null, looping: false, url: {} };
+PV.el.preload = 'auto';
+const pvVol = () => S.mv / 100 * 0.8;
+function pvFade(to, ms, done){
+  cancelAnimationFrame(PV.fade); const a = PV.el, from = a.volume, t0 = performance.now();
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); a.volume = clamp(from + (to - from) * p, 0, 1); if (p < 1) PV.fade = requestAnimationFrame(tick); else done && done(); };
+  tick();
+}
+function pvStop(){ clearTimeout(PV.timer); PV.id = null; PV.seg = null; PV.looping = false; if (!PV.el.paused) pvFade(0, 250, () => { if (!PV.id) PV.el.pause(); }); }
+async function pvSrc(song){
+  if (PV.url[song.id]) return PV.url[song.id];
+  if (song.audioParts && !String(song.file).startsWith('blob:')) return (PV.url[song.id] = URL.createObjectURL(await fetchMedia(song.audioPath, song.audioParts)));
+  return song.file;
+}
+function pvLoad(src){ return new Promise((res, rej) => { const a = PV.el; a.oncanplay = () => res(); a.onerror = () => rej(new Error('preview')); a.src = src; a.load(); }); }
+function pvPlay(song){
+  if (!song) return pvStop();
+  if (PV.id === song.id) return;
+  PV.id = song.id; PV.seg = null; clearTimeout(PV.timer);
+  if (!PV.el.paused) pvFade(0, 150);
+  PV.timer = setTimeout(async () => {
+    const live = () => PV.id === song.id && curScreen() === 'select';
+    if (!live()) return;
+    try {
+      const src = await pvSrc(song); if (!live()) return;
+      try { await pvLoad(src); } catch (e) { if (!song.audioPath || song.audioParts) throw e; await pvLoad(rawURL(song.audioPath)); }
+      if (!live()) return;
+      const a = PV.el, d = a.duration || song.duration || 0, st = song.preview != null ? song.preview : d > 60 ? Math.round(d * 0.35) : 0;
+      PV.seg = { st, end: Math.min(d || st + 25, st + 25) };
+      a.currentTime = st;
+      if (st > 1 && a.currentTime < st - 1 && !String(a.src).startsWith('blob:')) { // server without range support: load the whole file so we can seek
+        const u = URL.createObjectURL(await (await fetch(a.src)).blob()); PV.url[song.id] = u; if (!live()) return; await pvLoad(u); a.currentTime = st;
+      }
+      a.volume = 0; await a.play(); if (!live()) { a.pause(); return; }
+      pvFade(pvVol(), 700);
+    } catch (e) { /* no preview for this song */ }
+  }, 320);
+}
+PV.el.addEventListener('timeupdate', () => {
+  const a = PV.el, sg = PV.seg; if (!PV.id || !sg || PV.looping) return;
+  if (a.currentTime >= sg.end - 0.9) { PV.looping = true; pvFade(0, 800, () => { if (!PV.id || !PV.seg) return; a.currentTime = PV.seg.st; pvFade(pvVol(), 800, () => { PV.looping = false; }); }); }
+});
+PV.el.addEventListener('ended', () => { if (PV.id && PV.seg) { PV.looping = false; PV.el.currentTime = PV.seg.st; PV.el.play().catch(() => {}); } });
 function renderSide(){
   const v = visSongs();
   cur = songs.find(x => x.id === S.song) || v[0] || songs[0];
+  if (curScreen() === 'select') pvPlay(cur);
   for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !cur || !hasK(cur, +b.dataset.k); }
   $('kNum').textContent = S.keys;
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.m === S.mode);
@@ -868,6 +914,7 @@ function syncSet(){
   $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100;
+  if (PV.id && !PV.looping) { cancelAnimationFrame(PV.fade); PV.el.volume = pvVol(); }
   renderKB();
 }
 const setS = (k, v) => { S[k] = v; store.set(k === 'bgDim' ? 'bgDim2' : k === 'gear' ? 'gear2' : k, v); syncSet(); };
@@ -1940,6 +1987,7 @@ const ro = new ResizeObserver(resize); ro.observe(cv);
 
 async function startGame(){
   if (!cur || !hasC(cur, S.keys, S.diff)) return;
+  pvStop();
   ensureCtx(); $('btnGo').disabled = true;
   try {
     const buf = await fetchBuf(cur);
