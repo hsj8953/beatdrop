@@ -715,15 +715,19 @@ const FS_HELP = '이 화면에서는 전체화면이 막혀 있어요. 게임 �
 async function toggleFS(){
   const d = document, el = d.documentElement;
   try {
-    if (fsEl()) { await (d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen()); return; }
+    if (fsEl()) { try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} await (d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen()); return; }
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req || d.fullscreenEnabled === false || d.webkitFullscreenEnabled === false) { gToast(/iPhone|iPad/.test(navigator.userAgent) ? '아이폰은 전체화면을 지원하지 않아요. 공유 버튼 → 홈 화면에 추가로 열면 화면이 꽉 차요.' : FS_HELP); return; }
     await req.call(el, { navigationUI: 'hide' });
+    // Chrome/Edge: keep Esc for the game (pause/menu); holding Esc still leaves fullscreen
+    try { if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch (e) {}
   } catch (e) { gToast(FS_HELP); }
 }
 for (const b of document.querySelectorAll('.fsBtn')) { b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); toggleFS(); }); }
-document.addEventListener('fullscreenchange', () => { fsSync(); if (R && R.keys) requestAnimationFrame(resize); });
-document.addEventListener('webkitfullscreenchange', fsSync);
+// leaving fullscreen in the middle of a song (e.g. Esc on browsers without keyboard lock) pauses instead of playing on
+const fsLeftPause = () => { if (!fsEl() && R && R.src && !R.paused && !R.ended && !R.resuming && curScreen() === 'game' && !topOv()) togglePause(); };
+document.addEventListener('fullscreenchange', () => { fsSync(); fsLeftPause(); if (!fsEl()) try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} if (R && R.keys) requestAnimationFrame(resize); });
+document.addEventListener('webkitfullscreenchange', () => { fsSync(); fsLeftPause(); });
 
 /* ---------- title ---------- */
 (() => {
