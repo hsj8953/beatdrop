@@ -6,12 +6,12 @@
 // firebase.apiKey가 비어 있으면 클라우드 없이 지금처럼 브라우저 안에서만 곡을 추가하는 로컬 모드로 동작해요.
 window.BD_CONFIG = {
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyATdsamR4a4VK_UZ56ZLfgtFB8ghVjDpyw",
+    authDomain: "beatdrop-7d70d.firebaseapp.com",
+    projectId: "beatdrop-7d70d",
+    storageBucket: "beatdrop-7d70d.firebasestorage.app",
+    messagingSenderId: "372083760229",
+    appId: "1:372083760229:web:7cdf8777181189444eba8c"
   },
   adminEmail: "",
   repo: "hsj8953/beatdrop",
