@@ -619,7 +619,7 @@ function renderList(){
   $('list').innerHTML = songs.map(s => {
     const b = bestOf(s.id), m = meta(s.id);
     return `<li style="--song:${m.song};--ink:${m.ink}"><button class="si cut${s.id===S.song?' on':''}" data-id="${esc(s.id)}" aria-pressed="${s.id===S.song}">${jacketHTML(s.id, 'th cut-sm')}<span class="tx"><b>${esc(s.title)}</b><small>${s.bpm ? esc(s.bpm)+' BPM · ' : ''}${fmtT(s.duration)}</small></span><span class="rb cut-sm ${rbClass(b && b.rank)}">${b ? esc(b.rank) : '—'}</span></button></li>`;
-  }).join('') + (!songs.length && CLOUD.on && !CLOUD.admin ? `<li class="note" style="padding:14px 4px;font-size:13px">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>` : '') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
+  }).join('') + (CLOUD.on && CLOUD.err ? `<li class="note" style="padding:14px 4px;font-size:13px">곡 목록을 불러오지 못했어요 (${esc(CLOUD.err)}). <button class="tbtn cut-sm" id="cloudRetry" style="margin-top:8px">다시 시도</button></li>` : !songs.length && CLOUD.on && !CLOUD.admin ? `<li class="note" style="padding:14px 4px;font-size:13px">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>` : '') + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si add cut" id="addMine"><span class="fold cut-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b style="font-size:14px">곡 추가</b><small>음원 · 채보(JSON, osz) · 썸네일 · 영상</small></span></button></li>`);
 }
 let lastCenter = '';
 function renderSide(){
@@ -664,6 +664,7 @@ $('center').addEventListener('click', e => {
   S.song = songs[0] ? songs[0].id : null; renderAll(); gToast(`"${title}"을(를) 목록에서 지웠어요.`);
 });
 $('list').addEventListener('click', e => {
+  if (e.target.closest('#cloudRetry')) { cloudLoad(); return; }
   const b = e.target.closest('.si'); if (!b) return;
   if (b.id === 'addMine') { openAdd(); return; }
   if (S.song === b.dataset.id && e.detail >= 2) { startGame(); return; }
@@ -841,42 +842,77 @@ const CLOUD = { on: !!(CFG.firebase && CFG.firebase.apiKey), ready: false, user:
 const rawURL = path => `https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || 'main'}/${path}`;
 const ghToken = () => store.get('ghToken', '');
 const extOf = (name, fb) => { const m = /\.([a-z0-9]{2,5})$/i.exec(name || ''); return (m ? m[1] : fb).toLowerCase(); };
+// reads go through Firestore's plain REST API (no long-lived streams, works behind tracking blockers);
+// the SDK is only loaded for admin sign-in and writes
+const FS_REST = () => `https://firestore.googleapis.com/v1/projects/${CFG.firebase.projectId}/databases/(default)/documents`;
+function fsVal(v){
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return +v.integerValue;
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return Date.parse(v.timestampValue);
+  if ('mapValue' in v) return fsObj(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  return null;
+}
+const fsObj = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fsVal(v)]));
+async function fsList(path, signal){
+  const out = []; let tok = '';
+  do {
+    const r = await fetch(`${FS_REST()}/${path}?pageSize=300&key=${encodeURIComponent(CFG.firebase.apiKey)}${tok ? '&pageToken=' + encodeURIComponent(tok) : ''}`, { signal, cache: 'no-store' });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error((j.error && j.error.message) || `HTTP ${r.status}`); }
+    const j = await r.json();
+    for (const d of j.documents || []) out.push({ id: d.name.split('/').pop(), data: fsObj(d.fields) });
+    tok = j.nextPageToken || '';
+  } while (tok);
+  return out;
+}
 async function cloudInit(){
   updateAdminUI();
   if (!CLOUD.on) return;
+  cloudLoad();
   try {
-    const M = await import('./vendor/firebase.js'), A = M, U = M, F = M;
-    const app = A.initializeApp(CFG.firebase), auth = U.getAuth(app), db = F.getFirestore(app);
-    CLOUD.fb = { A, U, F, app, auth, db };
-    U.onAuthStateChanged(auth, u => {
+    const M = await import('./vendor/firebase.js');
+    const app = M.initializeApp(CFG.firebase), auth = M.getAuth(app);
+    const db = M.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    CLOUD.fb = { A: M, U: M, F: M, app, auth, db };
+    M.getRedirectResult(auth).catch(() => {});
+    M.onAuthStateChanged(auth, u => {
       CLOUD.user = u; CLOUD.admin = !!(u && u.email && CFG.adminEmail && u.email.toLowerCase() === CFG.adminEmail.toLowerCase());
       updateAdminUI(); if (curScreen() === 'select') renderAll();
     });
-    await cloudLoad();
-    CLOUD.ready = true; if (curScreen() === 'select') renderAll();
-  } catch (err) {
-    console.error(err); CLOUD.err = String(err.message || err); updateAdminUI();
-    gToast('서버에서 곡을 불러오지 못했어요. 기본 곡만 보여요.', 5000);
-  }
+  } catch (err) { console.error(err); CLOUD.authErr = String(err.message || err); updateAdminUI(); }
 }
 async function cloudLoad(){
-  const { F, db } = CLOUD.fb;
-  const snap = await F.getDocs(F.collection(db, 'songs'));
-  const list = [];
-  await Promise.all(snap.docs.map(async d => {
-    const v = d.data(), id = d.id, charts = emptyK();
-    const cs = await F.getDocs(F.collection(db, 'songs', id, 'charts'));
-    cs.forEach(c => { const K = +c.id; if (!KS.includes(K)) return; for (const [diff, str] of Object.entries(c.data())) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} } });
-    const src = Object.assign(emptyK(), v.src || {}), slotsRaw = emptyK();
-    for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
-    META[id] = { jacket: v.thumbPath ? v.thumbPath : null, jacketRaw: v.thumbPath ? rawURL(v.thumbPath) : null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
-    list.push({ id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
-      audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, thumbPath: v.thumbPath || null,
-      video: v.videoPath || null, videoPath: v.videoPath || null, videoName: v.videoName || '', createdAt: v.createdAt || 0 });
-  }));
-  list.sort((a, b) => a.createdAt - b.createdAt);
-  songs = songs.filter(x => !x.cloud).concat(list);
-  if (curScreen() === 'select') renderAll();
+  CLOUD.ready = false; CLOUD.err = ''; if (curScreen() === 'select') renderAll();
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 12000);
+  try {
+    const docs = await fsList('songs', ac.signal);
+    const list = await Promise.all(docs.map(async ({ id, data: v }) => {
+      const charts = emptyK();
+      for (const c of await fsList(`songs/${encodeURIComponent(id)}/charts`, ac.signal)) {
+        const K = +c.id; if (!KS.includes(K)) continue;
+        for (const [diff, str] of Object.entries(c.data)) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} }
+      }
+      const src = Object.assign(emptyK(), v.src || {}), slotsRaw = emptyK();
+      for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
+      META[id] = { jacket: v.thumbPath || null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
+      return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
+        audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, thumbPath: v.thumbPath || null,
+        video: v.videoPath || null, videoPath: v.videoPath || null, videoName: v.videoName || '', createdAt: v.createdAt || 0 };
+    }));
+    list.sort((a, b) => a.createdAt - b.createdAt);
+    songs = songs.filter(x => !x.cloud).concat(list);
+    if (!songs.some(x => x.id === S.song) && songs[0]) S.song = songs[0].id;
+  } catch (err) {
+    console.error(err);
+    CLOUD.err = err.name === 'AbortError' ? '서버 응답이 너무 늦어요' : String(err.message || err);
+  } finally {
+    clearTimeout(timer); CLOUD.ready = true;
+    updateAdminUI(); if (curScreen() === 'select') renderAll();
+  }
 }
 // one commit with every changed media file (keeps Vercel to a single redeploy)
 async function ghCommit(files, message, onStep){
@@ -930,7 +966,7 @@ function updateAdminUI(){
   $('legal').textContent = CLOUD.on ? '곡은 관리자가 서버에 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.' : '추가한 곡은 이 기기에서만 재생되고, 새로고침하면 사라져요.';
   const login = $('admLogin'), logout = $('admLogout'), tok = $('admTok');
   if (!CLOUD.on) { st.textContent = '아직 파이어베이스가 연결되지 않았어요 (firebase-config.js가 비어 있어요). 지금은 곡을 이 브라우저 안에만 추가할 수 있어요.'; login.hidden = true; logout.hidden = true; tok.hidden = true; return; }
-  if (CLOUD.err) { st.textContent = '서버 연결 오류: ' + CLOUD.err; }
+  if (CLOUD.authErr) { st.textContent = '로그인 기능을 불러오지 못했어요: ' + CLOUD.authErr; }
   else if (!CLOUD.user) st.textContent = '로그인하지 않았어요. 친구들은 로그인 없이 곡을 플레이할 수 있고, 곡 추가·수정·삭제는 관리자만 할 수 있어요.';
   else st.textContent = CLOUD.admin ? `관리자로 로그인했어요 (${CLOUD.user.email}). 곡 선택 화면에서 곡을 추가할 수 있어요.` : `${CLOUD.user.email} 계정은 관리자가 아니에요.`;
   login.hidden = !!CLOUD.user; logout.hidden = !CLOUD.user; tok.hidden = !CLOUD.admin;
@@ -940,7 +976,7 @@ $('admLogin').onclick = async () => {
   if (!CLOUD.fb) { gToast('서버에 아직 연결되지 않았어요. 잠시 후 다시 눌러주세요.'); return; }
   const { U, auth } = CLOUD.fb;
   try { await U.signInWithPopup(auth, new U.GoogleAuthProvider()); }
-  catch (err) { gToast(/popup-closed/.test(err.code || '') ? '로그인 창을 닫았어요.' : /unauthorized-domain/.test(err.code || '') ? '이 주소가 파이어베이스 승인된 도메인에 없어요.' : '로그인하지 못했어요: ' + (err.code || err.message), 5000); }
+  catch (err) { if (/popup-blocked|operation-not-supported|cancelled-popup/.test(err.code || '')) { try { await U.signInWithRedirect(auth, new U.GoogleAuthProvider()); return; } catch (e2) { err = e2; } } gToast(/popup-closed/.test(err.code || '') ? '로그인 창을 닫았어요.' : /unauthorized-domain/.test(err.code || '') ? '이 주소가 파이어베이스 승인된 도메인에 없어요.' : '로그인하지 못했어요: ' + (err.code || err.message), 5000); }
 };
 $('admLogout').onclick = () => CLOUD.fb && CLOUD.fb.U.signOut(CLOUD.fb.auth);
 $('admTokSave').onclick = () => { store.set('ghToken', $('admToken').value.trim()); $('admTokMsg').textContent = '저장했어요. 이 브라우저에만 저장되고 서버로는 보내지 않아요.'; };
@@ -2504,9 +2540,8 @@ $('btnGo').onclick = startGame;
 syncSet();
 fetch('songs.json').then(r => r.json()).then(data => {
   songs = data.map(s => ({ ...s }));
-  if (curScreen() === 'select') renderAll(); else { cur = songs.find(s => s.id === S.song) || songs[0]; setAcc(cur.id); }
-  cloudInit();
-}).catch(() => { $('list').innerHTML = '<li class="note">곡 목록을 불러오지 못했어요. 새로고침해 주세요.</li>'; });
+  if (curScreen() === 'select') renderAll(); else { cur = songs.find(s => s.id === S.song) || songs[0] || null; if (cur) setAcc(cur.id); }
+}).catch(err => console.error(err)).finally(() => cloudInit());
 }
 </script>
 </body>
