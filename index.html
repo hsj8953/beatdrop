@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>STARLIGHT</title>
+<title>RHYTHM RUSH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,64 +58,57 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 <div class="gtoast cut-sm" id="gtoast" role="status"></div>
 
 <style>
-#title{flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#22186a 0%,#100b36 42%,#04030d 100%)}
+@font-face{font-family:RROrb;src:url(fonts/orbitron-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+#title{flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;overflow:hidden;background:#02051a;color:#fff}
 #title>*{position:relative}
-.st-sky{position:absolute!important;inset:0;overflow:hidden;pointer-events:none}
-.st-aurora{position:absolute;left:-20%;right:-20%;top:8%;height:46vh;background:linear-gradient(100deg,transparent 10%,rgb(90 220 255/.18) 30%,rgb(150 120 255/.2) 50%,rgb(255 130 220/.14) 70%,transparent 90%);filter:blur(40px);border-radius:50%;animation:stau 9s ease-in-out infinite alternate}
-.st-glow{position:absolute;left:50%;top:44%;width:min(70vw,760px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgb(150 190 255/.36),rgb(120 90 255/.14) 38%,transparent 66%);filter:blur(10px);animation:stbr 3.2s ease-in-out infinite}
-.st-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px #cfe0ff;animation:sttw ease-in-out infinite}
-.st-stars i.big{width:3px;height:3px;box-shadow:0 0 10px #fff,0 0 20px #9fb8ff}
-.st-stars i.x::before,.st-stars i.x::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:1px;margin:-.5px 0 0 -9px;background:linear-gradient(90deg,transparent,#fff,transparent)}
-.st-stars i.x::after{transform:rotate(90deg)}
-.st-const{position:absolute;inset:0;width:100%;height:100%}
-.st-const line{stroke:rgb(190 210 255/.45);stroke-width:1;stroke-dasharray:400;stroke-dashoffset:400;animation:stdraw 2.4s ease forwards}
-.st-const circle{fill:#fff;filter:drop-shadow(0 0 4px #bcd4ff);opacity:0;animation:stpop .4s ease forwards}
-.st-meteor{position:absolute;width:180px;height:2px;background:linear-gradient(90deg,transparent,rgb(170 210 255/.6) 70%,#fff);border-radius:2px;filter:drop-shadow(0 0 6px #bcd8ff);transform:rotate(var(--r));opacity:0;animation:stmt var(--d) cubic-bezier(.4,0,.6,1) var(--dl) infinite}
-.st-core{display:flex;flex-direction:column;align-items:center;margin-top:-4vh}
-.st-mark{width:clamp(40px,5vw,58px);margin-bottom:10px;filter:drop-shadow(0 0 14px #bfe0ff);animation:stmk 1s cubic-bezier(.3,1.6,.5,1) .55s both,stspin 12s linear 2s infinite}
-.st-logo{position:relative;margin:0;font:italic 800 clamp(52px,11.5vw,140px)/.9 "Chakra Petch",sans-serif;letter-spacing:.04em;white-space:nowrap}
-.st-logo .c{display:inline-block;color:transparent;background:linear-gradient(180deg,#fff 0%,#dbe8ff 45%,#9fb6ff 75%,#c9a8ff 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 16px rgb(150 180 255/.65));animation:stch .7s cubic-bezier(.2,.9,.25,1.15) both}
-.st-logo::after{content:"";position:absolute;inset:-10% -4%;background:linear-gradient(105deg,transparent 42%,rgb(255 255 255/.9) 50%,transparent 58%);background-size:250% 100%;mix-blend-mode:overlay;animation:stsw 4.2s ease-in-out 1.8s infinite;pointer-events:none}
-.st-spark{position:absolute;width:22px;height:22px;pointer-events:none;opacity:0;animation:stsp 3s ease-in-out infinite}
-.st-spark::before,.st-spark::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;margin:-1px 0 0 -11px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 8px #fff}
-.st-spark::after{transform:rotate(90deg)}
-.st-press{margin-top:clamp(44px,9vh,80px);padding:10px 28px;padding-left:calc(28px + .26em);border:1.5px solid rgb(220 230 255/.85);border-radius:999px;font:700 clamp(12px,1.5vw,15px) "Chakra Petch",sans-serif;letter-spacing:.26em;color:#fff;background:rgb(10 12 40/.35);box-shadow:0 0 22px rgb(140 170 255/.35),inset 0 0 12px rgb(140 170 255/.25);animation:stfd .6s ease 1.6s both,stpr 1.8s ease-in-out 2.2s infinite}
-.st-foot{position:absolute!important;inset:auto 0 16px;display:flex;justify-content:space-between;padding:0 24px;font:500 11px "Chakra Petch",sans-serif;color:rgb(190 198 240/.55);letter-spacing:.1em;pointer-events:none;animation:stfd 1s ease 1.8s both}
-.st-flash{position:absolute!important;inset:0;background:#fff;opacity:0;pointer-events:none;animation:tlflash .9s ease-out both}
-.st-burst{position:absolute!important;left:50%;top:44%;width:0;height:0;pointer-events:none}
-.st-burst i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 10px #cfe0ff;opacity:0}
-#title .fsBtn{background:rgb(20 16 60/.7);color:#fff}
-#title.out .st-burst i{animation:stbu .6s cubic-bezier(.1,.7,.3,1) both}
-#title.out .st-core{animation:tlout .5s cubic-bezier(.5,0,.8,.3) both}
-@keyframes stau{from{transform:translateX(-6%) skewY(-6deg)}to{transform:translateX(6%) skewY(4deg)}}
-@keyframes stbr{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
-@keyframes sttw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
-@keyframes stdraw{to{stroke-dashoffset:0}}@keyframes stpop{to{opacity:1}}
-@keyframes stmt{0%{opacity:0;translate:0 0}5%{opacity:1}22%{opacity:0;translate:var(--tx) var(--ty)}100%{opacity:0;translate:var(--tx) var(--ty)}}
-@keyframes stmk{from{opacity:0;transform:scale(.2) rotate(-90deg)}to{opacity:1;transform:none}}
-@keyframes stspin{to{transform:rotate(360deg)}}
-@keyframes stch{from{opacity:0;transform:translateY(-40%) scale(1.4);filter:blur(8px)}to{opacity:1;transform:none}}
-@keyframes stsw{0%{background-position:150% 0}45%,100%{background-position:-60% 0}}
-@keyframes stsp{0%,70%,100%{opacity:0;transform:scale(.2) rotate(0)}80%{opacity:1;transform:scale(1) rotate(45deg)}}
-@keyframes stfd{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes stpr{0%,100%{opacity:1}50%{opacity:.5}}
-@keyframes stbu{0%{opacity:1;transform:translate(0,0) scale(1.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
-@keyframes tlflash{0%{opacity:.9}100%{opacity:0}}
-@keyframes tlout{to{transform:scale(1.25);opacity:0;filter:blur(6px)}}
-@media (max-width:600px){.st-foot{font-size:10px;padding:0 16px}}
+.ez-bg{position:absolute!important;inset:-40px;filter:blur(28px);background:radial-gradient(40% 55% at 22% 45%,rgb(40 90 255/.55),transparent 70%),radial-gradient(35% 45% at 82% 30%,rgb(120 60 220/.45),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgb(20 40 160/.6),transparent 70%),linear-gradient(180deg,#071044 0%,#0a1a7a 45%,#050a33 100%);animation:ezbg 12s ease-in-out infinite alternate}
+.ez-beam{position:absolute!important;top:-10%;height:120%;width:7vw;filter:blur(16px);background:linear-gradient(rgb(120 170 255/0),rgb(120 170 255/.22),rgb(120 170 255/0));animation:ezbm 6s ease-in-out infinite alternate;pointer-events:none}
+.ez-bokeh{position:absolute!important;inset:0;pointer-events:none}
+.ez-bokeh i{position:absolute;border-radius:50%;filter:blur(3px);background:radial-gradient(circle,rgb(150 220 255/.55),rgb(80 150 255/.15) 60%,transparent 72%);animation:ezbk ease-in-out infinite alternate}
+.ez-logo{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-6vh;isolation:isolate}
+.ez-flare{position:absolute;left:50%;top:40%;z-index:-1;width:min(40vw,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(255 255 255/.95) 0%,rgb(160 235 255/.75) 14%,rgb(60 160 255/.35) 36%,transparent 66%);filter:blur(2px);animation:ezfla 1.4s cubic-bezier(.2,.8,.2,1) .6s both,ezpul 3s ease-in-out 2s infinite;pointer-events:none}
+.ez-flare::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgb(255 255 255/.16) 0 2deg,transparent 2deg 9deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:ezrot 40s linear infinite}
+.ez-streak{position:absolute;left:50%;top:40%;z-index:-1;width:130vw;height:3px;transform:translate(-50%,-50%) scaleX(0);background:linear-gradient(90deg,transparent,rgb(140 210 255/.7) 30%,#fff 50%,rgb(140 210 255/.7) 70%,transparent);filter:blur(1px) drop-shadow(0 0 10px #8fd8ff);animation:ezstk 1s cubic-bezier(.2,.8,.2,1) .7s both;pointer-events:none}
+.ez-bloom{position:absolute;left:50%;top:calc(100% - 40px);z-index:-1;width:min(60vw,640px);height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.85),rgb(180 220 255/.35) 60%,transparent);filter:blur(10px);animation:ezfd 1s ease 1.2s both;pointer-events:none}
+.ez-logo svg{display:block;overflow:visible;width:min(58vw,560px);height:auto;filter:drop-shadow(0 0 10px rgb(140 210 255/.65)) drop-shadow(0 0 26px rgb(70 160 255/.45))}
+.ez-logo .ln{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ez-logo .g{opacity:0;animation:ezlt .6s ease both}
+.ez-logo .vl line{stroke:url(#ezvg);stroke-width:1.6;stroke-dasharray:400;stroke-dashoffset:400;animation:ezdr .8s cubic-bezier(.2,.8,.2,1) both}
+.ez-sub{display:flex;gap:min(4.2vw,46px);margin-top:min(3vw,30px);font:700 clamp(18px,3.1vw,36px) RROrb,"Chakra Petch",sans-serif;color:#fff;text-shadow:0 0 8px #bfe6ff,0 0 20px rgb(120 190 255/.7)}
+.ez-sub b{font-weight:700;opacity:0;animation:ezfd .5s ease both}
+.ez-press{margin-top:clamp(30px,6vh,56px);padding:8px 18px;border:2px solid rgb(235 242 255/.9);border-radius:999px;font:700 clamp(12px,1.3vw,15px) "Noto Sans KR",sans-serif;letter-spacing:.02em;background:rgb(5 10 40/.35);animation:ezfd .6s ease 1.8s both,ezpr 1.6s ease-in-out 2.4s infinite}
+.ez-press em{font-style:normal;color:#45d6ff}
+.ez-foot{position:absolute!important;bottom:14px;left:0;right:0;text-align:center;font:700 10.5px/1.5 RROrb,"Chakra Petch",sans-serif;letter-spacing:.06em;color:rgb(230 236 255/.75);pointer-events:none;animation:ezfd 1s ease 2s both}
+.ez-flash{position:absolute!important;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ezfl .8s ease-out both}
+#title .fsBtn{background:rgb(10 20 70/.6);color:#fff}
+#title.out .ez-logo,#title.out .ez-press{animation:ezgo .45s cubic-bezier(.5,0,.8,.3) both}
+#title.out .ez-flash{animation:ezfl2 .45s ease-in both}
+@keyframes ezbg{to{transform:scale(1.08) translateX(-2%)}}
+@keyframes ezbm{from{opacity:.4}to{opacity:1}}
+@keyframes ezbk{from{transform:translateY(0);opacity:.35}to{transform:translateY(-24px);opacity:.9}}
+@keyframes ezfla{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes ezpul{0%,100%{filter:blur(2px) brightness(1)}50%{filter:blur(2px) brightness(1.15)}}
+@keyframes ezrot{to{transform:rotate(360deg)}}
+@keyframes ezstk{to{transform:translate(-50%,-50%) scaleX(1)}}
+@keyframes ezlt{0%{opacity:0;filter:brightness(3) blur(4px)}100%{opacity:1;filter:none}}
+@keyframes ezdr{to{stroke-dashoffset:0}}
+@keyframes ezfd{from{opacity:0}to{opacity:1}}
+@keyframes ezpr{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes ezfl{0%{opacity:.85}100%{opacity:0}}
+@keyframes ezfl2{from{opacity:0}to{opacity:.9}}
+@keyframes ezgo{to{opacity:0;transform:scale(1.15);filter:blur(6px) brightness(2)}}
+@media (max-width:600px){.ez-logo svg{width:84vw}.ez-sub{font-size:22px}}
 @media (prefers-reduced-motion:reduce){#title *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <section id="title" class="screen on" aria-label="타이틀">
-  <div class="st-sky" aria-hidden="true"><div class="st-aurora"></div><div class="st-glow"></div><div class="st-stars" id="tlStars"></div><svg class="st-const" id="tlConst" preserveAspectRatio="none"></svg><div id="tlMeteors"></div></div>
-  <div class="st-core">
-    <svg class="st-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="stg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#bcd2ff"/><stop offset="1" stop-color="#b79cff"/></linearGradient></defs><path d="M20 1C22 14 26 18 39 20C26 22 22 26 20 39C18 26 14 22 1 20C14 18 18 14 20 1Z" fill="url(#stg)"/></svg>
-    <h1 class="st-logo" aria-label="STARLIGHT"><span class="c" style="animation-delay:0.25s">S</span><span class="c" style="animation-delay:0.32s">T</span><span class="c" style="animation-delay:0.39s">A</span><span class="c" style="animation-delay:0.46s">R</span><span class="c" style="animation-delay:0.53s">L</span><span class="c" style="animation-delay:0.60s">I</span><span class="c" style="animation-delay:0.67s">G</span><span class="c" style="animation-delay:0.74s">H</span><span class="c" style="animation-delay:0.81s">T</span><i class="st-spark" style="left:8%;top:18%;animation-delay:2s"></i><i class="st-spark" style="left:92%;top:10%;animation-delay:3s"></i><i class="st-spark" style="left:60%;top:85%;animation-delay:4s"></i></h1>
-    <div class="st-press">PRESS ANY KEY</div>
-  </div>
-  <div class="st-burst" id="tlBurst" aria-hidden="true"></div>
+  <div class="ez-bg" aria-hidden="true"></div>
+  <div class="ez-beam" style="left:30%" aria-hidden="true"></div><div class="ez-beam" style="left:64%;animation-delay:-3s" aria-hidden="true"></div>
+  <div class="ez-bokeh" id="tlBokeh" aria-hidden="true"></div>
+  <h1 class="ez-logo" aria-label="RHYTHM RUSH"><span class="ez-flare" aria-hidden="true"></span><span class="ez-streak" aria-hidden="true"></span><span class="ez-bloom" aria-hidden="true"></span><svg id="tlLogo" aria-hidden="true"></svg><span class="ez-sub" id="tlSub" aria-hidden="true"></span></h1>
+  <div class="ez-press">PRESS <em>ANY KEY</em> TO START</div>
   <button class="tbtn cut-sm fsBtn" style="position:absolute;top:18px;right:18px;z-index:2" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
-  <div class="st-flash" aria-hidden="true"></div>
-  <div class="st-foot"><span>VER 2.0</span><span>© 2026 STARLIGHT</span></div>
+  <div class="ez-flash" aria-hidden="true"></div>
+  <div class="ez-foot">VER 1.0.0<br>© 2026 RHYTHM RUSH. ALL RIGHTS RESERVED.</div>
 </section>
 
 <style>
@@ -719,15 +712,27 @@ document.addEventListener('webkitfullscreenchange', fsSync);
 
 /* ---------- title ---------- */
 (() => {
-  let r = 7; const rnd = () => ((r = r * 16807 % 2147483647) / 2147483647);
-  $('tlStars').innerHTML = Array.from({ length: 110 }, () => { const big = rnd() < .15, x = rnd() < .06; return `<i class="${big || x ? 'big' : ''} ${x ? 'x' : ''}" style="left:${rnd() * 100}%;top:${rnd() * 100}%;animation-duration:${1.6 + rnd() * 3}s;animation-delay:-${rnd() * 4}s"></i>`; }).join('');
-  $('tlMeteors').innerHTML = Array.from({ length: 7 }, (_, i) => `<div class="st-meteor" style="left:${30 + rnd() * 70}%;top:${-5 + rnd() * 35}%;--r:155deg;--tx:-${40 + rnd() * 20}vw;--ty:${20 + rnd() * 12}vw;--d:${3.2 + rnd() * 2.5}s;--dl:${1.2 + i * .7}s"></div>`).join('');
-  $('tlBurst').innerHTML = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2, d = 160 + rnd() * 260; return `<i style="--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;animation-delay:${rnd() * .08}s"></i>`; }).join('');
-  const G = [[[.08,.18],[.15,.12],[.22,.2],[.18,.3],[.1,.28]],[[.78,.14],[.86,.22],[.93,.16],[.88,.32],[.8,.36]],[[.12,.72],[.2,.66],[.27,.74]],[[.75,.7],[.84,.64],[.9,.74]]];
-  const drawConst = () => { const sv = $('tlConst'), W = innerWidth, H = innerHeight; let h = '', dl = .6;
-    G.forEach(g => { g.forEach((p, i) => { if (i) { const q = g[i - 1]; h += `<line x1="${q[0] * W}" y1="${q[1] * H}" x2="${p[0] * W}" y2="${p[1] * H}" style="animation-delay:${dl.toFixed(2)}s"/>`; dl += .15; } }); g.forEach(p => { h += `<circle cx="${p[0] * W}" cy="${p[1] * H}" r="2.6" style="animation-delay:${(dl - .5).toFixed(2)}s"/>`; }); });
-    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = h; };
-  drawConst(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawConst, 200); });
+  const C = 15, G = {
+    r: { w: 42, d: `M0 60V${C}Q0 0 ${C} 0H42` },
+    h: { w: 50, d: `M0 -32V60M0 ${C}Q0 0 ${C} 0H35Q50 0 50 ${C}V60` },
+    y: { w: 50, d: `M0 0V45Q0 60 ${C} 60H50M50 0V77Q50 92 35 92H4` },
+    t: { w: 44, d: `M14 -26V45Q14 60 29 60H44M0 0H40` },
+    m: { w: 78, d: `M0 60V${C}Q0 0 ${C} 0H63Q78 0 78 ${C}V60M39 0V60` },
+  };
+  const word = 'rhythm', hero = 2, gap = 24, TOP = -75, BOT = 135;
+  let x = 0; const parts = [], cuts = [];
+  [...word].forEach((c, i) => { const sc = i === hero ? 1.32 : 1; parts.push({ c, x, sc }); cuts.push(x - gap / 2); x += G[c].w * sc + gap; });
+  cuts.push(x - gap / 2); const W = x - gap;
+  let s = `<defs><linearGradient id="ezvg" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${BOT}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#e8f4ff" stop-opacity=".9"/><stop offset=".75" stop-color="#e8f4ff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  s += '<g class="vl">' + cuts.map((cx, i) => `<line x1="${cx}" y1="${TOP}" x2="${cx}" y2="${BOT}" style="animation-delay:${(0.15 + i * 0.07).toFixed(2)}s"/>`).join('') + '</g>';
+  parts.forEach((p, i) => { const d = G[p.c].d, sc = p.sc, oy = sc > 1 ? -(60 * sc - 60) / 2 - 6 : 0;
+    s += `<g class="g" style="animation-delay:${(0.75 + i * 0.09).toFixed(2)}s" transform="translate(${p.x} ${oy}) scale(${sc})">`
+      + `<path class="ln" d="${d}" stroke="#fff" stroke-width="${19 / sc}"/><path class="ln" d="${d}" stroke="#0b1d5c" stroke-width="${12 / sc}"/>`
+      + `<path class="ln" d="${d}" stroke="${i === hero ? '#9fe9ff' : '#fff'}" stroke-width="${8 / sc}"/></g>`; });
+  const lg = $('tlLogo'); lg.setAttribute('viewBox', `${-gap} -40 ${W + gap * 2} 140`); lg.innerHTML = s;
+  $('tlSub').innerHTML = [...'RUSH'].map((c, i) => `<b style="animation-delay:${(1.3 + i * 0.06).toFixed(2)}s">${c}</b>`).join('');
+  let r = 5; const rnd = () => ((r = r * 16807 % 2147483647) / 2147483647);
+  $('tlBokeh').innerHTML = Array.from({ length: 14 }, () => { const z = 20 + rnd() * 90; return `<i style="left:${rnd() * 100}%;top:${rnd() * 100}%;width:${z}px;height:${z}px;animation-duration:${4 + rnd() * 5}s;animation-delay:-${rnd() * 5}s"></i>`; }).join('');
 })();
 let leaving = false;
 function leaveTitle(){
@@ -1224,7 +1229,7 @@ $('calApply').onclick = () => { setS('offset', calValue); $('calApply').disabled
 $('calClose').onclick = () => { CAL.running = false; pop(); };
 
 /* ---------- auto chart for user mp3 (beat tracking + vocal pitch) ---------- */
-/* BEAT RAIN auto-charter v2: beat tracking + center-vocal pitch tracking + drum onsets */
+/* RHYTHM RUSH auto-charter v2: beat tracking + center-vocal pitch tracking + drum onsets */
 const AutoChart = (() => {
   const SR = 22050, N = 1024, HOP = 128, FPS = SR / HOP, NB = N / 2;
   const BIN = SR / N;
