@@ -13,7 +13,7 @@ window.BD_CONFIG = {
     messagingSenderId: "372083760229",
     appId: "1:372083760229:web:7cdf8777181189444eba8c"
   },
-  adminEmail: "",
+  adminEmail: "tpwls8953@gmail.com",
   repo: "hsj8953/beatdrop",
   branch: "main",
   mediaDir: "media"

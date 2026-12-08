@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // 관리자 구글 계정 (firebase-config.js의 adminEmail과 같게)
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == "ADMIN_EMAIL_HERE" && request.auth.token.email_verified == true;
+      return request.auth != null && request.auth.token.email == "tpwls8953@gmail.com" && request.auth.token.email_verified == true;
     }
     // 곡 정보: 누구나 읽기, 관리자만 쓰기
     match /songs/{songId} {
