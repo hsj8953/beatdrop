@@ -494,13 +494,13 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
   <div class="calwrap">
     <canvas id="calCv" width="300" height="360"></canvas>
     <div class="calside">
-      <p class="note" style="margin:0">노트가 판정선에 닿는 순간 아무 키나 누르세요. 소리와 노트가 같이 맞게 될 때까지 아래 값을 조절하면 돼요.</p>
+      <p class="note" style="margin:0">노트가 판정선에 닿는 순간 아무 키나 누르세요. 16번 치면 멈추고, 평균에 맞춰 싱크를 자동으로 맞춰요. 값은 아래에서 직접 바꿀 수도 있어요.</p>
       <div class="callast"><b id="calLast">—</b><span id="calLastJ"></span></div>
       <div class="calbar" id="calBar"><span class="z"></span><em>FAST</em><em>SLOW</em></div>
-      <div class="calavg">최근 평균 <b id="calAvg">—</b></div>
+      <div class="calavg">평균 <b id="calAvg">—</b> <span id="calCnt" style="float:right"></span></div>
       <div class="sl"><div class="h"><label>싱크 보정</label><b id="calVal"></b></div>
         <div class="slr"><button type="button" class="stp" id="calM">−</button><input class="rr" type="range" id="calOff" min="-200" max="200" step="1"><button type="button" class="stp" id="calP">+</button></div></div>
-      <button class="mbtn pri cut" id="calApply" disabled>평균에 맞춰 자동 조절</button>
+      <button class="mbtn pri cut" id="calApply" disabled>측정 중…</button>
     </div>
   </div>
 </div></div></div>
@@ -691,7 +691,7 @@ function show(id){
   focusFirst(id);
 }
 function ovState(){ document.documentElement.classList.toggle('ovon', stack.length > 0); }
-function push(id){ $(id).classList.add('on'); stack.push(id); ovState(); focusFirst(id); if (id === 'ovMenu') pvStop(); }
+function push(id){ $(id).classList.add('on'); stack.push(id); ovState(); focusFirst(id); pvStop(); }
 function pop(){ const id = stack.pop(); if (id) $(id).classList.remove('on'); ovState(); const top = topOv() || curScreen(); if (top) focusFirst(top); if (!stack.length) setTimeout(() => { if (curScreen() === 'select' && !topOv()) pvPlay(cur); }, 0); return id; }
 function focusFirst(id){
   if (id === 'game' || id === 'title') { if (document.activeElement) document.activeElement.blur(); return; }
@@ -1434,7 +1434,8 @@ function bindKey(code){
 $('kbReset').onclick = () => { for (const k of KS) KEYMAP[k] = DEFKEYS[k].slice(); store.set('keymap', KEYMAP); KEYMAP2[5] = KEYMAP2[7] = null; store.set('keymap2', KEYMAP2); binding = null; $('kbMsg').textContent = '기본 키로 되돌렸어요.'; renderKB(); };
 
 /* ---------- sync: DJMAX-style — notes fall to a judge line on a metronome, you tap, and tune the offset live ---------- */
-const CAL = { running: false, t0: 0, sched: 0, taps: [], raf: 0, flash: 0, last: null };
+const CAL = { running: false, done: false, t0: 0, sched: 0, taps: [], all: [], raf: 0, flash: 0, last: null };
+const CAL_N = 16;   // taps per measurement (first 2 are warm-up)
 const CAL_BPM = 120, CAL_IV = 60 / CAL_BPM;
 function calClick(when, accent){
   const o = actx.createOscillator(), gn = actx.createGain();
@@ -1445,7 +1446,7 @@ function calClick(when, accent){
 const calNow = () => clockNow() - lat() - S.offset / 1000;   // same "song time" rule the game uses
 function calStart(){
   ensureCtx(); actx.resume();
-  CAL.running = true; CAL.taps = []; CAL.last = null; CAL.t0 = actx.currentTime + 1.2; CAL.sched = 0;
+  CAL.running = true; CAL.done = false; CAL.taps = []; CAL.all = []; CAL.last = null; CAL.t0 = actx.currentTime + 1.2; CAL.sched = 0; $('calBar').querySelectorAll('i').forEach(i => i.remove());
   calUI(); cancelAnimationFrame(CAL.raf); CAL.raf = requestAnimationFrame(calFrame);
 }
 function calStop(){ CAL.running = false; cancelAnimationFrame(CAL.raf); }
@@ -1480,11 +1481,19 @@ function calTap(ts){
   if (t < -0.3) return;
   const k = Math.round(t / CAL_IV), dd = t - k * CAL_IV;
   if (Math.abs(dd) > 0.2) return;
-  CAL.last = dd; CAL.taps.push(dd); if (CAL.taps.length > 12) CAL.taps.shift();
+  CAL.last = dd; CAL.all.push(dd); if (CAL.all.length > 2) { CAL.taps.push(dd); }
   const bar = $('calBar'), m = document.createElement('i'), x = clamp(50 + dd * 1000 / 100 * 50, 1, 99);
   m.style.left = x + '%'; m.style.background = Math.abs(dd) <= WIN.P ? col0() : dd < 0 ? '#7fd8ff' : '#ffa45c';
   bar.appendChild(m); setTimeout(() => { m.style.opacity = '0'; setTimeout(() => m.remove(), 400); }, 2200);
+  if (CAL.all.length >= CAL_N) calFinish(); else calUI();
+}
+function calFinish(){
+  calStop(); CAL.done = true;
+  const a = calAvg(), before = S.offset;
+  if (a != null) setS('offset', clamp(Math.round(before + a * 1000), -200, 200));
   calUI();
+  $('calAvg').textContent = a == null ? '—' : `${(a >= 0 ? '+' : '') + Math.round(a*1000)}ms`;
+  $('calCnt').textContent = a == null ? '측정 끝' : `싱크 ${before > 0 ? '+' : ''}${before} → ${S.offset > 0 ? '+' : ''}${S.offset}ms 적용`;
 }
 const col0 = () => getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
 const calAvg = () => { if (CAL.taps.length < 4) return null; const a = CAL.taps.slice().sort((x, y) => x - y), cut = a.slice(Math.floor(a.length*.15), Math.ceil(a.length*.85)); return cut.reduce((p, c) => p + c, 0) / cut.length; };
@@ -1494,17 +1503,17 @@ function calUI(){
   $('calLastJ').textContent = l == null ? '' : Math.abs(l) <= WIN.P ? 'PERFECT' : l < 0 ? 'FAST' : 'SLOW';
   $('calLastJ').style.color = l == null ? '' : Math.abs(l) <= WIN.P ? col0() : l < 0 ? '#7fd8ff' : '#ffa45c';
   const a = calAvg(); $('calAvg').textContent = a == null ? '—' : (a >= 0 ? '+' : '') + Math.round(a * 1000) + 'ms';
-  $('calApply').disabled = a == null || Math.abs(a) < 0.004;
-  $('calApply').textContent = a == null ? '평균에 맞춰 자동 조절' : `평균에 맞춰 자동 조절 (${v > 0 ? '+' : ''}${v} → ${clamp(Math.round(v + a*1000), -200, 200) > 0 ? '+' : ''}${clamp(Math.round(v + a*1000), -200, 200)}ms)`;
+  $('calCnt').textContent = CAL.done ? '측정 끝' : `${Math.min(CAL.all.length, CAL_N)} / ${CAL_N}`;
+  $('calApply').disabled = !CAL.done; $('calApply').textContent = CAL.done ? '다시 측정하기' : '측정 중…';
 }
-const calSet = v => { setS('offset', clamp(Math.round(v), -200, 200)); CAL.taps = []; CAL.last = null; $('calBar').querySelectorAll('i').forEach(i => i.remove()); calUI(); };
+const calSet = v => { setS('offset', clamp(Math.round(v), -200, 200)); calUI(); };
 $('calOff').addEventListener('input', e => calSet(+e.target.value));
 for (const [id, dv] of [['calM', -1], ['calP', 1]]) {
   const b = $(id); let hold = 0, rep = 0; const stop = () => { clearTimeout(hold); clearInterval(rep); };
   b.addEventListener('pointerdown', e => { e.preventDefault(); calSet(S.offset + dv); hold = setTimeout(() => { rep = setInterval(() => calSet(S.offset + dv * 5), 80); }, 380); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
 }
-$('calApply').onclick = () => { const a = calAvg(); if (a == null) return; calSet(S.offset + a * 1000); };
+$('calApply').onclick = () => { if (CAL.done) calStart(); };
 $('btnCal').onclick = () => { push('ovCal'); calStart(); };
 $('calCv').addEventListener('pointerdown', e => { e.preventDefault(); calTap(e.timeStamp); });
 $('calClose').onclick = () => { calStop(); pop(); };
