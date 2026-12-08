@@ -862,9 +862,9 @@ function renderSide(){
   $('diffSeg').innerHTML = DIFFS.map(d => hasC(cur, S.keys, d)
     ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.${cur.levels[d] ?? '?'}${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></button>`
     : `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled title="채보 없음">${d}<small>채보 없음</small></button>`).join('');
-  const lv = Math.max(0, Math.min(20, +(cur.levels[S.diff] || 0)));
-  $('lvStars').classList.toggle('x20', lv > 15);
-  $('lvStars').innerHTML = `<i style="color:#ff3aa8">${'★'.repeat(Math.min(lv, 10))}</i><i style="color:#3a8bff">${'★'.repeat(Math.max(0, Math.min(lv, 15) - 10))}</i><i style="color:#ffcf3a">${'★'.repeat(Math.max(0, lv - 15))}</i><i style="color:#ffffff30">${'★'.repeat(Math.max(0, (lv > 15 ? 20 : 15) - lv))}</i><b>${lv || '?'}</b>`;
+  const lv = Math.max(0, Math.min(21, +(cur.levels[S.diff] || 0)));
+  $('lvStars').classList.add('x20');
+  $('lvStars').innerHTML = `<i style="color:#ff3aa8">${'★'.repeat(Math.min(lv, 10))}</i><i style="color:#3a8bff">${'★'.repeat(Math.max(0, Math.min(lv, 15) - 10))}</i><i style="color:#ffcf3a">${'★'.repeat(Math.max(0, lv - 15))}</i><i style="color:#ffffff30">${'★'.repeat(21 - lv)}</i><b>${lv || '?'}</b>`;
   const best = bestOf(cur.id), n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
   $('best').innerHTML = best
     ? `<span>Score</span><b>${score7(best.score)}</b><span>Rate</span><b>${best.acc != null ? best.acc.toFixed(2) + '%' : '—'}</b><span>Max Combo</span><b>${best.combo ?? '—'}</b><span>Notes</span><b>${n}</b><span class="rk">${esc(best.rank)}</span>`
@@ -1689,7 +1689,7 @@ const AutoChart = (() => {
     out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     return out;
   }
-  function level(chart, dur, bpm) { const nps = chart.length / Math.max(1, dur - 2); return Math.max(1, Math.min(20, Math.round(nps * 2.1 + (bpm > 150 ? 1 : 0)))); }
+  function level(chart, dur, bpm) { const nps = chart.length / Math.max(1, dur - 2); return Math.max(1, Math.min(21, Math.round(nps * 2.1 + (bpm > 150 ? 1 : 0)))); }
   async function run(buffer, prog) {
     const A = await analyze(buffer, prog);
     const charts = {}, levels = {};
