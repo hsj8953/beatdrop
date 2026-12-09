@@ -3636,7 +3636,7 @@ function drawOpps(t, x1){
   const tvAll = t - 0.35, now = performance.now();
   for (const o of MP.opp) oppStep(o, tvAll);
   const rk = mpRank(), px = W < 600 ? 14 : Math.min(32, W * 0.025), area = W - px - x1, n = MP.opp.length;
-  const y0 = W < 520 ? 116 : 88;
+  let y0 = W < 520 ? 116 : 88;
   const gears = S.oppGear && area >= 180 * Math.min(n, 4) && H > 420;
   if (!gears) {
     if (area < 170) return;
@@ -3658,7 +3658,9 @@ function drawOpps(t, x1){
     g.globalAlpha = 1; return;
   }
   const nP = Math.min(n, 4), gap = R.spec ? 20 : 12, pw = Math.min(R.spec ? 320 : 260, (area - gap * (nP - 1)) / nP), totW = pw * nP + gap * (nP - 1), x0p = R.spec ? (W - totW) / 2 : W - px - totW;
+  // same size as before, just centred: in the whole screen when watching, in the space below the HUD when playing
   const ph = Math.min(H - y0 - 24, 620);
+  if (R.spec) y0 = Math.max(56, (H - ph) / 2); else y0 += Math.max(0, (H - y0 - 24 - ph) / 2);
   MP.opp.slice(0, 4).forEach((o, i) => {
     const x = x0p + i * (pw + gap), y = y0, out = o.gone || o.quit;
     g.globalAlpha = out ? .4 : 1;
