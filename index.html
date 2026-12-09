@@ -245,7 +245,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .si2.on{background:linear-gradient(90deg,#ffa31a,#b23cff);transform:scale(1.015);box-shadow:0 0 20px #ff8a2a55;border-bottom-color:transparent}
 .si2.on .lv,.si2.on .tx small{color:#fff}
 .si2::before{display:none}.si2.on{animation:none}.si2.on .tx b{color:#fff}
-@media(min-width:961px){#select{overflow:hidden}.sL{min-height:0}.jcard{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:150px}}
+@media(min-width:961px){#select{overflow:hidden;overflow:clip}.sL{min-height:0}.jcard{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:150px}}
 @media(min-width:961px) and (max-height:820px){.lvstars{display:none}.rec{padding:8px 14px}.go2{padding:12px}.kn b{font-size:42px}}.si2.on .fav:not(.on){color:rgb(255 255 255/.5)}
 .si2.add{display:flex;gap:12px;justify-content:flex-start;margin-top:8px;border:1px dashed rgb(255 255 255/.3);color:#ccc;font-size:13px;padding:12px}
 .si2.add:hover{border-color:#ffcf5a;color:#fff}
@@ -617,7 +617,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 /* ---- multiplayer ---- */
 .mpbtn{background:var(--song)!important;color:var(--ink)!important}
 #game.mp .gctl{display:none}
-#rooms,#mpres{flex-direction:column;overflow:hidden}
+#rooms,#mpres{flex-direction:column;overflow:hidden;overflow:clip}
 #rooms>*,#mpres>*{position:relative;z-index:1}
 .nick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .nick input{width:130px;padding:8px 10px;background:rgb(238 241 255/.08);border:1px solid var(--line);color:var(--fg);font:700 14px "Noto Sans KR",sans-serif}
