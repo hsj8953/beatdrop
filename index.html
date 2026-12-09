@@ -59,56 +59,47 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 
 <style>
 @font-face{font-family:RROrb;src:url(fonts/orbitron-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-#title{flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;overflow:hidden;background:#02051a;color:#fff}
-#title>*{position:relative}
-.ez-bg{position:absolute!important;inset:-40px;filter:blur(28px);background:radial-gradient(40% 55% at 22% 45%,rgb(40 90 255/.55),transparent 70%),radial-gradient(35% 45% at 82% 30%,rgb(120 60 220/.45),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgb(20 40 160/.6),transparent 70%),linear-gradient(180deg,#071044 0%,#0a1a7a 45%,#050a33 100%);animation:ezbg 12s ease-in-out infinite alternate}
-.ez-beam{position:absolute!important;top:-10%;height:120%;width:7vw;filter:blur(16px);background:linear-gradient(rgb(120 170 255/0),rgb(120 170 255/.22),rgb(120 170 255/0));animation:ezbm 6s ease-in-out infinite alternate;pointer-events:none}
-.ez-bokeh{position:absolute!important;inset:0;pointer-events:none}
-.ez-bokeh i{position:absolute;border-radius:50%;filter:blur(3px);background:radial-gradient(circle,rgb(150 220 255/.55),rgb(80 150 255/.15) 60%,transparent 72%);animation:ezbk ease-in-out infinite alternate}
-.ez-logo{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-6vh;isolation:isolate}
-.ez-flare{position:absolute;left:50%;top:40%;z-index:-1;width:min(40vw,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(255 255 255/.95) 0%,rgb(160 235 255/.75) 14%,rgb(60 160 255/.35) 36%,transparent 66%);filter:blur(2px);animation:ezfla 1.4s cubic-bezier(.2,.8,.2,1) .6s both,ezpul 3s ease-in-out 2s infinite;pointer-events:none}
-.ez-flare::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgb(255 255 255/.16) 0 2deg,transparent 2deg 9deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:ezrot 40s linear infinite}
-.ez-streak{position:absolute;left:50%;top:40%;z-index:-1;width:130vw;height:3px;transform:translate(-50%,-50%) scaleX(0);background:linear-gradient(90deg,transparent,rgb(140 210 255/.7) 30%,#fff 50%,rgb(140 210 255/.7) 70%,transparent);filter:blur(1px) drop-shadow(0 0 10px #8fd8ff);animation:ezstk 1s cubic-bezier(.2,.8,.2,1) .7s both;pointer-events:none}
-.ez-bloom{position:absolute;left:50%;top:calc(100% - 40px);z-index:-1;width:min(60vw,640px);height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.85),rgb(180 220 255/.35) 60%,transparent);filter:blur(10px);animation:ezfd 1s ease 1.2s both;pointer-events:none}
-.ez-logo svg{display:block;overflow:visible;width:min(58vw,560px);height:auto;filter:drop-shadow(0 0 10px rgb(140 210 255/.65)) drop-shadow(0 0 26px rgb(70 160 255/.45))}
-.ez-logo .ln{stroke-linecap:round;stroke-linejoin:round;fill:none}
-.ez-logo .g{opacity:0;animation:ezlt .6s ease both}
-.ez-logo .vl line{stroke:url(#ezvg);stroke-width:1.6;stroke-dasharray:400;stroke-dashoffset:400;animation:ezdr .8s cubic-bezier(.2,.8,.2,1) both}
-.ez-sub{display:flex;gap:min(4.2vw,46px);margin-top:min(3vw,30px);font:700 clamp(18px,3.1vw,36px) RROrb,"Chakra Petch",sans-serif;color:#fff;text-shadow:0 0 8px #bfe6ff,0 0 20px rgb(120 190 255/.7)}
-.ez-sub b{font-weight:700;opacity:0;animation:ezfd .5s ease both}
-.ez-press{margin-top:clamp(30px,6vh,56px);padding:8px 18px;border:2px solid rgb(235 242 255/.9);border-radius:999px;font:700 clamp(12px,1.3vw,15px) "Noto Sans KR",sans-serif;letter-spacing:.02em;background:rgb(5 10 40/.35);animation:ezfd .6s ease 1.8s both,ezpr 1.6s ease-in-out 2.4s infinite}
-.ez-press em{font-style:normal;color:#45d6ff}
-.ez-foot{position:absolute!important;bottom:14px;left:0;right:0;text-align:center;font:700 10.5px/1.5 RROrb,"Chakra Petch",sans-serif;letter-spacing:.06em;color:rgb(230 236 255/.75);pointer-events:none;animation:ezfd 1s ease 2s both}
-.ez-flash{position:absolute!important;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ezfl .8s ease-out both}
-#title .fsBtn{background:rgb(10 20 70/.6);color:#fff}
-#title.out .ez-logo,#title.out .ez-press{animation:ezgo .45s cubic-bezier(.5,0,.8,.3) both}
-#title.out .ez-flash{animation:ezfl2 .45s ease-in both}
-@keyframes ezbg{to{transform:scale(1.08) translateX(-2%)}}
-@keyframes ezbm{from{opacity:.4}to{opacity:1}}
-@keyframes ezbk{from{transform:translateY(0);opacity:.35}to{transform:translateY(-24px);opacity:.9}}
-@keyframes ezfla{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes ezpul{0%,100%{filter:blur(2px) brightness(1)}50%{filter:blur(2px) brightness(1.15)}}
-@keyframes ezrot{to{transform:rotate(360deg)}}
-@keyframes ezstk{to{transform:translate(-50%,-50%) scaleX(1)}}
-@keyframes ezlt{0%{opacity:0;filter:brightness(3) blur(4px)}100%{opacity:1;filter:none}}
-@keyframes ezdr{to{stroke-dashoffset:0}}
-@keyframes ezfd{from{opacity:0}to{opacity:1}}
-@keyframes ezpr{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes ezfl{0%{opacity:.85}100%{opacity:0}}
-@keyframes ezfl2{from{opacity:0}to{opacity:.9}}
-@keyframes ezgo{to{opacity:0;transform:scale(1.15);filter:blur(6px) brightness(2)}}
-@media (max-width:600px){.ez-logo svg{width:84vw}.ez-sub{font-size:22px}}
+#title{flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:#060816;color:#fff;--song:#ff9a3c;--ink:#1a0b00;--tile:clamp(92px,11vw,170px)}
+#title>*{position:absolute}
+.tt-bg{inset:-60px;background:var(--tjk,none) center/cover;filter:blur(46px) brightness(.36) saturate(1.3);opacity:0;transition:opacity 1.2s ease}
+.tt-bg.on{opacity:1}
+.tt-belt{left:0;width:100%;height:var(--tile);transform:rotate(-8deg);opacity:.5;pointer-events:none}
+.tt-belt.b1{top:15%}.tt-belt.b2{top:60%}
+.tt-track{position:absolute;left:-5%;display:flex;gap:14px;width:max-content;animation:ttl 70s linear infinite}
+.tt-belt.b2 .tt-track{left:-25%;animation-name:ttr}
+.tt-track i{flex:none;width:var(--tile);height:var(--tile);background:var(--j) center/cover #1a1e4d;filter:saturate(.9) brightness(.75)}
+.tt-shade{inset:0;background:linear-gradient(90deg,rgb(6 8 22/.85),rgb(6 8 22/.35) 30%,rgb(6 8 22/.35) 70%,rgb(6 8 22/.85))}
+.tt-vig{inset:0;background:radial-gradient(90% 80% at 50% 45%,transparent 30%,rgb(6 8 22/.8) 100%)}
+.tt-logo{left:50%;top:44%;margin:0;transform:translate(-50%,-50%) rotate(-8deg);text-align:center;font-weight:normal;line-height:1;animation:ttin .7s cubic-bezier(.2,.9,.25,1.15) both}
+.tt-l1{display:inline-block;padding:0 .22em;font:italic 700 clamp(64px,11vw,170px)/.92 "Chakra Petch",sans-serif;color:#fff;background:rgb(6 8 22/.72);clip-path:polygon(.17em 0,100% 0,calc(100% - .17em) 100%,0 100%);text-shadow:0 6px 40px rgb(0 0 0/.5)}
+.tt-band{display:inline-block;margin-top:-.04em;padding:.1em .9em .14em .8em;font:italic 700 clamp(28px,4.4vw,68px)/1 "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--ink);background:var(--song);clip-path:polygon(.36em 0,100% 0,calc(100% - .36em) 100%,0 100%);box-shadow:0 0 50px color-mix(in oklab,var(--song) 55%,transparent);transition:background .8s,color .8s;animation:ttband .7s .12s cubic-bezier(.2,.9,.25,1.15) both}
+.tt-chip{left:50%;top:76%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap;font:600 12px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.14em;color:rgb(238 241 255/.7);transition:opacity .4s}
+.tt-chip i{width:10px;height:10px;background:var(--song);transform:rotate(45deg);transition:background .8s}
+.tt-go{left:50%;top:83%;transform:translateX(-50%);padding:15px 46px;font:italic 700 clamp(15px,1.5vw,19px) "Chakra Petch",sans-serif;letter-spacing:.24em;white-space:nowrap;color:#fff;background:linear-gradient(90deg,#ffa31a,#b23cff);clip-path:polygon(0 0,100% 0,100% 70%,95% 100%,0 100%);animation:ttpr 2.2s ease-in-out infinite}
+.tt-foot{bottom:16px;left:0;right:0;text-align:center;font:600 11px/1.7 "Chakra Petch",sans-serif;letter-spacing:.2em;color:rgb(238 241 255/.38)}
+#title .fsBtn{background:rgb(238 241 255/.08);color:#fff}
+#title.out .tt-logo{animation:ttout .42s cubic-bezier(.5,0,.8,.3) both}
+#title.out .tt-go,#title.out .tt-chip{animation:ttfade .3s ease-in both}
+@keyframes ttl{to{transform:translateX(-50%)}}
+@keyframes ttr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes ttin{from{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.12)}to{opacity:1}}
+@keyframes ttband{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes ttout{to{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.15);filter:blur(6px) brightness(1.6)}}
+@keyframes ttfade{to{opacity:0}}
+@keyframes ttpr{0%,100%{opacity:1}50%{opacity:.7}}
+@media (max-width:600px){.tt-go{padding:13px 28px}}
 @media (prefers-reduced-motion:reduce){#title *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <section id="title" class="screen on" aria-label="타이틀">
-  <div class="ez-bg" aria-hidden="true"></div>
-  <div class="ez-beam" style="left:30%" aria-hidden="true"></div><div class="ez-beam" style="left:64%;animation-delay:-3s" aria-hidden="true"></div>
-  <div class="ez-bokeh" id="tlBokeh" aria-hidden="true"></div>
-  <h1 class="ez-logo" aria-label="RHYTHM RUSH"><span class="ez-flare" aria-hidden="true"></span><span class="ez-streak" aria-hidden="true"></span><span class="ez-bloom" aria-hidden="true"></span><svg id="tlLogo" aria-hidden="true"></svg><span class="ez-sub" id="tlSub" aria-hidden="true"></span></h1>
-  <div class="ez-press">PRESS <em>ANY KEY</em> TO START</div>
+  <div class="tt-bg" id="ttBg0" aria-hidden="true"></div><div class="tt-bg" id="ttBg1" aria-hidden="true"></div>
+  <div class="tt-belt b1" aria-hidden="true"><div class="tt-track" id="ttB1"></div></div>
+  <div class="tt-belt b2" aria-hidden="true"><div class="tt-track" id="ttB2"></div></div>
+  <div class="tt-shade" aria-hidden="true"></div><div class="tt-vig" aria-hidden="true"></div>
+  <h1 class="tt-logo" aria-label="RHYTHM RUSH"><span class="tt-l1" aria-hidden="true">RHYTHM</span><br><span class="tt-band" aria-hidden="true">RUSH</span></h1>
+  <div class="tt-chip" id="ttChip" aria-hidden="true"></div>
+  <div class="tt-go">PRESS ANY KEY</div>
   <button class="tbtn cut-sm fsBtn" style="position:absolute;top:18px;right:18px;z-index:2" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
-  <div class="ez-flash" aria-hidden="true"></div>
-  <div class="ez-foot">VER 1.0.0<br>© 2026 RHYTHM RUSH. ALL RIGHTS RESERVED.</div>
+  <div class="tt-foot">VER 1.0.0<br>© 2026 RHYTHM RUSH. ALL RIGHTS RESERVED.</div>
 </section>
 
 <style>
@@ -795,7 +786,8 @@ const topOv = () => stack[stack.length-1];
 function show(id){
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
   stack.length = 0; ovState();
-  $('rain').style.display = id === 'title' ? '' : 'none';
+  $('rain').style.display = 'none';
+  if (id === 'title') { TT.t = 0; ttNext(); }
   if (id !== 'select') pvStop();
   focusFirst(id);
 }
@@ -859,30 +851,26 @@ const fsLeftPause = () => { if (!fsEl() && R && !R.mp && R.src && !R.paused && !
 document.addEventListener('fullscreenchange', () => { fsSync(); fsLeftPause(); if (!fsEl()) try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} if (R && R.keys) requestAnimationFrame(resize); });
 document.addEventListener('webkitfullscreenchange', () => { fsSync(); fsLeftPause(); });
 
-/* ---------- title ---------- */
-(() => {
-  const C = 15, G = {
-    r: { w: 42, d: `M0 60V${C}Q0 0 ${C} 0H42` },
-    h: { w: 50, d: `M0 -32V60M0 ${C}Q0 0 ${C} 0H35Q50 0 50 ${C}V60` },
-    y: { w: 50, d: `M0 0V30Q0 45 ${C} 45H50M50 0V63Q50 78 35 78H4` },
-    t: { w: 44, d: `M14 -26V45Q14 60 29 60H44M0 0H40` },
-    m: { w: 78, d: `M0 60V${C}Q0 0 ${C} 0H63Q78 0 78 ${C}V60M39 0V60` },
-  };
-  const word = 'rhythm', hero = -1, gap = 24, TOP = -75, BOT = 135;
-  let x = 0; const parts = [], cuts = [];
-  [...word].forEach((c, i) => { const sc = i === hero ? 1.32 : 1; parts.push({ c, x, sc }); cuts.push(x - gap / 2); x += G[c].w * sc + gap; });
-  cuts.push(x - gap / 2); const W = x - gap;
-  let s = `<defs><linearGradient id="ezvg" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${BOT}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#e8f4ff" stop-opacity=".9"/><stop offset=".75" stop-color="#e8f4ff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  s += '<g class="vl">' + cuts.map((cx, i) => `<line x1="${cx}" y1="${TOP}" x2="${cx}" y2="${BOT}" style="animation-delay:${(0.15 + i * 0.07).toFixed(2)}s"/>`).join('') + '</g>';
-  parts.forEach((p, i) => { const d = G[p.c].d, sc = p.sc, oy = sc > 1 ? -(60 * sc - 60) / 2 - 6 : 0;
-    s += `<g class="g" style="animation-delay:${(0.75 + i * 0.09).toFixed(2)}s" transform="translate(${p.x} ${oy}) scale(${sc})">`
-      + `<path class="ln" d="${d}" stroke="#fff" stroke-width="${19 / sc}"/><path class="ln" d="${d}" stroke="#0b1d5c" stroke-width="${12 / sc}"/>`
-      + `<path class="ln" d="${d}" stroke="${i === hero ? '#9fe9ff' : '#fff'}" stroke-width="${8 / sc}"/></g>`; });
-  const lg = $('tlLogo'); lg.setAttribute('viewBox', `${-gap} -40 ${W + gap * 2} 140`); lg.innerHTML = s;
-  $('tlSub').innerHTML = [...'RUSH'].map((c, i) => `<b style="animation-delay:${(1.3 + i * 0.06).toFixed(2)}s">${c}</b>`).join('');
-  let r = 5; const rnd = () => ((r = r * 16807 % 2147483647) / 2147483647);
-  $('tlBokeh').innerHTML = Array.from({ length: 14 }, () => { const z = 20 + rnd() * 90; return `<i style="left:${rnd() * 100}%;top:${rnd() * 100}%;width:${z}px;height:${z}px;animation-duration:${4 + rnd() * 5}s;animation-delay:-${rnd() * 5}s"></i>`; }).join('');
-})();
+/* ---------- title: blurred jacket of a featured song, two belts of jackets, theme colour follows the song ---------- */
+const TT = { i: 0, layer: 0, sig: '', t: 0 };
+function ttBuild(){
+  const L = songs.filter(x => meta(x.id).jacket), sig = L.map(x => x.id).join();
+  if (sig === TT.sig) return L; TT.sig = sig;
+  const tiles = off => { if (!L.length) return ''; const n = Math.max(14, L.length); const one = Array.from({ length: n }, (_, k) => `<i style="--j:url('${meta(L[(k + off) % L.length].id).jacket}')"></i>`).join(''); return one + one; };
+  $('ttB1').innerHTML = tiles(0); $('ttB2').innerHTML = tiles(Math.ceil(L.length / 2));
+  return L;
+}
+function ttNext(){
+  const L = ttBuild();
+  if (!L.length) { $('ttChip').style.opacity = 0; return; }
+  const so = L[TT.i++ % L.length], m = meta(so.id), t = $('title');
+  TT.layer ^= 1;
+  const on = $('ttBg' + TT.layer), off = $('ttBg' + (TT.layer ^ 1));
+  on.style.setProperty('--tjk', `url("${m.jacket}")`); on.classList.add('on'); off.classList.remove('on');
+  t.style.setProperty('--song', m.song); t.style.setProperty('--ink', m.ink);
+  $('ttChip').innerHTML = `<i></i>${esc(so.title)}${so.artist ? ' · ' + esc(so.artist) : ''}`; $('ttChip').style.opacity = 1;
+}
+setInterval(() => { if (curScreen() !== 'title') return; if (++TT.t >= 6 || !TT.sig) { TT.t = 0; ttNext(); } }, 1000);
 let leaving = false;
 function leaveTitle(){
   if (leaving) return; leaving = true; ensureCtx(); playBuf && actx && playBuf('ui', 0.4);
