@@ -924,6 +924,9 @@ function visSongs(){
   else v.sort((a, b) => lv(a) - lv(b) || a.title.localeCompare(b.title, 'ko'));
   return v;
 }
+// keep the EZ/NM/HD/EX/MX header over the level columns: the list has its own right padding and, when long, a scrollbar
+function alignLhd(){ const l = $('list'), h = document.querySelector('.lhd'); if (!l || !h) return; h.style.paddingRight = (10 + 6 + (l.offsetWidth - l.clientWidth)) + 'px'; }
+new ResizeObserver(alignLhd).observe($('list'));
 function renderList(){
   const v = visSongs();
   $('listLbl').textContent = `곡 ${v.length}개${v.length !== songs.length ? ` / 전체 ${songs.length}` : ''}`;
