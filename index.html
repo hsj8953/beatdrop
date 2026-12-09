@@ -751,6 +751,12 @@ const JW = { PERFECT: 1, GREAT: .8, GOOD: .35, BAD: .01, MISS: 0 };
 const JCOL = j => j === 'PERFECT' ? (S.gear === 'blade' ? '#ff2a44' : S.gear === 'moon' ? '#ffe38a' : R ? meta(R.song.id).song : '#35d6ff') : j === 'GREAT' ? '#9fe870' : j === 'GOOD' ? '#f5d76e' : j === 'BAD' ? '#ff9a4a' : '#ff5a6e';
 const HOT = { Digit1: ['spd', -0.1], Digit2: ['spd', 0.1], Digit3: ['vol', -10], Digit4: ['vol', 10] };
 const DIFFS = ['EASY','NORMAL','HARD','EXPERT','MASTER'];
+// a higher difficulty always shows at least one level above the one before it
+function fixLevels(lv){
+  const out = { ...(lv || {}) }; let prev = 0;
+  for (const d of DIFFS) { const v = +out[d]; if (out[d] == null || !(v > 0)) continue; out[d] = Math.min(21, Math.max(v, prev + 1)); prev = out[d]; }
+  return out;
+}
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
 const hasK = (s, k) => DIFFS.some(d => hasC(s, k, d));
 
@@ -1411,7 +1417,7 @@ async function cloudLoad(){
       const src = Object.assign(emptyK(), v.src || {}), slotsRaw = emptyK();
       for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
       META[id] = { jacket: v.thumbPath || null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
-      return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: v.levels || {}, charts, src, slotsRaw,
+      return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: fixLevels(v.levels), charts, src, slotsRaw,
         audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, audioParts: v.audioParts || 0, gainDb: v.gainDb ?? null, thumbPath: v.thumbPath || null,
         video: v.videoPath || null, videoPath: v.videoPath || null, videoParts: v.videoParts || 0, videoName: v.videoName || '', createdAt: v.createdAt || 0 };
     }));
@@ -2257,6 +2263,7 @@ $('addGo').onclick = async () => {
     const base = all.find(p => p.bpm) || null;
     const bpm = base ? base.bpm : autoR ? autoR.bpm : 0, beat0 = base ? base.beat0 : autoR ? autoR.beat0 : 0;
     const levels = {}; for (const d of DIFFS) { const c = KS.map(k => charts[k][d]).find(Boolean); levels[d] = c && c.length ? AutoChart.level(c, buf.duration, bpm || 120) : null; }
+    Object.assign(levels, fixLevels(levels));
     const durMs = (all.find(p => p.durMs) || {}).durMs;
     if (durMs && Math.abs(durMs - buf.duration * 1000) > 1500) gToast(`음원 길이(${fmtT(buf.duration)})가 채보에 적힌 길이(${fmtT(durMs/1000)})와 달라요. 다른 음원 파일이면 싱크가 안 맞을 수 있어요.`, 6000);
     const audioName = ADD.audio ? ADD.audio.name : ADD.oszAudio ? ADD.oszAudio.name : ADD.keepAudio.name;
