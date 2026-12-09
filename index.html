@@ -299,7 +299,6 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   </div>
   <footer class="sfoot">
     <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>F</kbd>즐겨찾기</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>메뉴</span>
-    <p class="legal" id="legal">곡은 관리자가 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.</p>
   </footer>
 </section>
 
@@ -1493,7 +1492,6 @@ async function cloudDelete(song){
 }
 function updateAdminUI(){
   const st = $('admState'); if (!st) return;
-  $('legal').textContent = CLOUD.on ? '곡은 관리자가 서버에 올린 곡이에요. 친구들과 같은 곡 목록을 함께 봐요.' : '추가한 곡은 이 기기에서만 재생되고, 새로고침하면 사라져요.';
   const login = $('admLogin'), logout = $('admLogout'), tok = $('admTok');
   if (!CLOUD.on) { st.textContent = '아직 파이어베이스가 연결되지 않았어요 (firebase-config.js가 비어 있어요). 지금은 곡을 이 브라우저 안에만 추가할 수 있어요.'; login.hidden = true; logout.hidden = true; tok.hidden = true; return; }
   if (CLOUD.authErr) { st.textContent = '로그인 기능을 불러오지 못했어요: ' + CLOUD.authErr; }
