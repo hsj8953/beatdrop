@@ -59,7 +59,9 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 
 <style>
 @font-face{font-family:RROrb;src:url(fonts/orbitron-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-#title{flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:#060816;color:#fff;--song:#ff9a3c;--ink:#1a0b00;--tile:clamp(92px,11vw,170px)}
+@property --tc{syntax:'<color>';inherits:true;initial-value:#ff9a3c}
+@property --tk{syntax:'<color>';inherits:true;initial-value:#1a0b00}
+#title{flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:#060816;color:#fff;--song:#ff9a3c;--ink:#1a0b00;--tc:#ff9a3c;--tk:#1a0b00;transition:--tc .8s ease,--tk .8s ease;--tile:clamp(92px,11vw,170px)}
 #title>*{position:absolute}
 .tt-bg{inset:-60px;background:var(--tjk,none) center/cover;filter:blur(46px) brightness(.36) saturate(1.3);opacity:0;transition:opacity 1.2s ease}
 .tt-bg.on{opacity:1}
@@ -72,10 +74,10 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .tt-vig{inset:0;background:radial-gradient(90% 80% at 50% 45%,transparent 30%,rgb(6 8 22/.8) 100%)}
 .tt-logo{left:50%;top:44%;margin:0;transform:translate(-50%,-50%) rotate(-8deg);text-align:center;font-weight:normal;line-height:1;animation:ttin .7s cubic-bezier(.2,.9,.25,1.15) both}
 .tt-l1{display:inline-block;padding:0 .22em;font:italic 700 clamp(64px,11vw,170px)/.92 "Chakra Petch",sans-serif;color:#fff;background:rgb(6 8 22/.72);clip-path:polygon(.17em 0,100% 0,calc(100% - .17em) 100%,0 100%);text-shadow:0 6px 40px rgb(0 0 0/.5)}
-.tt-band{display:inline-block;margin-top:-.04em;padding:.1em .9em .14em .8em;font:italic 700 clamp(28px,4.4vw,68px)/1 "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--ink);background:var(--song);clip-path:polygon(.36em 0,100% 0,calc(100% - .36em) 100%,0 100%);box-shadow:0 0 50px color-mix(in oklab,var(--song) 55%,transparent);transition:background .8s,color .8s;animation:ttband .7s .12s cubic-bezier(.2,.9,.25,1.15) both}
+.tt-band{display:inline-block;margin-top:-.04em;padding:.1em .9em .14em .8em;font:italic 700 clamp(28px,4.4vw,68px)/1 "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--tk);background:var(--tc);clip-path:polygon(.36em 0,100% 0,calc(100% - .36em) 100%,0 100%);box-shadow:0 0 50px color-mix(in oklab,var(--tc) 55%,transparent);animation:ttband .7s .12s cubic-bezier(.2,.9,.25,1.15) both}
 .tt-chip{left:50%;top:76%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap;font:600 12px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.14em;color:rgb(238 241 255/.7);transition:opacity .4s}
-.tt-chip i{width:10px;height:10px;background:var(--song);transform:rotate(45deg);transition:background .8s}
-.tt-go{left:50%;top:83%;transform:translateX(-50%);padding:15px 46px;font:italic 700 clamp(15px,1.5vw,19px) "Chakra Petch",sans-serif;letter-spacing:.24em;white-space:nowrap;color:#fff;background:linear-gradient(90deg,#ffa31a,#b23cff);clip-path:polygon(0 0,100% 0,100% 70%,95% 100%,0 100%);animation:ttpr 2.2s ease-in-out infinite}
+.tt-chip i{width:10px;height:10px;background:var(--tc);transform:rotate(45deg)}
+.tt-go{left:50%;top:83%;transform:translateX(-50%);padding:15px 46px;font:italic 700 clamp(15px,1.5vw,19px) "Chakra Petch",sans-serif;letter-spacing:.24em;white-space:nowrap;color:var(--tk);background:linear-gradient(90deg,var(--tc),color-mix(in oklab,var(--tc) 50%,#b23cff));clip-path:polygon(0 0,100% 0,100% 70%,95% 100%,0 100%);box-shadow:0 0 30px color-mix(in oklab,var(--tc) 40%,transparent);animation:ttpr 2.2s ease-in-out infinite}
 .tt-foot{bottom:16px;left:0;right:0;text-align:center;font:600 11px/1.7 "Chakra Petch",sans-serif;letter-spacing:.2em;color:rgb(238 241 255/.38)}
 #title .fsBtn{background:rgb(238 241 255/.08);color:#fff}
 #title.out .tt-logo{animation:ttout .42s cubic-bezier(.5,0,.8,.3) both}
@@ -867,7 +869,7 @@ function ttNext(){
   TT.layer ^= 1;
   const on = $('ttBg' + TT.layer), off = $('ttBg' + (TT.layer ^ 1));
   on.style.setProperty('--tjk', `url("${m.jacket}")`); on.classList.add('on'); off.classList.remove('on');
-  t.style.setProperty('--song', m.song); t.style.setProperty('--ink', m.ink);
+  t.style.setProperty('--song', m.song); t.style.setProperty('--ink', m.ink); t.style.setProperty('--tc', m.song); t.style.setProperty('--tk', m.ink);
   $('ttChip').innerHTML = `<i></i>${esc(so.title)}${so.artist ? ' · ' + esc(so.artist) : ''}`; $('ttChip').style.opacity = 1;
 }
 setInterval(() => { if (curScreen() !== 'title') return; if (++TT.t >= 6 || !TT.sig) { TT.t = 0; ttNext(); } }, 1000);
