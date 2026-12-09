@@ -275,7 +275,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
   <header class="shead">
     <div class="t"><button class="ibtn cut-sm" id="btnBack" aria-label="타이틀로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div><p>SONG SELECT</p><h1>곡 선택</h1></div></div>
-    <div style="display:flex;gap:8px"><button class="tbtn cut-sm fsBtn" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
+    <div style="display:flex;gap:8px"><button class="tbtn cut-sm mpbtn" id="btnMulti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>멀티플레이</span></button><button class="tbtn cut-sm fsBtn" aria-label="전체화면"><svg class="fsOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsTxt">전체화면</span></button>
     <button class="tbtn cut-sm" id="btnSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></div>
   </header>
   <div class="sbg" id="sbg" aria-hidden="true"></div>
@@ -295,6 +295,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
       <div class="lhd"><span></span><span>TITLE</span><span>EZ</span><span>NM</span><span>HD</span><span>EX</span><span>MX</span><span></span></div>
       <ul class="list2" id="list"></ul>
     </div>
+    <aside class="sP" id="roomPane" hidden><p class="php">PLAYERS</p><div class="rpl" id="rpList"></div><button class="rpBtn" id="rpBtn">READY</button></aside>
   </div>
   <footer class="sfoot">
     <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>F</kbd>즐겨찾기</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>메뉴</span>
@@ -416,6 +417,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
   <h3 class="tglow">MENU</h3>
   <div class="bs mbs">
     <button class="mbtn pri cut shine" id="mBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12M3 12h9M3 18h7"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>곡 선택으로 돌아가기</button>
+    <button class="mbtn cut" id="mMulti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg>멀티플레이</button>
     <button class="mbtn cut" id="mSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
     <button class="mbtn cut" id="mTitle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>시작 화면으로</button>
   </div>
@@ -457,6 +459,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
     <label class="tg">배경 영상 재생 (영상이 있는 곡) <input type="checkbox" id="optBgv"></label>
     <label class="tg">화면 흔들림 (MISS 때) <input type="checkbox" id="optShake"></label>
     <label class="tg">번쩍임 효과 (100콤보마다) <input type="checkbox" id="optFlash"></label>
+    <label class="tg">멀티플레이 중 상대 기어 보기 (끄면 순위표만) <input type="checkbox" id="optOpp"></label>
   </div>
   <div class="pane" id="pSound">
     <div class="sl"><div class="h"><label for="mv">음악 볼륨</label><b id="vMv"></b></div><input class="rr" type="range" id="mv" min="0" max="100" step="5"></div>
@@ -610,6 +613,89 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .racts .mbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;font-size:16px}
 @media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr);gap:24px}.rl{align-items:center;text-align:center}}
 </style>
+<style>
+/* ---- multiplayer ---- */
+.mpbtn{background:var(--song)!important;color:var(--ink)!important}
+#game.mp .gctl{display:none}
+#rooms,#mpres{flex-direction:column;overflow:hidden}
+#rooms>*,#mpres>*{position:relative;z-index:1}
+.nick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.nick input{width:130px;padding:8px 10px;background:rgb(238 241 255/.08);border:1px solid var(--line);color:var(--fg);font:700 14px "Noto Sans KR",sans-serif}
+.rmwrap{flex:1;min-height:0;overflow-y:auto;padding:16px clamp(16px,2.5vw,32px)}
+.rml{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rmi{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 18px;text-align:left;background:rgb(14 18 40/.72);border:1px solid var(--line);transition:background .15s}
+.rmi:hover{background:rgb(238 241 255/.08)}
+.rmi.on{background:linear-gradient(90deg,color-mix(in oklab,var(--song) 35%,transparent),rgb(14 18 40/.78));box-shadow:inset 4px 0 0 var(--song)}
+.rmi .th,.rmi>img{width:64px;height:64px;object-fit:cover;font-size:24px}
+.rmi b{display:block;font-size:18px}.rmi small{color:var(--mute);font-size:13px}
+.rmi .st{font:700 14px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.06em;color:#9fe870;white-space:nowrap}
+.rmi .st.play{color:#f5d76e}.rmi .st.full{color:var(--mute)}
+.rmnone{padding:40px 0;text-align:center;color:var(--mute)}
+#select.room .sgrid2{grid-template-columns:clamp(290px,24vw,460px) minmax(0,1fr) clamp(280px,23vw,420px)}
+#select.room .gowrap,#select.room .cact{display:none!important}
+#select.room.guest .cats,#select.room.guest #sortBtn{pointer-events:none;opacity:.35}
+#select.room.guest .list2{pointer-events:none}
+#select.room.guest .si2:not(.on){opacity:.45}
+.sP{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.php{margin:0;font:italic 800 30px "Chakra Petch",sans-serif;letter-spacing:.06em;color:rgb(255 255 255/.2)}
+.rpl{display:grid;gap:10px}
+.rpc{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;position:relative}
+.rpc .c{min-height:72px;padding:10px 14px;background:linear-gradient(90deg,color-mix(in oklab,var(--c) 30%,#141020),#141020);border-left:4px solid var(--c);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rpc .c b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpc .c small{font:700 12px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.08em}
+.rpc .ok{color:#9fe870}.rpc .no{color:var(--mute)}.rpc .ld{color:#ffc46b}
+.rpc .tg2{position:absolute;top:6px;right:90px;font:800 10px "Noto Sans KR",sans-serif;padding:1px 7px;background:#ffc46b;color:#000}
+.rpc .m{display:grid;gap:4px;align-content:center}
+.rpc .m span{height:24px;display:grid;place-items:center;font:800 11px "Chakra Petch",sans-serif}
+.rpc .m .k{background:#2f6bff}.rpc .m .d{color:#000}
+.rpc.me .c{outline:2px solid #ffc46b;outline-offset:-2px}
+.rpc .you{position:absolute;left:-6px;top:-7px;font:800 10px "Chakra Petch",sans-serif;background:#ffc46b;color:#000;padding:1px 5px;z-index:1}
+.rpc.empty .c{background:rgb(255 255 255/.04);border-left-color:#444;color:var(--mute);align-items:center}
+.rpBtn{margin-top:auto;width:100%;padding:18px;font:italic 800 24px "Chakra Petch",sans-serif;letter-spacing:.06em;background:rgb(255 255 255/.12);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%)}
+.rpBtn.go{background:linear-gradient(90deg,#ffa31a,#b23cff);color:#fff;box-shadow:0 0 24px #ff8a2a55}
+.rpBtn.on{background:#9fe870;color:#0b1a05}
+.rpBtn:disabled{opacity:.45;cursor:default;font:700 15px "Noto Sans KR",sans-serif;letter-spacing:0}
+@media(max-width:960px){#select.room .sgrid2{grid-template-columns:minmax(0,1fr)}.sP{order:-1}}
+.mrhead{display:flex;align-items:center;gap:18px;padding:22px clamp(16px,2.5vw,32px) 0}
+.mrhead img,.mrhead .ph{width:84px;height:84px;object-fit:cover;font-size:30px}
+.mrhead p{margin:0;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--song)}
+.mrhead h1{margin:2px 0 0;font:700 32px/1.05 "Chakra Petch","Noto Sans KR",sans-serif}
+.mrhead small{color:var(--mute);font-size:13px}
+.mrl{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:10px;padding:18px clamp(16px,2.5vw,32px)}
+.mr{display:grid;grid-template-columns:90px minmax(120px,210px) 180px minmax(0,1fr) 130px;align-items:center;gap:18px;min-height:100px;padding:0 24px;background:rgb(14 10 22/.75);border-left:5px solid var(--c);position:relative}
+.mr .p{font:italic 800 44px "Chakra Petch",sans-serif;color:var(--c);line-height:1}
+.mr .nm b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .nm span{display:inline-flex;gap:4px;margin-top:4px}.mr .nm i{font:800 11px "Chakra Petch",sans-serif;font-style:normal;padding:2px 8px;background:#2f6bff}.mr .nm i.d{color:#000}
+.mr .rate{font:italic 800 36px "Chakra Petch",sans-serif;color:#ffd24a}.mr .rate small{display:block;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.14em;color:var(--mute)}
+.mr .js{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.mr .js div{text-align:center;padding:4px 0;background:rgb(0 0 0/.35)}.mr .js small{display:block;font:800 10px "Chakra Petch",sans-serif;letter-spacing:.06em}.mr .js b{font:800 19px "Chakra Petch",sans-serif}
+.mr .mc{text-align:right;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.12em;color:var(--mute)}.mr .mc b{display:block;font:italic 800 28px "Chakra Petch",sans-serif;color:var(--fg);letter-spacing:0}
+.mr .msg{color:var(--mute);font-weight:700}
+.mr.win{background:linear-gradient(90deg,color-mix(in oklab,var(--c) 32%,transparent),rgb(14 10 22/.75) 60%)}
+.mr.me{outline:2px solid #ffc46b;outline-offset:-2px}
+.mr .you{position:absolute;left:-2px;top:-8px;font:800 10px "Chakra Petch",sans-serif;background:#ffc46b;color:#000;padding:1px 5px}
+.mr .nr{position:absolute;right:150px;top:8px;font:800 11px "Chakra Petch",sans-serif;padding:2px 8px;background:#ffc46b;color:#000}
+.mr.out{opacity:.4}
+.mrbot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 clamp(16px,2.5vw,32px) 22px}
+.mrbot .t{color:var(--mute);font-size:13px;margin-right:8px}
+.mrbot .mbtn{padding:14px 26px;font-size:16px}
+@media(max-width:960px){.mr{grid-template-columns:60px minmax(0,1fr) auto;padding:12px 14px;gap:10px}.mr .p{font-size:30px}.mr .js,.mr .mc{display:none}.mr .rate{font-size:26px}}
+</style>
+<section id="rooms" class="screen" aria-label="방 목록">
+  <div class="sbg" aria-hidden="true"></div>
+  <header class="shead">
+    <div class="t"><button class="ibtn cut-sm" id="rmBack" aria-label="곡 선택으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div><p>MULTIPLAY</p><h1>방 목록</h1></div></div>
+    <div style="display:flex;gap:10px;align-items:center"><label class="nick">닉네임 <input id="nick" maxlength="10" autocomplete="off" spellcheck="false"></label><button class="tbtn cut-sm mpbtn" id="rmNew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>방 만들기</button></div>
+  </header>
+  <div class="rmwrap"><ul class="rml" id="rmList"></ul></div>
+  <footer class="sfoot"><span class="kb-h"><kbd>↑↓</kbd>방</span><span class="kb-h"><kbd>Enter</kbd>입장</span><span class="kb-h"><kbd>N</kbd>방 만들기</span><span class="kb-h"><kbd>Esc</kbd>뒤로</span></footer>
+</section>
+<section id="mpres" class="screen" aria-label="멀티 결과">
+  <div class="sbg" id="mrbg" aria-hidden="true"></div>
+  <div class="mrhead" id="mrHead"></div>
+  <div class="mrl" id="mrList"></div>
+  <div class="mrbot"><span class="t" id="mrT"></span><button class="mbtn cut" id="mrLeave">방 나가기</button><button class="mbtn pri cut" id="mrBack">대기실로</button></div>
+</section>
 <section id="result" class="screen" aria-label="결과">
   <div class="rgrid">
     <div class="rl">
@@ -640,7 +726,7 @@ const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
-  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
+  shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), oppGear: store.get('oppGear', true), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 5: ['KeyD','KeyF','Space','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'], 7: ['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'] };
 const KEYMAP = Object.assign(JSON.parse(JSON.stringify(DEFKEYS)), store.get('keymap', null) || {});
 if (!Array.isArray(KEYMAP[4]) || KEYMAP[4].length !== 4 || !Array.isArray(KEYMAP[6]) || KEYMAP[6].length !== 6) { KEYMAP[4] = DEFKEYS[4].slice(); KEYMAP[6] = DEFKEYS[6].slice(); }
@@ -746,7 +832,7 @@ async function toggleFS(){
 }
 for (const b of document.querySelectorAll('.fsBtn')) { b.tabIndex = -1; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }); b.addEventListener('click', e => { e.stopPropagation(); if (e.detail === 0) return; toggleFS(); b.blur(); }); }
 // leaving fullscreen in the middle of a song (e.g. Esc on browsers without keyboard lock) pauses instead of playing on
-const fsLeftPause = () => { if (!fsEl() && R && R.src && !R.paused && !R.ended && !R.resuming && curScreen() === 'game' && !topOv()) togglePause(); };
+const fsLeftPause = () => { if (!fsEl() && R && !R.mp && R.src && !R.paused && !R.ended && !R.resuming && curScreen() === 'game' && !topOv()) togglePause(); };
 document.addEventListener('fullscreenchange', () => { fsSync(); fsLeftPause(); if (!fsEl()) try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} if (R && R.keys) requestAnimationFrame(resize); });
 document.addEventListener('webkitfullscreenchange', () => { fsSync(); fsLeftPause(); });
 
@@ -781,7 +867,7 @@ function leaveTitle(){
   setTimeout(() => { show('select'); renderAll(); $('title').classList.remove('out'); leaving = false; }, 430);
 }
 $('title').addEventListener('pointerdown', leaveTitle);
-$('btnBack').onclick = () => show('title');
+$('btnBack').onclick = () => { if (MP.on) leaveRoom(); else show('title'); };
 
 /* ---------- select ---------- */
 function setAcc(id){ const m = meta(id); document.documentElement.style.setProperty('--song', m.song); document.documentElement.style.setProperty('--ink', m.ink); }
@@ -904,6 +990,7 @@ function renderSide(){
   }
   const on = $('list').querySelector('.si2.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   ['keys','diff','song','mode','sort','cat'].forEach(k => store.set(k, S[k]));
+  if (MP.on) mpSelChanged();
 }
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
 let delArm = 0;
@@ -924,7 +1011,7 @@ $('list').addEventListener('click', e => {
   const fv = e.target.closest('[data-fav]'); if (fv) { e.stopPropagation(); toggleFav(fv.dataset.fav); uiTick(); return; }
   const b = e.target.closest('.si'); if (!b) return;
   if (b.id === 'addMine') { openAdd(); return; }
-  if (S.song === b.dataset.id && e.detail >= 2) { startGame(); return; }
+  if (S.song === b.dataset.id && e.detail >= 2 && !MP.on) { startGame(); return; }
   S.song = b.dataset.id; renderSide(); uiTick();
 });
 $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; renderSide(); uiTick(); });
@@ -955,7 +1042,7 @@ function syncSet(){
   for (const b of $('gearSeg').children) b.classList.toggle('on', b.dataset.g === S.gear);
   for (const b of $('gposSeg').children) b.classList.toggle('on', b.dataset.p === S.gpos);
   document.querySelector('.gctl').classList.toggle('r', S.gpos === 'left');
-  $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
+  $('optOpp').checked = S.oppGear; $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100 * (R.norm || 1);
   if (PV.id && !PV.looping) { cancelAnimationFrame(PV.fade); PV.el.volume = pvVol(); }
@@ -985,6 +1072,7 @@ $('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target
 for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
+$('optOpp').onchange = e => setS('oppGear', e.target.checked);
 $('optBgv').onchange = e => setS('bgv', e.target.checked);
 $('gposSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gpos', b.dataset.p); uiTick(); });
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
@@ -1111,9 +1199,15 @@ async function ensureGain(song, buf){
   try { gainCache[song.id] = gainFromLufs(await measureLoudness(buf)); store.set('gainDb', gainCache); } catch (e) { /* leave unnormalised */ }
 }
 const dbToLin = db => Math.pow(10, (db || 0) / 20);
-async function fetchBuf(song){
+const bufWait = {};
+async function fetchBuf(song, quiet){
   if (bufCache[song.id]) return bufCache[song.id];
-  push('ovLoad'); loadUI('LOADING', '불러오는 중', '음원을 내려받고 있어요'); $('ldBar').style.width = '0';
+  if (bufWait[song.id]) return bufWait[song.id];
+  if (quiet) { bufWait[song.id] = fetchBuf0(song, true).finally(() => { delete bufWait[song.id]; }); return bufWait[song.id]; }
+  return fetchBuf0(song, false);
+}
+async function fetchBuf0(song, quiet){
+  if (!quiet) push('ovLoad'); loadUI('LOADING', '불러오는 중', '음원을 내려받고 있어요'); $('ldBar').style.width = '0';
   if (song.audioParts && !String(song.file).startsWith('blob:')) {
     const b = await fetchMedia(song.audioPath, song.audioParts, (g, n) => { $('ldBar').style.width = (g / n * 100).toFixed(0) + '%'; $('ldM').textContent = `${g} / ${n}`; });
     $('ldM').textContent = '디코딩 중…';
@@ -1297,6 +1391,7 @@ async function cloudInit(){
     CLOUD.fb = { A: M, U: M, F: M, app, auth, db };
     M.getRedirectResult(auth).catch(() => {});
     M.onAuthStateChanged(auth, u => {
+      if (u && u.isAnonymous) u = null;
       CLOUD.user = u; CLOUD.admin = !!(u && u.email && CFG.adminEmail && u.email.toLowerCase() === CFG.adminEmail.toLowerCase());
       updateAdminUI(); if (curScreen() === 'select') renderAll();
     });
@@ -2218,7 +2313,9 @@ let W = 0, H = 0, DPR = 1;
 function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 
-async function startGame(){
+async function startGame(mpo){
+  const mp = mpo && mpo.round ? mpo : null;
+  if (!mp && MP.on) return;
   if (!cur || !hasC(cur, S.keys, S.diff)) return;
   pvStop();
   ensureCtx(); $('btnGo').disabled = true;
@@ -2226,7 +2323,7 @@ async function startGame(){
     const buf = await fetchBuf(cur);
     const bgImg = await blurredJacket(cur.id);
     await ensureGain(cur, buf);
-    if (S.bgv && cur.videoParts && !String(cur.video).startsWith('blob:')) {
+    if (!mp && S.bgv && cur.videoParts && !String(cur.video).startsWith('blob:')) {
       if (topOv() !== 'ovLoad') push('ovLoad');
       loadUI('LOADING', '불러오는 중', '배경 영상을 내려받고 있어요'); $('ldBar').style.width = '0';
       try {
@@ -2235,20 +2332,26 @@ async function startGame(){
       } catch (e) { gToast('배경 영상을 불러오지 못해서 영상 없이 시작해요.', 3500); }
     }
     if (topOv() === 'ovLoad') pop();
-    const notes = cur.charts[S.keys][S.diff].map(([t, l, h]) => ({ t, l, h, j: null, hold: false, tailJ: null }));
+    const notes = cur.charts[S.keys][S.diff].map(([t, l, h], i) => ({ t, l, h, i, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
-      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg };
-    $('game').classList.remove('fadeout'); show('game'); resize(); syncSet(); startVideo(cur);
+      beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg,
+      mp: mp ? { round: mp.round, startAt: mp.startAt, buf: [], last: 0, sKey: '' } : null };
+    $('game').classList.remove('fadeout'); $('game').classList.toggle('mp', !!mp); show('game'); resize(); syncSet(); startVideo(cur);
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); R.norm = dbToLin(songGainDb(cur)); gain.gain.value = S.mv / 100 * R.norm;
     const lim = actx.createDynamicsCompressor(); lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
     src.connect(gain); gain.connect(lim); lim.connect(actx.destination);
-    R.t0 = actx.currentTime + 2.0; src.start(R.t0); R.src = src; R.gain = gain;
+    if (mp) {
+      // everyone's song time 0 is the same server moment: startAt + 2 s (the usual 3-2-1 lead-in)
+      const nowA = actx.currentTime; R.t0 = nowA + (mp.startAt + 2000 - NET.be.now()) / 1000;
+      if (R.t0 > nowA + 0.03) src.start(R.t0); else src.start(nowA + 0.03, Math.max(0, nowA + 0.03 - R.t0));
+    } else { R.t0 = actx.currentTime + 2.0; src.start(R.t0); }
+    R.src = src; R.gain = gain;
     requestAnimationFrame(loop);
   } catch (err) {
     loadUI('ERROR', '불러오지 못했어요', String(err.message || err));
@@ -2290,7 +2393,7 @@ function addJudge(j, lane, dt, pct){
 }
 function judgeNote(n, dt){
   const pct = Math.max(1, pctOf(Math.abs(dt))), j = bucketOf(pct);
-  n.j = j; n.pct = pct; R.offs.push(dt); addJudge(j, n.l, dt, pct);
+  n.j = j; n.pct = pct; R.offs.push(dt); if (R.mp) mpEv(2, n.t + dt, (n.i << 3) | JC.indexOf(j)); addJudge(j, n.l, dt, pct);
   if (n.h > 0) { n.hold = true; R.holding[n.l] = n; }
 }
 const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
@@ -2298,6 +2401,7 @@ function press(lane, ts){
   if (!R || R.paused || R.ended) return;
   R.press[lane] = true; R.flash[lane] = performance.now(); hitSound();
   const t = songTime() - lagOf(ts);
+  if (R.mp) mpEv(0, t, lane);
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t - t > WIN.D) break;
     if (n.l === lane && !n.j && Math.abs(n.t - t) <= WIN.D) { judgeNote(n, t - n.t); break; }
@@ -2306,11 +2410,13 @@ function press(lane, ts){
 function release(lane, ts){
   if (!R) return;
   R.press[lane] = false;
+  if (R.mp && !R.ended) mpEv(1, songTime() - lagOf(ts), lane);
   const n = R.holding[lane];
   if (n && !R.paused) {
     R.holding[lane] = null; n.hold = false;
     const ok = (n.t + n.h - (songTime() - lagOf(ts))) <= PCT_EDGE[9];
     n.tailJ = ok ? n.j : 'MISS';
+    if (R.mp) mpEv(3, songTime(), (n.i << 3) | JC.indexOf(n.tailJ));
     addJudge(n.tailJ, lane, 0, ok ? n.pct : 0);
   }
 }
@@ -2331,7 +2437,7 @@ async function quickRetry(){
 addEventListener('keydown', e => {
   if (e.code === 'F5' || ((e.ctrlKey || e.metaKey) && e.code === 'KeyR')) {
     e.preventDefault();
-    if (!e.repeat && !binding) { const sc = curScreen(), o = topOv(); if ((sc === 'game' && (!o || o === 'ovPause')) || (sc === 'result' && !o)) quickRetry(); }
+    if (!e.repeat && !binding && !MP.on) { const sc = curScreen(), o = topOv(); if ((sc === 'game' && (!o || o === 'ovPause')) || (sc === 'result' && !o)) quickRetry(); }
     return;
   }
   if (binding) { e.preventDefault(); bindKey(e.code); return; }
@@ -2350,6 +2456,31 @@ addEventListener('keydown', e => {
     return;
   }
   if (scr === 'title') { if (!e.repeat) { e.preventDefault(); leaveTitle(); } return; }
+  if (scr === 'rooms') {
+    const inp = document.activeElement && document.activeElement.matches('input');
+    if (inp) { if (e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); const n = $('nick').value.trim().slice(0, 10); if (n) store.set('nick', n); document.activeElement.blur(); } return; }
+    const n = roomRows().length;
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); if (n) { MP.sel = (MP.sel + (e.code === 'ArrowDown' ? 1 : -1) + n) % n; renderRooms(); uiTick(); } }
+    else if (e.code === 'Enter' && !document.activeElement?.closest('.shead, .rmi')) { e.preventDefault(); const r = roomRows()[MP.sel]; if (r) joinRoom(r.rid); }
+    else if (e.code === 'KeyN') { e.preventDefault(); createRoom(); }
+    else if (e.code === 'Escape') { e.preventDefault(); show('select'); renderAll(); }
+    return;
+  }
+  if (scr === 'mpres') {
+    if (e.code === 'Enter') { e.preventDefault(); clearInterval(MP.resTimer); enterLobby(); }
+    else if (e.code === 'Escape') { e.preventDefault(); leaveRoom(); }
+    return;
+  }
+  if (scr === 'select' && MP.on) {
+    const k = e.code;
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && MP.host) { e.preventDefault(); moveSong(k === 'ArrowUp' ? -1 : 1); }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault();
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); moveDiff(k === 'ArrowLeft' ? -1 : 1); }
+    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
+    else if (k === 'Enter' && !document.activeElement?.closest('.shead')) { e.preventDefault(); mpAction(); }
+    else if (k === 'Escape') { e.preventDefault(); if (Date.now() - MP.escArm < 2500) { MP.escArm = 0; leaveRoom(); } else { MP.escArm = Date.now(); gToast('한 번 더 Esc를 누르면 방에서 나가요.', 2500); } }
+    return;
+  }
   if (scr === 'select') {
     const k = e.code;
     if (k === 'ArrowUp') { e.preventDefault(); moveSong(-1); }
@@ -2384,7 +2515,7 @@ function geo(){
   const k = R.keys, wing = S.gear === 'wing', blade = S.gear === 'blade', moon = S.gear === 'moon', metal = S.gear === 'song' || S.gear === 'red', RW = metal ? (W < 520 ? 13 : 22) : wing ? (W < 520 ? 12 : 18) : blade ? (W < 520 ? 14 : 24) : moon ? (W < 520 ? 14 : 22) : 0;
   const lw = Math.min({ 4: 92, 5: 84, 6: 74, 7: 66 }[k] || 66, (W*0.9 - 2*RW)/k), GW = lw*k, m = Math.max(RW + (wing ? 84 : blade ? 56 : moon ? 52 : 48), W*0.1);
   let x0 = (W - GW)/2;
-  if (GW + 2*m < W * 0.92) { if (S.gpos === 'left') x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
+  if (GW + 2*m < W * 0.92) { if (S.gpos === 'left' || R.mp) x0 = m; else if (S.gpos === 'right') x0 = W - m - GW; }
   const deck = moon ? Math.round(Math.min(170, Math.max(120, H*0.2))) : KEYH;
   const top = moon ? (W < 520 ? 124 : 96) : (W < 520 ? 112 : 84), kt = H - deck - 8, jy = Math.max(top + H*0.3, kt - S.jgap);
   return { k, lw, x0, jy, kt, top, pps: H * 0.22 * S.speed, RW, metal, wing, blade, moon };
@@ -2685,9 +2816,9 @@ function loop(ts){
   const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
-    if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; addJudge('MISS', null, 0); } }
+    if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; if (R.mp) mpEv(2, t, (n.i << 3) | 4); addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; if (R.mp) mpEv(3, t, (n.i << 3) | 4); addJudge('MISS', null, 0); } }
   }
-  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && t >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; addJudge(n.j, l, 0, n.pct); } }
+  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && t >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; if (R.mp) mpEv(3, t, (n.i << 3) | JC.indexOf(n.j)); addJudge(n.j, l, 0, n.pct); } }
   while (R.ptr < R.notes.length) { const n = R.notes[R.ptr]; if (n.j && (n.h === 0 || n.tailJ) && n.t + n.h < t - 0.3) R.ptr++; else break; }
 
   g.setTransform(DPR,0,0,DPR,0,0);
@@ -3087,6 +3218,11 @@ function loop(ts){
     g.textAlign = 'center'; g.font = FONT(W < 600 ? 44 : 64, true); g.shadowColor = '#ff5a6e'; g.shadowBlur = 24; g.fillStyle = '#ff5a6e'; g.fillText('FAILED', 0, 0); g.shadowBlur = 0;
     g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText('HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
   }
+  if (R.mp) {
+    mpFlush(t);
+    drawOpps(t, x0 + GW + RW + (wing ? 60 : 28));
+    if (MP.opp.length) { const rk = mpRank(); g.textAlign = 'right'; g.font = FONT(narrow ? 16 : 20, true); g.fillStyle = '#ffc46b'; g.fillText(`${ORD(rk.rank)} / ${rk.of}`, rx - (narrow ? 70 : 90), 64); }
+  }
   // end only after the last note (incl. long-note tails) had its full judge window, even if the audio stops first
   if (R.lastEnd == null) R.lastEnd = R.notes.reduce((m, n) => Math.max(m, n.t + (n.h || 0)), 0);
   const endT = Math.max(R.buf ? R.buf.duration : R.song.duration || 0, R.lastEnd);
@@ -3096,6 +3232,8 @@ function loop(ts){
 /* ---------- pause ---------- */
 function togglePause(){
   if (!R || R.ended || R.resuming || R.finishing) return;
+  if (R.mp) { if (topOv() === 'ovPause') pop(); else { for (let l = 0; l < R.keys; l++) R.press[l] = false; syncSet(); $('pRetry').hidden = true; $('pQuit').lastChild.textContent = '대결 그만두고 대기실로'; push('ovPause'); } return; }
+  $('pRetry').hidden = false; $('pQuit').lastChild.textContent = '곡 선택으로';
   if (!R.paused) {
     R.paused = true; actx.suspend();
     for (let l = 0; l < R.keys; l++) R.press[l] = false;
@@ -3110,7 +3248,7 @@ function togglePause(){
 $('btnPause').onclick = togglePause;
 $('pResume').onclick = togglePause;
 $('pRetry').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); startGame(); };
-$('pQuit').onclick = async () => { pop(); stopAudio(); R = null; await actx.resume(); show('select'); renderAll(); };
+$('pQuit').onclick = async () => { if (R && R.mp) { pop(); mpQuit(); return; } pop(); stopAudio(); R = null; await actx.resume(); show('select'); renderAll(); };
 
 function beginFinish(){
   R.finishing = true; const run = R;
@@ -3130,6 +3268,7 @@ function failRun(){
 let lastAvg = 0;
 function finish(){
   R.ended = true;
+  const mpRun = !!R.mp; if (mpRun) mpFinish();
   const endSrc = R.src; R.src = null; setTimeout(() => { try { endSrc && endSrc.stop(); } catch(e){} }, 600);
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.wsum / R.total * 100;
   const rank = R.failed ? 'F' : acc >= 99 ? 'S+' : acc >= 95 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : 'D';
@@ -3140,8 +3279,9 @@ function finish(){
   $('rAcc').textContent = acc.toFixed(2) + '%';
   $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.total}</span>`;
   const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = bestOf(R.song.id, R.keys, R.diff), fp = chartFP(R.song.charts[R.keys][R.diff]);
+  MP.newRec = false;
   if (R.failed) { $('rNew').textContent = '실패한 판은 기록에 저장하지 않아요'; $('rNew').style.color = 'var(--mute)'; }
-  else if (!prev || score > prev.score) { store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS, fp }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
+  else if (!prev || score > prev.score) { MP.newRec = true; store.set(key, { score, rank, acc: R.wsum / Math.max(1, R.total) * 100, combo: R.maxCombo, miss: R.cnt.MISS, fp }); $('rNew').textContent = prev ? `NEW RECORD +${score - prev.score}` : 'NEW RECORD'; $('rNew').style.color = ''; }
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${JNAME[j]}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
@@ -3162,7 +3302,9 @@ function finish(){
   $('rApply').hidden = !(offs.length >= 20 && Math.abs(avg) >= 0.012);
   $('rApply').textContent = `싱크 ${nv > 0 ? '+' : ''}${nv}ms 적용`;
   setTimeout(() => {
-    $('game').classList.remove('fadeout'); show('result'); if (document.activeElement) document.activeElement.blur();
+    $('game').classList.remove('fadeout');
+    if (mpRun) { if (MP.on) showMpRes(); return; }
+    show('result'); if (document.activeElement) document.activeElement.blur();
     requestAnimationFrame(() => { for (const i of $('rJudge').querySelectorAll('i')) i.style.width = i.dataset.w + '%'; });
     const t0 = performance.now();
     const roll = () => { const p = Math.min(1, (performance.now() - t0) / 900), e = 1 - Math.pow(1-p, 3); $('rScore').textContent = score7(score*e); if (p < 1) requestAnimationFrame(roll); };
@@ -3173,6 +3315,432 @@ $('rRetry').onclick = () => startGame();
 $('rBack').onclick = () => { show('select'); renderAll(); };
 $('rApply').onclick = () => { setS('offset', clamp(S.offset + lastAvg, -200, 200)); $('rApply').hidden = true; $('rTip').textContent += ` → ${S.offset}ms로 적용했어요.`; };
 $('btnGo').onclick = startGame;
+
+/* ---------- multiplayer: rooms (Firebase Realtime Database), lobby on the select screen, live opponents, result ---------- */
+const NET = { be: null, busy: null };
+async function netInit(){
+  if (NET.be) return NET.be;
+  if (NET.busy) return NET.busy;
+  NET.busy = (async () => {
+    if (window.__MOCKNET) { await window.__MOCKNET.init(); NET.be = window.__MOCKNET; return NET.be; }
+    const url = CFG.firebase && CFG.firebase.databaseURL;
+    if (!CLOUD.on || !url) throw new Error('멀티플레이 서버가 아직 연결되지 않았어요.');
+    for (let i = 0; i < 80 && !CLOUD.fb; i++) await new Promise(r => setTimeout(r, 100));
+    if (!CLOUD.fb) throw new Error('서버에 연결하지 못했어요.');
+    const M = CLOUD.fb.A, auth = CLOUD.fb.auth, db = M.getDatabase(CLOUD.fb.app, url);
+    if (!auth.currentUser) await M.signInAnonymously(auth);
+    let off = 0, conn = true; const connCbs = [];
+    M.onValue(M.dbRef(db, '.info/serverTimeOffset'), s => { off = s.val() || 0; });
+    M.onValue(M.dbRef(db, '.info/connected'), s => { conn = !!s.val(); connCbs.forEach(f => f(conn)); });
+    const r = p => M.dbRef(db, p);
+    NET.be = {
+      uid: auth.currentUser.uid,
+      now: () => Date.now() + off,
+      set: (p, v) => M.dbSet(r(p), v), update: (p, v) => M.dbUpdate(r(p), v), remove: p => M.dbRemove(r(p)),
+      push: (p, v) => { const k = M.dbPush(r(p)); M.dbSet(k, v); return k.key; },
+      get: async p => (await M.dbGet(r(p))).val(),
+      onValue: (p, cb) => M.onValue(r(p), s => cb(s.val())),
+      onChild: (p, cb) => M.onChildAdded(r(p), s => cb(s.key, s.val())),
+      odc: (p, v) => v === null ? M.onDisconnect(r(p)).remove() : M.onDisconnect(r(p)).set(v),
+      odcCancel: p => M.onDisconnect(r(p)).cancel(),
+      onConn: cb => { connCbs.push(cb); cb(conn); }
+    };
+    return NET.be;
+  })();
+  try { return await NET.busy; } catch (e) { NET.busy = null; throw e; }
+}
+const PCOL = ['#35d6ff', '#ff6fd8', '#9fe870', '#f5d76e'];
+const MP = { on: false, rid: null, info: null, players: {}, list: {}, sel: 0, subs: [], rsubs: [], played: 0, inLobby: false, me: null, host: false,
+  songSent: null, songT: 0, mineSent: '', loadTok: 0, loadTimer: 0, round: null, fin: {}, opp: [], resTimer: 0, resLeft: 0, leaving: false, escArm: 0 };
+const myNick = () => (store.get('nick', '') || '').trim();
+const pList = () => Object.entries(MP.players || {}).map(([uid, p]) => ({ uid, ...p })).sort((a, b) => (a.slot ?? 9) - (b.slot ?? 9) || (a.joined || 0) - (b.joined || 0));
+const hostOf = () => { const ps = MP.players || {}; if (MP.info && ps[MP.info.host]) return MP.info.host; const l = Object.entries(ps).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0)); return l.length ? l[0][0] : null; };
+const colOf = p => PCOL[(p && p.slot != null ? p.slot : 0) % 4];
+const mpOff = (cb) => { try { cb && cb(); } catch (e) {} };
+
+async function openRooms(){
+  let be;
+  try { be = await netInit(); } catch (e) { gToast(e.message || String(e), 4000); return; }
+  MP.me = be.uid;
+  show('rooms');
+  $('nick').value = myNick();
+  if (!MP.listSub) MP.listSub = be.onValue('rooms/list', v => { MP.list = v || {}; if (curScreen() === 'rooms') renderRooms(); });
+  renderRooms();
+  if (!myNick()) setTimeout(() => $('nick').focus(), 50);
+}
+function roomRows(){
+  const now = NET.be ? NET.be.now() : Date.now();
+  const rows = [];
+  for (const [rid, r] of Object.entries(MP.list || {})) {
+    const n = r && r.players ? Object.keys(r.players).length : 0;
+    if (!r || !r.info) continue;
+    if (!n) { if (now - (r.info.created || 0) > 60000 && NET.be) { NET.be.remove('rooms/list/' + rid); NET.be.remove('rooms/live/' + rid); NET.be.remove('rooms/fin/' + rid); } continue; }
+    rows.push({ rid, r, n });
+  }
+  return rows.sort((a, b) => (b.r.info.created || 0) - (a.r.info.created || 0));
+}
+function renderRooms(){
+  const rows = roomRows(); MP.sel = clamp(MP.sel, 0, Math.max(0, rows.length - 1));
+  $('rmList').innerHTML = rows.length ? rows.map(({ rid, r, n }, i) => {
+    const so = songs.find(x => x.id === r.info.song), hp = r.players[r.info.host] || Object.values(r.players)[0];
+    const st = r.info.state === 'play' ? `<span class="st play">플레이 중 ${n}/4</span>` : n >= 4 ? `<span class="st full">꽉 참 ${n}/4</span>` : `<span class="st">대기 중 ${n}/4</span>`;
+    return `<li><button class="rmi${i === MP.sel ? ' on' : ''}" data-rid="${esc(rid)}">${so ? jacketHTML(so.id, 'th') : '<div class="ph th"></div>'}<span><b>${esc(r.info.name || '방')}</b><small>${so ? esc(so.title) : '곡 고르는 중'} · 방장 ${esc(hp ? hp.name : '')}</small></span>${st}</button></li>`;
+  }).join('') : '<li class="rmnone">열려 있는 방이 없어요. [방 만들기]로 방을 열어 보세요.</li>';
+}
+function needNick(){
+  const n = ($('nick').value || '').trim().slice(0, 10);
+  if (!n) { gToast('닉네임을 먼저 정해주세요.'); $('nick').focus(); return null; }
+  store.set('nick', n); return n;
+}
+async function createRoom(){
+  const nick = needNick(); if (!nick) return;
+  const be = NET.be, now = be.now();
+  const rid = be.push('rooms/list', { info: { name: `${nick}의 방`, host: be.uid, song: S.song || (songs[0] && songs[0].id) || '', state: 'wait', round: 0, startAt: 0, created: now } });
+  await joinRoom(rid, true);
+}
+async function joinRoom(rid, made){
+  const nick = needNick(); if (!nick) return;
+  const be = NET.be, r = MP.list[rid] || (await be.get('rooms/list/' + rid));
+  if (!r || !r.info) { gToast('방이 사라졌어요.'); return; }
+  const ps = r.players || {};
+  if (!made && r.info.state === 'play') { gToast('지금 플레이 중인 방이에요. 끝나면 들어갈 수 있어요.'); return; }
+  if (!ps[be.uid] && Object.keys(ps).length >= 4) { gToast('방이 꽉 찼어요 (최대 4명).'); return; }
+  const used = new Set(Object.values(ps).map(p => p.slot)); let slot = 0; while (used.has(slot)) slot++;
+  MP.on = true; MP.rid = rid; MP.me = be.uid; MP.leaving = false; MP.played = r.info.round || 0; MP.songSent = null; MP.mineSent = '';
+  const me = { name: nick, slot, keys: S.keys, diff: S.diff, mode: S.mode, ready: false, loaded: '', joined: be.now() };
+  await be.set(`rooms/list/${rid}/players/${be.uid}`, me);
+  be.odc(`rooms/list/${rid}/players/${be.uid}`, null);
+  if (!made && r.info.song) S.song = r.info.song;
+  MP.subs.push(be.onValue('rooms/list/' + rid, v => onRoom(v)));
+  enterLobby();
+}
+function enterLobby(){
+  MP.inLobby = true; MP.round = null;
+  for (const f of MP.rsubs) mpOff(f); MP.rsubs = []; clearInterval(MP.resTimer);
+  const sel = $('select'); sel.classList.add('room');
+  $('roomPane').hidden = false;
+  const h = sel.querySelector('.shead');
+  h.querySelector('p').textContent = 'MULTIPLAY · ' + ((MP.info && MP.info.name) || '');
+  h.querySelector('h1').textContent = '대기실';
+  $('btnMulti').hidden = true;
+  sel.querySelector('.sfoot').firstElementChild && mpFoot();
+  if (S.cat !== 'all') S.cat = 'all';
+  show('select'); renderAll();
+  if (NET.be && MP.rid) NET.be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { ready: false });
+  if (MP.host && MP.info && MP.info.state === 'play') NET.be.update(`rooms/list/${MP.rid}/info`, { state: 'wait' });
+  mpPane();
+}
+const FOOT0 = {};
+function mpFoot(){
+  const f = $('select').querySelector('.sfoot');
+  if (!FOOT0.html) FOOT0.html = [...f.querySelectorAll('.kb-h')].map(e => e.outerHTML).join('');
+  for (const e of f.querySelectorAll('.kb-h')) e.remove();
+  const hs = MP.on ? (MP.host ? [['↑↓', '곡 고르기'], ['←→', '내 난이도'], ['Tab', '내 키 수'], ['Enter', '시작'], ['Esc', '방 나가기']] : [['←→', '내 난이도'], ['Tab', '내 키 수'], ['Enter', '준비 / 취소'], ['Esc', '방 나가기']]) : null;
+  const html = hs ? hs.map(([k, t]) => `<span class="kb-h"><kbd>${k}</kbd>${t}</span>`).join('') : FOOT0.html;
+  f.insertAdjacentHTML('afterbegin', html);
+}
+function onRoom(v){
+  if (!MP.on) return;
+  if (!v || !v.info) { if (!MP.leaving) { gToast('방이 닫혔어요.'); leaveRoom(true); } return; }
+  const prevSong = MP.info && MP.info.song;
+  MP.info = v.info; MP.players = v.players || {};
+  const be = NET.be;
+  if (!MP.players[MP.me] && !MP.leaving) {
+    // our seat vanished (connection blip -> onDisconnect fired): sit back down
+    const used = new Set(Object.values(MP.players).map(p => p.slot)); let slot = 0; while (used.has(slot)) slot++;
+    if (Object.keys(MP.players).length < 4) { be.set(`rooms/list/${MP.rid}/players/${MP.me}`, { name: myNick(), slot, keys: S.keys, diff: S.diff, mode: S.mode, ready: false, loaded: '', joined: be.now() }); be.odc(`rooms/list/${MP.rid}/players/${MP.me}`, null); }
+    return;
+  }
+  const h = hostOf(), wasHost = MP.host; MP.host = h === MP.me;
+  if (MP.host && v.info.host !== MP.me) be.update(`rooms/list/${MP.rid}/info`, { host: MP.me });
+  $('select').classList.toggle('guest', !MP.host);
+  if (wasHost !== MP.host && MP.inLobby) mpFoot();
+  if (MP.inLobby) {
+    $('select').querySelector('.shead p').textContent = 'MULTIPLAY · ' + (v.info.name || '');
+    if (!MP.host && v.info.song && v.info.song !== S.song && songs.some(x => x.id === v.info.song)) { S.song = v.info.song; renderSide(); }
+    if (prevSong && prevSong !== v.info.song && !MP.host && MP.players[MP.me].ready) be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { ready: false });
+    if (v.info.state === 'play' && (v.info.round || 0) > MP.played) { mpStart(v); return; }
+    if (MP.host && v.info.state === 'play' && (v.info.round || 0) <= MP.played) be.update(`rooms/list/${MP.rid}/info`, { state: 'wait' });
+    mpPane();
+  } else if (MP.round) {
+    for (const o of MP.opp) if (!MP.players[o.uid]) o.gone = true;
+    if (curScreen() === 'mpres') renderMpRes();
+  }
+}
+// called at the end of renderSide(): keep the room in step with what this player picked
+function mpSelChanged(){
+  if (!MP.on || !MP.inLobby || !NET.be || !MP.rid) return;
+  const be = NET.be, now = performance.now();
+  if (MP.host && S.song && MP.info && S.song !== MP.info.song && S.song !== MP.songSent) {
+    MP.songSent = S.song; const send = () => { if (MP.on && MP.host) be.update(`rooms/list/${MP.rid}/info`, { song: S.song }); };
+    if (now - MP.songT > 120) { MP.songT = now; send(); } else { clearTimeout(MP.songTm); MP.songTm = setTimeout(() => { MP.songT = performance.now(); send(); }, 130); }
+  }
+  const mine = `${S.keys}|${S.diff}|${S.mode}`;
+  if (mine !== MP.mineSent) { MP.mineSent = mine; be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { keys: S.keys, diff: S.diff, mode: S.mode }); }
+  // preload the song once the cursor settles, then tell the room we can start
+  clearTimeout(MP.loadTimer);
+  const id = S.song, tok = ++MP.loadTok, me = MP.players[MP.me];
+  if (me && me.loaded === id) return;
+  MP.loadTimer = setTimeout(async () => {
+    const so = songs.find(x => x.id === id); if (!so) return;
+    try { ensureCtx(); const buf = await fetchBuf(so, true); await ensureGain(so, buf); } catch (e) { return; }
+    if (tok === MP.loadTok && MP.on && MP.rid) be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { loaded: id });
+  }, MP.host ? 450 : 150);
+  mpPane();
+}
+function allReady(){
+  const song = MP.info && MP.info.song; if (!song) return false;
+  return pList().every(p => p.loaded === song && (p.uid === hostOf() || p.ready));
+}
+function mpPane(){
+  if (!MP.on) return;
+  const ps = pList(), song = MP.info && MP.info.song, h = hostOf();
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    const p = ps[i];
+    if (!p) { html += '<div class="rpc empty"><div class="c">빈 자리</div><div class="m"></div></div>'; continue; }
+    const isH = p.uid === h, st = p.loaded !== song ? ['곡 불러오는 중…', 'ld'] : isH ? ['READY', 'ok'] : p.ready ? ['READY', 'ok'] : ['준비 안 됨', 'no'];
+    html += `<div class="rpc${p.uid === MP.me ? ' me' : ''}" style="--c:${colOf(p)}">${p.uid === MP.me ? '<span class="you">YOU</span>' : ''}<div class="c">${isH ? '<span class="tg2">방장</span>' : ''}<b>${esc(p.name || '')}</b><small class="${st[1]}">${st[0]}</small></div><div class="m"><span class="k">${p.keys}K</span><span class="d" style="background:${DCOL[p.diff] || '#888'}">${p.diff}</span></div></div>`;
+  }
+  $('rpList').innerHTML = html;
+  const b = $('rpBtn'), me = MP.players[MP.me];
+  b.classList.remove('go', 'on');
+  if (MP.host) { const ok = allReady(); b.disabled = !ok; b.textContent = ok ? '▶ GAME START' : (me && me.loaded !== song ? '곡 불러오는 중…' : '다른 사람 준비 기다리는 중'); if (ok) b.classList.add('go'); }
+  else if (me && me.loaded !== song) { b.disabled = true; b.textContent = '곡 불러오는 중…'; }
+  else { b.disabled = false; b.textContent = me && me.ready ? 'READY ✓ (취소)' : 'READY'; if (me && me.ready) b.classList.add('on'); }
+}
+function mpAction(){
+  if (!MP.on || !MP.inLobby) return;
+  const be = NET.be, me = MP.players[MP.me]; if (!me) return;
+  if (MP.host) {
+    if (!allReady()) { gToast('모두 READY가 되면 시작할 수 있어요.'); return; }
+    if (!hasC(cur, S.keys, S.diff)) return;
+    const round = (MP.info.round || 0) + 1;
+    if (round > 1) { be.remove(`rooms/live/${MP.rid}/${round - 1}`); be.remove(`rooms/fin/${MP.rid}/${round - 1}`); }
+    be.update(`rooms/list/${MP.rid}/info`, { state: 'play', round, startAt: be.now() + 3000, song: S.song });
+  } else {
+    if (me.loaded !== MP.info.song) return;
+    be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { ready: !me.ready });
+  }
+  uiTick();
+}
+function mpStart(v){
+  MP.inLobby = false; MP.played = v.info.round;
+  const be = NET.be, round = v.info.round, rid = MP.rid;
+  S.song = v.info.song; cur = songs.find(x => x.id === S.song) || cur;
+  MP.round = { n: round, startAt: v.info.startAt, song: S.song, who: JSON.parse(JSON.stringify(v.players || {})) };
+  MP.fin = {};
+  MP.opp = [];
+  for (const [uid, p] of Object.entries(v.players || {})) {
+    if (uid === MP.me) continue;
+    const ch = cur && cur.charts[p.keys] && cur.charts[p.keys][p.diff];
+    const o = { uid, name: p.name, col: colOf(p), keys: p.keys, diff: p.diff, slot: p.slot ?? 9, notes: (ch || []).map(([t, l, h]) => ({ t, l, h: h || 0, j: null, tj: null })),
+      ev: [], press: new Array(p.keys).fill(false), flash: new Array(p.keys).fill(0), jud: null, st: { acc: 100, miss: 0, combo: 0 }, done: false, failed: false, gone: false, quit: false };
+    MP.opp.push(o);
+    MP.rsubs.push(be.onChild(`rooms/live/${rid}/${round}/${uid}`, (k, b) => oppBatch(o, b)));
+  }
+  MP.opp.sort((a, b) => a.slot - b.slot);
+  MP.rsubs.push(be.onValue(`rooms/fin/${rid}/${round}`, f => { MP.fin = f || {}; for (const o of MP.opp) { const x = MP.fin[o.uid]; if (x) { o.done = true; o.failed = !!x.failed; o.quit = !!x.quit; } } if (curScreen() === 'mpres') renderMpRes(); }));
+  be.update(`rooms/list/${rid}/players/${MP.me}`, { ready: false });
+  startGame({ round, startAt: v.info.startAt });
+}
+function oppBatch(o, b){
+  if (!b) return;
+  const e = b.e || [];
+  for (let i = 0; i + 2 < e.length; i += 3) o.ev.push([e[i], e[i + 1], e[i + 2]]);
+  if (b.s) o.ev.push([9, b.t || 0, b.s]);
+}
+// replay an opponent's inputs up to song time tv (seconds) — everything is shown ~0.35 s late so batches have arrived
+const JC = ['PERFECT', 'GREAT', 'GOOD', 'BAD', 'MISS'];
+function oppStep(o, tv){
+  const lim = tv * 1000, now = performance.now();
+  let k = 0;
+  for (; k < o.ev.length; k++) {
+    const [ty, t, a] = o.ev[k]; if (t > lim) break;
+    if (ty === 0) { o.press[a] = true; o.flash[a] = now; }
+    else if (ty === 1) o.press[a] = false;
+    else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) n.j = j; else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; } }
+    else if (ty === 9) { o.st = { acc: a[0] / 100, miss: a[1], combo: a[2] }; if (a[3]) o.done = true; if (a[4]) o.failed = true; }
+  }
+  if (k) o.ev.splice(0, k);
+}
+function mpEv(ty, a, b){ if (R && R.mp) R.mp.buf.push(ty, Math.round(a * 1000), b); }
+function mpFlush(t, force){
+  const m = R.mp, now = performance.now();
+  if (!force && now - m.last < 120) return;
+  m.last = now;
+  const acc = R.done ? R.wsum / R.done * 100 : 100;
+  const s = [Math.round(acc * 100), R.cnt.MISS, R.combo, R.ended && !R.failed ? 1 : 0, R.failed ? 1 : 0];
+  const key = s.join(',');
+  if (!m.buf.length && key === m.sKey && !force) return;
+  m.sKey = key;
+  NET.be.push(`rooms/live/${MP.rid}/${m.round}/${MP.me}`, { e: m.buf, s, t: Math.round(t * 1000) });
+  m.buf = [];
+}
+function mpRank(){
+  const me = { uid: MP.me, acc: R.done ? R.wsum / R.done * 100 : 100 };
+  const all = [me, ...MP.opp.filter(o => !o.gone && !o.quit).map(o => ({ uid: o.uid, acc: o.st.acc }))].sort((a, b) => b.acc - a.acc);
+  return { rank: all.findIndex(x => x.uid === MP.me) + 1, of: all.length, order: all.map(x => x.uid) };
+}
+const ORD = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+function drawOpps(t, x1){
+  if (!MP.opp.length) return;
+  const tv = t - 0.35, now = performance.now();
+  for (const o of MP.opp) oppStep(o, tv);
+  const rk = mpRank(), px = W < 600 ? 14 : Math.min(32, W * 0.025), area = W - px - x1, n = MP.opp.length;
+  const y0 = W < 520 ? 116 : 88;
+  const gears = S.oppGear && area >= 180 * Math.min(n, 3) && H > 420;
+  if (!gears) {
+    if (area < 170) return;
+    const w = Math.min(380, area), x = W - px - w;
+    const rows = [{ uid: MP.me, name: myNick() + ' (나)', col: colOf(MP.players[MP.me]), acc: R.done ? R.wsum / R.done * 100 : 100, miss: R.cnt.MISS, combo: R.combo, k: R.keys, d: R.diff, me: true },
+      ...MP.opp.map(o => ({ uid: o.uid, name: o.name, col: o.col, acc: o.st.acc, miss: o.st.miss, combo: o.st.combo, k: o.keys, d: o.diff, gone: o.gone || o.quit }))];
+    rows.sort((a, b) => (a.gone - b.gone) || b.acc - a.acc);
+    rows.forEach((r, i) => {
+      const y = y0 + 40 + i * 64;
+      g.globalAlpha = r.gone ? .45 : 1;
+      g.fillStyle = 'rgba(10,10,20,.78)'; g.fillRect(x, y, w, 56); g.fillStyle = r.col; g.fillRect(x, y, 4, 56);
+      if (r.me) { g.strokeStyle = '#ffc46b'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, 54); }
+      g.textAlign = 'left'; g.font = FONT(22, true); g.fillStyle = r.col; g.fillText(r.gone ? '–' : String(i + 1), x + 14, y + 36);
+      g.font = '700 16px "Noto Sans KR",sans-serif'; g.fillStyle = '#eef1ff'; g.fillText(r.name, x + 46, y + 26);
+      g.font = FONT(11); g.fillStyle = '#8d96c4'; g.fillText(r.gone ? '나감' : `${r.k}K ${r.d}`, x + 46, y + 44);
+      g.textAlign = 'right'; g.font = FONT(22, true); g.fillStyle = '#ffd24a'; g.fillText(r.acc.toFixed(2) + '%', x + w - 14, y + 28);
+      g.font = FONT(11); g.fillStyle = '#8d96c4'; g.fillText(`MISS ${r.miss} · ${r.combo} COMBO`, x + w - 14, y + 46);
+    });
+    g.globalAlpha = 1; return;
+  }
+  const gap = 12, pw = Math.min(260, (area - gap * (Math.min(n, 3) - 1)) / Math.min(n, 3)), x0p = W - px - (pw * Math.min(n, 3) + gap * (Math.min(n, 3) - 1));
+  const ph = Math.min(H - y0 - 24, 620);
+  MP.opp.slice(0, 3).forEach((o, i) => {
+    const x = x0p + i * (pw + gap), y = y0, out = o.gone || o.quit;
+    g.globalAlpha = out ? .4 : 1;
+    g.fillStyle = 'rgba(10,10,20,.8)'; g.fillRect(x, y, pw, ph);
+    // header: name + live rank
+    let hg = g.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, a2(o.col, .45)); hg.addColorStop(1, 'rgba(20,16,32,.9)');
+    g.fillStyle = hg; g.fillRect(x, y, pw, 36); g.fillStyle = o.col; g.fillRect(x, y, 4, 36);
+    g.textAlign = 'left'; g.font = '700 15px "Noto Sans KR",sans-serif'; g.fillStyle = '#eef1ff';
+    let nm = o.name + (o.gone ? ' · 연결 끊김' : o.quit ? ' · 나감' : o.failed ? ' · FAILED' : '');
+    while (nm.length > 1 && g.measureText(nm).width > pw - 60) nm = nm.slice(0, -1);
+    g.fillText(nm, x + 12, y + 24);
+    const ri = rk.order.indexOf(o.uid);
+    g.textAlign = 'right'; g.font = FONT(20, true); g.fillStyle = o.col; g.fillText(out || ri < 0 ? '–' : ORD(ri + 1), x + pw - 10, y + 26);
+    // stats
+    const sy = y + 44;
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x + 8, sy, pw - 16, 32); g.fillRect(x + 8, sy + 36, (pw - 20) / 2, 28); g.fillRect(x + 12 + (pw - 20) / 2, sy + 36, (pw - 20) / 2, 28);
+    g.textAlign = 'left'; g.font = FONT(10);
+    g.fillStyle = '#c9a23a'; g.fillRect(x + 14, sy + 9, 40, 14); g.fillStyle = '#000'; g.fillText('RATE', x + 19, sy + 20);
+    g.fillStyle = '#c8384a'; g.fillRect(x + 14, sy + 43, 38, 14); g.fillStyle = '#fff'; g.fillText('MISS', x + 19, sy + 54);
+    const cx2 = x + 16 + (pw - 20) / 2;
+    g.fillStyle = '#3a5ac8'; g.fillRect(cx2, sy + 43, 50, 14); g.fillStyle = '#fff'; g.fillText('COMBO', cx2 + 4, sy + 54);
+    g.textAlign = 'right'; g.font = FONT(20, true); g.fillStyle = '#ffd24a'; g.fillText(o.st.acc.toFixed(2) + '%', x + pw - 14, sy + 24);
+    g.font = FONT(16, true); g.fillStyle = '#ff6b6b'; g.fillText(o.st.miss, x + 8 + (pw - 20) / 2 - 6, sy + 57);
+    g.fillStyle = '#fff'; g.fillText(o.st.combo, x + pw - 14, sy + 57);
+    // mini gear
+    const gx = x + 8, gw = pw - 16, gy = sy + 72, gh = ph - (gy - y) - 40, k = o.keys, lw = gw / k, jy = gy + gh - 22, pps = (gh - 22) / 1.1;
+    g.fillStyle = '#0b0d1d'; g.fillRect(gx, gy, gw, gh);
+    g.strokeStyle = 'rgba(150,165,230,.1)'; g.lineWidth = 1;
+    for (let l = 1; l < k; l++) { g.beginPath(); g.moveTo(gx + l * lw, gy); g.lineTo(gx + l * lw, gy + gh); g.stroke(); }
+    for (let l = 0; l < k; l++) if (o.press[l]) { const bg2 = g.createLinearGradient(0, jy, 0, jy - gh * 0.5); bg2.addColorStop(0, a2(o.col, .45)); bg2.addColorStop(1, a2(o.col, 0)); g.fillStyle = bg2; g.fillRect(gx + l * lw, jy - gh * 0.5, lw, gh * 0.5); }
+    g.save(); g.beginPath(); g.rect(gx, gy, gw, jy - gy + 2); g.clip();
+    const nh = Math.max(5, gh * 0.018);
+    for (const nn of o.notes) {
+      if (nn.t - tv > 1.15) break;
+      const end = nn.t + nn.h; if (end < tv - 0.4) continue;
+      const hit = nn.j && nn.j !== 'MISS';
+      if (hit && (!nn.h || nn.tj)) continue;
+      const xl = gx + nn.l * lw + 2, ww = lw - 4;
+      let yh = jy - (nn.t - tv) * pps; const yt = jy - (end - tv) * pps;
+      if (nn.h > 0) { if (hit) yh = jy; g.fillStyle = nn.j === 'MISS' || nn.tj === 'MISS' ? 'rgba(150,150,170,.35)' : a2(o.col, .55); g.fillRect(xl + ww * 0.2, Math.min(yt, yh), ww * 0.6, Math.abs(yh - yt)); }
+      g.fillStyle = nn.j === 'MISS' ? 'rgba(200,200,215,.5)' : (WHITE_LANE[k] && WHITE_LANE[k][nn.l] ? '#eef1ff' : o.col);
+      g.fillRect(xl, yh - nh, ww, nh);
+    }
+    g.restore();
+    g.fillStyle = o.col; g.shadowColor = o.col; g.shadowBlur = 8; g.fillRect(gx, jy, gw, 3); g.shadowBlur = 0;
+    for (let l = 0; l < k; l++) { g.fillStyle = o.press[l] ? a2(o.col, .85) : '#1a1d33'; g.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
+    if (o.jud && now - o.jud.t < 450) { g.globalAlpha = (out ? .4 : 1) * (1 - (now - o.jud.t) / 450); g.textAlign = 'center'; g.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); g.fillStyle = JCOL(o.jud.j); g.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); g.globalAlpha = out ? .4 : 1; }
+    // key count / difficulty strip
+    const by = y + ph - 32;
+    g.fillStyle = KCOLS[k] || '#3a2a8a'; g.fillRect(x, by, pw, 32);
+    g.textAlign = 'left'; g.font = FONT(18, true); g.fillStyle = '#fff'; g.fillText(k + 'K', x + 12, by + 23);
+    g.textAlign = 'right'; g.font = FONT(11); const dw = g.measureText(o.diff).width + 14; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + pw - 10 - dw, by + 8, dw, 17); g.fillStyle = DCOL[o.diff] || '#fff'; g.fillText(o.diff, x + pw - 17, by + 21);
+    g.globalAlpha = 1;
+  });
+}
+const KCOLS = { 4: '#3a2a8a', 5: '#1f6a8a', 6: '#8a3a2a', 7: '#1f6a3a' };
+function mpFinish(){
+  const m = R.mp, acc = R.wsum / R.total * 100, score = Math.round(R.wsum / R.total * 1e6);
+  mpFlush(songTime(), true);
+  NET.be.set(`rooms/fin/${MP.rid}/${m.round}/${MP.me}`, { name: myNick(), keys: R.keys, diff: R.diff, acc, score, cnt: R.cnt, maxCombo: R.maxCombo, failed: !!R.failed });
+}
+function mpQuit(){
+  if (!R || !R.mp) return;
+  const m = R.mp;
+  NET.be.set(`rooms/fin/${MP.rid}/${m.round}/${MP.me}`, { name: myNick(), keys: R.keys, diff: R.diff, acc: R.done ? R.wsum / R.total * 100 : 0, quit: true });
+  stopAudio(); R = null; enterLobby();
+}
+function renderMpRes(){
+  if (!MP.round) return;
+  const so = songs.find(x => x.id === MP.round.song);
+  $('mrHead').innerHTML = `${so ? jacketHTML(so.id) : ''}<div><p>MULTI RESULT · ${esc((MP.info && MP.info.name) || '')}</p><h1>${esc(so ? so.title : '')}</h1><small>${so ? esc(so.artist || '') + (so.bpm ? ' · BPM ' + esc(so.bpm) : '') + ' · ' + fmtT(so.duration) : ''}</small></div>`;
+  for (const o of MP.opp) oppStep(o, 1e9);
+  const rows = Object.entries(MP.round.who).map(([uid, p]) => {
+    const f = MP.fin[uid], o = MP.opp.find(q => q.uid === uid);
+    const gone = uid !== MP.me && o && o.gone && !f;
+    return { uid, p, f, o, gone, state: f ? (f.quit ? 'quit' : f.failed ? 'fail' : 'done') : gone ? 'gone' : 'play', acc: f ? f.acc : o ? o.st.acc : 0 };
+  });
+  const ordS = { done: 0, fail: 1, play: 2, quit: 3, gone: 4 };
+  rows.sort((a, b) => ordS[a.state] - ordS[b.state] || b.acc - a.acc);
+  let place = 0;
+  $('mrList').innerHTML = rows.map((r, i) => {
+    const ranked = r.state === 'done' || r.state === 'fail'; if (ranked) place++;
+    const col = colOf(r.p), f = r.f, me = r.uid === MP.me;
+    const js = f && f.cnt ? `<div class="js">${JC.map(j => `<div><small style="color:${JCOL(j)}">${j}</small><b>${f.cnt[j] || 0}</b></div>`).join('')}</div><div class="mc">MAX COMBO<b>${f.maxCombo || 0}</b></div>` : `<div class="msg">${r.state === 'play' ? '플레이 중… ' + r.acc.toFixed(2) + '%' : r.state === 'quit' ? '중간에 나감' : r.state === 'gone' ? '연결 끊김' : ''}</div><div></div>`;
+    return `<div class="mr${ranked && place === 1 && r.state === 'done' ? ' win' : ''}${me ? ' me' : ''}${r.state === 'quit' || r.state === 'gone' ? ' out' : ''}" style="--c:${col}">${me ? '<span class="you">YOU</span>' : ''}${me && MP.newRec ? '<span class="nr">NEW RECORD</span>' : ''}<span class="p">${ranked ? ORD(place) : '–'}</span><div class="nm"><b>${esc(r.p.name || '')}</b><span><i>${r.p.keys}K</i><i class="d" style="background:${DCOL[r.p.diff] || '#888'}">${r.p.diff}</i></span></div><div class="rate"><small>${r.state === 'fail' ? 'FAILED' : 'RATE'}</small>${f && !f.quit ? f.acc.toFixed(2) + '%' : '–'}</div>${js}</div>`;
+  }).join('');
+  const waiting = rows.some(r => r.state === 'play');
+  if (!waiting && !MP.resLeft) { MP.resLeft = 10; }
+  $('mrT').textContent = waiting ? '다른 사람이 끝날 때까지 기다리는 중이에요' : `${MP.resLeft}초 뒤 자동으로 대기실로 돌아가요`;
+}
+function showMpRes(){
+  MP.resLeft = 0; show('mpres');
+  const so = songs.find(x => x.id === MP.round.song), jk = so && meta(so.id).jacket;
+  if (jk) $('mrbg').style.setProperty('--sbg', `url("${jk}")`); else $('mrbg').style.removeProperty('--sbg');
+  renderMpRes();
+  clearInterval(MP.resTimer);
+  MP.resTimer = setInterval(() => {
+    if (curScreen() !== 'mpres') { clearInterval(MP.resTimer); return; }
+    if (MP.resLeft > 0) { MP.resLeft--; if (MP.resLeft <= 0) { clearInterval(MP.resTimer); enterLobby(); return; } }
+    renderMpRes();
+  }, 1000);
+}
+async function leaveRoom(silent){
+  const be = NET.be, rid = MP.rid;
+  MP.leaving = true;
+  for (const f of MP.subs) mpOff(f); for (const f of MP.rsubs) mpOff(f); MP.subs = []; MP.rsubs = [];
+  clearInterval(MP.resTimer); clearTimeout(MP.loadTimer);
+  if (be && rid) {
+    try { be.odcCancel(`rooms/list/${rid}/players/${MP.me}`); } catch (e) {}
+    await be.remove(`rooms/list/${rid}/players/${MP.me}`);
+    const left = Object.keys(MP.players || {}).filter(u => u !== MP.me);
+    if (!left.length) { be.remove('rooms/list/' + rid); be.remove('rooms/live/' + rid); be.remove('rooms/fin/' + rid); }
+  }
+  MP.on = false; MP.rid = null; MP.info = null; MP.players = {}; MP.inLobby = false; MP.round = null; MP.opp = []; MP.host = false;
+  if (R && R.mp) { stopAudio(); R = null; }
+  const sel = $('select'); sel.classList.remove('room', 'guest'); $('roomPane').hidden = true; $('btnMulti').hidden = false;
+  sel.querySelector('.shead p').textContent = 'SONG SELECT'; sel.querySelector('.shead h1').textContent = '곡 선택';
+  mpFoot();
+  if (silent === true) { show('select'); renderAll(); } else openRooms();
+}
+$('btnMulti').onclick = () => openRooms();
+$('mMulti').onclick = () => { pop(); openRooms(); };
+$('rmBack').onclick = () => { show('select'); renderAll(); };
+$('rmNew').onclick = () => createRoom();
+$('nick').addEventListener('change', () => { const n = $('nick').value.trim().slice(0, 10); if (n) store.set('nick', n); });
+$('rmList').addEventListener('click', e => { const b = e.target.closest('.rmi'); if (!b) return; joinRoom(b.dataset.rid); });
+$('rpBtn').onclick = () => mpAction();
+$('mrBack').onclick = () => { clearInterval(MP.resTimer); enterLobby(); };
+$('mrLeave').onclick = () => leaveRoom();
+addEventListener('pagehide', () => { if (MP.on && NET.be && MP.rid) { NET.be.remove(`rooms/list/${MP.rid}/players/${MP.me}`); } });
 
 /* ---------- boot ---------- */
 syncSet();
