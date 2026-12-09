@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>RHYTHM RUSH</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -222,7 +222,9 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .rec .none{grid-column:1/-1;color:#999;font-weight:500;padding:6px 0}
 .sbot{display:flex;flex-direction:column;gap:8px;margin-top:auto}
 .mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mseg button{padding:8px;background:rgb(255 255 255/.07);font:700 13px "Noto Sans KR",sans-serif;color:#ffffffa0}.mseg button.on{background:rgb(255 255 255/.92);color:#111}
-.go2{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;background:linear-gradient(90deg,#ffa31a,#b23cff);color:#fff;font:italic 800 22px "Chakra Petch",sans-serif;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%);box-shadow:0 0 24px #ff8a2a55;transition:transform .15s,filter .15s}
+@property --gs{syntax:'<color>';inherits:false;initial-value:#35d6ff}
+@property --gk{syntax:'<color>';inherits:false;initial-value:#04131a}
+.go2{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;--gs:var(--song);--gk:var(--ink);background:linear-gradient(90deg,var(--gs),color-mix(in oklab,var(--gs) 50%,#b23cff));color:var(--gk);transition:--gs .5s,--gk .5s,transform .15s,filter .15s;font:italic 800 22px "Chakra Petch",sans-serif;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%);box-shadow:0 0 24px color-mix(in oklab,var(--gs) 35%,transparent)}
 .go2:hover{transform:translateY(-2px);filter:brightness(1.1)}.go2 svg{width:22px;height:22px}.go2:disabled{filter:grayscale(.7);cursor:wait}
 .sR{display:flex;flex-direction:column;min-width:0;min-height:0}
 .sortbar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgb(255 255 255/.07);font-size:13px}
@@ -649,7 +651,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .rpc .you{position:absolute;left:-6px;top:-7px;font:800 10px "Chakra Petch",sans-serif;background:#ffc46b;color:#000;padding:1px 5px;z-index:1}
 .rpc.empty .c{background:rgb(255 255 255/.04);border-left-color:#444;color:var(--mute);align-items:center}
 .rpBtn{margin-top:auto;width:100%;padding:18px;font:italic 800 24px "Chakra Petch",sans-serif;letter-spacing:.06em;background:rgb(255 255 255/.12);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%)}
-.rpBtn.go{background:linear-gradient(90deg,#ffa31a,#b23cff);color:#fff;box-shadow:0 0 24px #ff8a2a55}
+.rpBtn.go{--gs:var(--song);--gk:var(--ink);background:linear-gradient(90deg,var(--gs),color-mix(in oklab,var(--gs) 50%,#b23cff));color:var(--gk);box-shadow:0 0 24px color-mix(in oklab,var(--gs) 35%,transparent);transition:--gs .5s,--gk .5s}
 .rpBtn.on{background:#9fe870;color:#0b1a05}
 .rpBtn:disabled{opacity:.45;cursor:default;font:700 15px "Noto Sans KR",sans-serif;letter-spacing:0}
 @media(max-width:960px){#select.room .sgrid2{grid-template-columns:minmax(0,1fr)}.sP{order:-1}}
