@@ -294,7 +294,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
       <div class="lhd"><span></span><span>TITLE</span><span>EZ</span><span>NM</span><span>HD</span><span>EX</span><span>MX</span><span></span></div>
       <ul class="list2" id="list"></ul>
     </div>
-    <aside class="sP" id="roomPane" hidden><p class="php">PLAYERS</p><div class="rpl" id="rpList"></div><button class="rpBtn" id="rpBtn">READY</button></aside>
+    <aside class="sP" id="roomPane" hidden><p class="php">PLAYERS</p><div class="rpl" id="rpList"></div><button class="rpSpec" id="rpSpec" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>관전만 하기</span></button><button class="rpBtn" id="rpBtn">READY</button></aside>
   </div>
   <footer class="sfoot">
     <span class="kb-h"><kbd>↑↓</kbd>곡</span><span class="kb-h"><kbd>←→</kbd>난이도</span><span class="kb-h"><kbd>Tab</kbd>키 모드</span><span class="kb-h"><kbd>F</kbd>즐겨찾기</span><span class="kb-h"><kbd>Enter</kbd>시작</span><span class="kb-h"><kbd>Esc</kbd>메뉴</span>
@@ -657,7 +657,11 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .rpc.me{outline:2px solid #ffc46b;outline-offset:-2px}
 .rpc.empty{display:grid;place-items:center;grid-template-columns:1fr;background:none;border:2px dashed rgb(255 255 255/.14);color:rgb(255 255 255/.4);font:600 14px "Noto Sans KR",sans-serif}
 @media (prefers-reduced-motion:reduce){.rpc .eq i{animation:none}}
-.rpBtn{margin-top:auto;width:100%;padding:18px;font:italic 800 24px "Chakra Petch",sans-serif;letter-spacing:.06em;background:rgb(255 255 255/.12);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%)}
+.rpSpec{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;font:700 14px "Noto Sans KR",sans-serif;color:#cfd3ea;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.12)}
+.rpSpec:hover{background:rgb(255 255 255/.1)}
+.rpSpec.on{color:#0b1530;background:#7fd8ff;border-color:#7fd8ff}
+.rpc.spec .eq{opacity:.25}.rpc .sp{color:#7fd8ff}
+.rpBtn{width:100%;padding:18px;font:italic 800 24px "Chakra Petch",sans-serif;letter-spacing:.06em;background:rgb(255 255 255/.12);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%)}
 .rpBtn.go{--gs:var(--song);--gk:var(--ink);background:linear-gradient(90deg,var(--gs),color-mix(in oklab,var(--gs) 50%,#b23cff));color:var(--gk);box-shadow:0 0 24px color-mix(in oklab,var(--gs) 35%,transparent);transition:--gs .5s,--gk .5s}
 .rpBtn.on{background:#9fe870;color:#0b1a05}
 .rpBtn:disabled{opacity:.45;cursor:default;font:700 15px "Noto Sans KR",sans-serif;letter-spacing:0}
@@ -2347,7 +2351,8 @@ const ro = new ResizeObserver(resize); ro.observe(cv);
 async function startGame(mpo){
   const mp = mpo && mpo.round ? mpo : null;
   if (!mp && MP.on) return;
-  if (!cur || !hasC(cur, S.keys, S.diff)) return;
+  const spec = !!(mp && mp.spec);
+  if (!cur || (!spec && !hasC(cur, S.keys, S.diff))) return;
   pvStop();
   ensureCtx(); $('btnGo').disabled = true;
   try {
@@ -2363,7 +2368,7 @@ async function startGame(mpo){
       } catch (e) { gToast('배경 영상을 불러오지 못해서 영상 없이 시작해요.', 3500); }
     }
     if (topOv() === 'ovLoad') pop();
-    const notes = cur.charts[S.keys][S.diff].map(([t, l, h], i) => ({ t, l, h, i, j: null, hold: false, tailJ: null }));
+    const notes = spec ? [] : cur.charts[S.keys][S.diff].map(([t, l, h], i) => ({ t, l, h, i, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
@@ -2371,7 +2376,7 @@ async function startGame(mpo){
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg,
-      mp: mp ? { round: mp.round, startAt: mp.startAt, buf: [], last: 0, sKey: '' } : null };
+      mp: mp ? { round: mp.round, startAt: mp.startAt, buf: [], last: 0, sKey: '' } : null, spec };
     $('game').classList.remove('fadeout'); $('game').classList.toggle('mp', !!mp); show('game'); resize(); syncSet(); startVideo(cur);
     const src = actx.createBufferSource(); src.buffer = R.buf;
     const gain = actx.createGain(); R.norm = dbToLin(songGainDb(cur)); gain.gain.value = S.mv / 100 * R.norm;
@@ -2429,7 +2434,7 @@ function judgeNote(n, dt){
 }
 const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
 function press(lane, ts){
-  if (!R || R.paused || R.ended) return;
+  if (!R || R.paused || R.ended || R.spec) return;
   R.press[lane] = true; R.flash[lane] = performance.now(); hitSound();
   const t = songTime() - lagOf(ts);
   if (R.mp) mpEv(0, t, lane);
@@ -2844,6 +2849,7 @@ function loop(ts){
   requestAnimationFrame(loop);
   if (R.paused) return;
   const t = songTime(ts), now = performance.now();
+  if (R.spec) { specFrame(t); return; }
   const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > t) break;
@@ -3244,10 +3250,10 @@ function loop(ts){
   if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1-f)*30), true); g.fillStyle = col; g.fillText(c, x0 + GW/2, H*0.45); g.globalAlpha = 1; }
   if (R.failed) {
     const p = Math.min(1, (now - R.failT) / 500);
-    g.fillStyle = `rgba(20,0,6,${0.55 * p})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(20,0,6,${0.55 * p})`; if (R.mp) g.fillRect(x0 - RW, 0, GW + RW * 2, H); else g.fillRect(0, 0, W, H);
     g.save(); g.translate(x0 + GW / 2, H * 0.42); const sc3 = 1.6 - 0.6 * backOut(p); g.scale(sc3, sc3); g.globalAlpha = p;
     g.textAlign = 'center'; g.font = FONT(W < 600 ? 44 : 64, true); g.shadowColor = '#ff5a6e'; g.shadowBlur = 24; g.fillStyle = '#ff5a6e'; g.fillText('FAILED', 0, 0); g.shadowBlur = 0;
-    g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText('HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
+    g.font = FONT(14); g.fillStyle = 'rgba(238,241,255,.8)'; g.fillText(R.mp ? 'HP가 바닥났어요 · 끝날 때까지 관전 중' : 'HP가 바닥났어요', 0, 30); g.restore(); g.globalAlpha = 1;
   }
   if (R.mp) {
     mpFlush(t);
@@ -3257,13 +3263,14 @@ function loop(ts){
   // end only after the last note (incl. long-note tails) had its full judge window, even if the audio stops first
   if (R.lastEnd == null) R.lastEnd = R.notes.reduce((m, n) => Math.max(m, n.t + (n.h || 0)), 0);
   const endT = Math.max(R.buf ? R.buf.duration : R.song.duration || 0, R.lastEnd);
+  if (R.mp && R.failed && !R.finishing && (t > endT + 1.5 || (MP.opp.length && MP.opp.every(o => o.done || o.gone || o.quit || o.failed) && t > R.failAt + 3))) { R.finishing = true; const run = R; $('game').classList.add('fadeout'); if (R.gain) { const a0 = actx.currentTime; R.gain.gain.cancelScheduledValues(a0); R.gain.gain.setValueAtTime(R.gain.gain.value, a0); R.gain.gain.linearRampToValueAtTime(0.0001, a0 + 1.4); } setTimeout(() => { if (R === run && curScreen() === 'game') finish(); }, 1500); }
   if (!R.ended && !R.finishing && ((R.done >= R.total && t > Math.min(R.lastEnd + 4, Math.max(R.lastEnd + 2, (R.buf ? R.buf.duration : 0) - 0.5))) || t > endT + 1.5)) beginFinish();
 }
 
 /* ---------- pause ---------- */
 function togglePause(){
   if (!R || R.ended || R.resuming || R.finishing) return;
-  if (R.mp) { if (topOv() === 'ovPause') pop(); else { for (let l = 0; l < R.keys; l++) R.press[l] = false; syncSet(); $('pRetry').hidden = true; $('pQuit').lastChild.textContent = '대결 그만두고 대기실로'; push('ovPause'); } return; }
+  if (R.mp) { if (topOv() === 'ovPause') pop(); else { for (let l = 0; l < R.keys; l++) R.press[l] = false; syncSet(); $('pRetry').hidden = true; $('pQuit').lastChild.textContent = R.spec ? '관전 그만두고 대기실로' : '대결 그만두고 대기실로'; push('ovPause'); } return; }
   $('pRetry').hidden = false; $('pQuit').lastChild.textContent = '곡 선택으로';
   if (!R.paused) {
     R.paused = true; actx.suspend();
@@ -3291,6 +3298,7 @@ function failRun(){
   if (R.failed) return;
   R.failed = true; R.ended = true; R.failT = performance.now();
   for (let l = 0; l < R.keys; l++) { R.holding[l] = null; R.press[l] = false; } if (R.held) R.held.clear();
+  if (R.mp) { R.failAt = songTime(); mpFinish(); return; }
   if (R.gain) { const t0 = actx.currentTime; R.gain.gain.cancelScheduledValues(t0); R.gain.gain.setValueAtTime(R.gain.gain.value, t0); R.gain.gain.linearRampToValueAtTime(0.0001, t0 + 1.2); }
   const run = R;
   setTimeout(() => { if (R === run && curScreen() === 'game') finish(); }, 1900);
@@ -3299,7 +3307,7 @@ function failRun(){
 let lastAvg = 0;
 function finish(){
   R.ended = true;
-  const mpRun = !!R.mp; if (mpRun) mpFinish();
+  const mpRun = !!R.mp; if (mpRun && R.spec) { stopAudio(); const run = R; $('game').classList.remove('fadeout'); if (MP.on) showMpRes(); return; } if (mpRun) mpFinish();
   const endSrc = R.src; R.src = null; setTimeout(() => { try { endSrc && endSrc.stop(); } catch(e){} }, 600);
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.wsum / R.total * 100;
   const rank = R.failed ? 'F' : acc >= 99 ? 'S+' : acc >= 95 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : 'D';
@@ -3525,7 +3533,8 @@ function mpSelChanged(){
 }
 function allReady(){
   const song = MP.info && MP.info.song; if (!song) return false;
-  return pList().every(p => p.loaded === song && (p.uid === hostOf() || p.ready));
+  const ps = pList(); if (!ps.some(p => !p.spec)) return false;
+  return ps.every(p => p.loaded === song && (p.uid === hostOf() || p.ready || p.spec));
 }
 function mpPane(){
   if (!MP.on) return;
@@ -3534,15 +3543,17 @@ function mpPane(){
   for (let i = 0; i < 4; i++) {
     const p = ps[i];
     if (!p) { html += '<div class="rpc empty">빈 자리</div>'; continue; }
-    const isH = p.uid === h, st = p.loaded !== song ? ['불러오는 중…', 'ld'] : (isH || p.ready) ? ['READY', 'ok'] : ['준비 안 됨', 'no'];
+    const isH = p.uid === h, st = p.loaded !== song ? ['불러오는 중…', 'ld'] : p.spec ? ['관전', 'sp'] : (isH || p.ready) ? ['READY', 'ok'] : ['준비 안 됨', 'no'];
     const eq = Array.from({ length: 22 }, (_, k) => `<i style="--h:${(30 + Math.abs(Math.sin(k * 1.7 + (p.slot || 0) * 2)) * 62 + (k % 3) * 4).toFixed(0)}%;--t:${(0.5 + ((k * 7 + (p.slot || 0) * 3) % 9) / 10).toFixed(2)}s"></i>`).join('');
-    html += `<div class="rpc${p.uid === MP.me ? ' me' : ''}" style="--c:${colOf(p)}"><div class="eq" aria-hidden="true">${eq}</div><div class="nm"><b><span>${esc(p.name || '')}</span>${isH ? '<i class="tg2">방장</i>' : ''}${p.uid === MP.me ? '<i class="tg2 you">YOU</i>' : ''}</b><div class="bds"><span class="k">${p.keys}K</span><span style="background:${DCOL[p.diff] || '#888'}">${p.diff}</span></div><small>이 채보 최고 <em>${p.best != null ? (+p.best).toFixed(2) + '%' : '기록 없음'}</em></small></div><span class="st ${st[1]}">${st[0]}</span></div>`;
+    html += `<div class="rpc${p.uid === MP.me ? ' me' : ''}${p.spec ? ' spec' : ''}" style="--c:${colOf(p)}"><div class="eq" aria-hidden="true">${eq}</div><div class="nm"><b><span>${esc(p.name || '')}</span>${isH ? '<i class="tg2">방장</i>' : ''}${p.uid === MP.me ? '<i class="tg2 you">YOU</i>' : ''}</b>${p.spec ? '' : `<div class="bds"><span class="k">${p.keys}K</span><span style="background:${DCOL[p.diff] || '#888'}">${p.diff}</span></div><small>이 채보 최고 <em>${p.best != null ? (+p.best).toFixed(2) + '%' : '기록 없음'}</em></small>`}</div><span class="st ${st[1]}">${st[0]}</span></div>`;
   }
   $('rpList').innerHTML = html;
   const b = $('rpBtn'), me = MP.players[MP.me];
   b.classList.remove('go', 'on');
-  if (MP.host) { const ok = allReady(); b.disabled = !ok; b.textContent = ok ? '▶ GAME START' : (me && me.loaded !== song ? '곡 불러오는 중…' : '다른 사람 준비 기다리는 중'); if (ok) b.classList.add('go'); }
+  const sb = $('rpSpec'), sp = !!(me && me.spec); sb.classList.toggle('on', sp); sb.setAttribute('aria-pressed', sp); sb.lastChild.textContent = sp ? '관전 중 (누르면 플레이)' : '관전만 하기';
+  if (MP.host) { const ok = allReady(); b.disabled = !ok; b.textContent = ok ? '▶ GAME START' : (me && me.loaded !== song ? '곡 불러오는 중…' : !ps.some(p => !p.spec) ? '플레이할 사람이 없어요' : '다른 사람 준비 기다리는 중'); if (ok) b.classList.add('go'); }
   else if (me && me.loaded !== song) { b.disabled = true; b.textContent = '곡 불러오는 중…'; }
+  else if (sp) { b.disabled = true; b.textContent = '관전으로 참가해요'; }
   else { b.disabled = false; b.textContent = me && me.ready ? 'READY ✓ (취소)' : 'READY'; if (me && me.ready) b.classList.add('on'); }
 }
 function mpAction(){
@@ -3555,7 +3566,7 @@ function mpAction(){
     if (round > 1) { be.remove(`rooms/live/${MP.rid}/${round - 1}`); be.remove(`rooms/fin/${MP.rid}/${round - 1}`); }
     be.update(`rooms/list/${MP.rid}/info`, { state: 'play', round, startAt: be.now() + 3000, song: S.song });
   } else {
-    if (me.loaded !== MP.info.song) return;
+    if (me.loaded !== MP.info.song || me.spec) return;
     be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { ready: !me.ready });
   }
   uiTick();
@@ -3568,17 +3579,17 @@ function mpStart(v){
   MP.fin = {};
   MP.opp = [];
   for (const [uid, p] of Object.entries(v.players || {})) {
-    if (uid === MP.me) continue;
+    if (uid === MP.me || p.spec) continue;
     const ch = cur && cur.charts[p.keys] && cur.charts[p.keys][p.diff];
     const o = { uid, name: p.name, col: colOf(p), keys: p.keys, diff: p.diff, slot: p.slot ?? 9, notes: (ch || []).map(([t, l, h]) => ({ t, l, h: h || 0, j: null, tj: null })),
-      ev: [], press: new Array(p.keys).fill(false), flash: new Array(p.keys).fill(0), jud: null, st: { acc: 100, miss: 0, combo: 0 }, done: false, failed: false, gone: false, quit: false };
+      ev: [], press: new Array(p.keys).fill(false), flash: new Array(p.keys).fill(0), hit: new Array(p.keys).fill(null), cb: 0, cbT: 0, jud: null, st: { acc: 100, miss: 0, combo: 0 }, done: false, failed: false, gone: false, quit: false };
     MP.opp.push(o);
     MP.rsubs.push(be.onChild(`rooms/live/${rid}/${round}/${uid}`, (k, b) => oppBatch(o, b)));
   }
   MP.opp.sort((a, b) => a.slot - b.slot);
   MP.rsubs.push(be.onValue(`rooms/fin/${rid}/${round}`, f => { MP.fin = f || {}; for (const o of MP.opp) { const x = MP.fin[o.uid]; if (x) { o.done = true; o.failed = !!x.failed; o.quit = !!x.quit; } } if (curScreen() === 'mpres') renderMpRes(); }));
   be.update(`rooms/list/${rid}/players/${MP.me}`, { ready: false });
-  startGame({ round, startAt: v.info.startAt });
+  startGame({ round, startAt: v.info.startAt, spec: !!(v.players && v.players[MP.me] && v.players[MP.me].spec) });
 }
 function oppBatch(o, b){
   if (!b) return;
@@ -3595,13 +3606,14 @@ function oppStep(o, tv){
     const [ty, t, a] = o.ev[k]; if (t > lim) break;
     if (ty === 0) { o.press[a] = true; o.flash[a] = now; }
     else if (ty === 1) o.press[a] = false;
-    else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) n.j = j; else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; } }
+    else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) n.j = j; else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; if (j === 'MISS') o.cb = 0; else { o.cb = (o.cb || 0) + 1; o.cbT = now; if (ty === 2) o.hit[n.l] = { t: now, j }; } } }
     else if (ty === 9) { o.st = { acc: a[0] / 100, miss: a[1], combo: a[2] }; if (a[3]) o.done = true; if (a[4] && !o.failed) { o.failed = true; o.failT = t / 1000; o.press.fill(false); o.jud = null; } }
   }
   if (k) o.ev.splice(0, k);
 }
 function mpEv(ty, a, b){ if (R && R.mp) R.mp.buf.push(ty, Math.round(a * 1000), b); }
 function mpFlush(t, force){
+  if (R.spec) return;
   const m = R.mp, now = performance.now();
   if (!force && now - m.last < 120) return;
   m.last = now;
@@ -3615,7 +3627,7 @@ function mpFlush(t, force){
 }
 function mpRank(){
   const me = { uid: MP.me, acc: R.done ? R.wsum / R.done * 100 : 100 };
-  const all = [{ ...me, f: R.failed ? 1 : 0 }, ...MP.opp.filter(o => !o.gone && !o.quit).map(o => ({ uid: o.uid, acc: o.st.acc, f: o.failed ? 1 : 0 }))].sort((a, b) => a.f - b.f || b.acc - a.acc);
+  const all = [...(R.spec ? [] : [{ ...me, f: R.failed ? 1 : 0 }]), ...MP.opp.filter(o => !o.gone && !o.quit).map(o => ({ uid: o.uid, acc: o.st.acc, f: o.failed ? 1 : 0 }))].sort((a, b) => a.f - b.f || b.acc - a.acc);
   return { rank: all.findIndex(x => x.uid === MP.me) + 1, of: all.length, order: all.map(x => x.uid) };
 }
 const ORD = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
@@ -3625,11 +3637,11 @@ function drawOpps(t, x1){
   for (const o of MP.opp) oppStep(o, tvAll);
   const rk = mpRank(), px = W < 600 ? 14 : Math.min(32, W * 0.025), area = W - px - x1, n = MP.opp.length;
   const y0 = W < 520 ? 116 : 88;
-  const gears = S.oppGear && area >= 180 * Math.min(n, 3) && H > 420;
+  const gears = S.oppGear && area >= 180 * Math.min(n, 4) && H > 420;
   if (!gears) {
     if (area < 170) return;
     const w = Math.min(380, area), x = W - px - w;
-    const rows = [{ uid: MP.me, name: myNick() + ' (나)', col: colOf(MP.players[MP.me]), acc: R.done ? R.wsum / R.done * 100 : 100, miss: R.cnt.MISS, combo: R.combo, k: R.keys, d: R.diff, me: true },
+    const rows = [...(R.spec ? [] : [{ uid: MP.me, name: myNick() + ' (나)', col: colOf(MP.players[MP.me]), acc: R.done ? R.wsum / R.done * 100 : 100, miss: R.cnt.MISS, combo: R.combo, k: R.keys, d: R.diff, me: true }]),
       ...MP.opp.map(o => ({ uid: o.uid, name: o.name, col: o.col, acc: o.st.acc, miss: o.st.miss, combo: o.st.combo, k: o.keys, d: o.diff, gone: o.gone || o.quit, over: o.failed }))];
     rows.sort((a, b) => (a.gone - b.gone) || ((a.over ? 1 : 0) - (b.over ? 1 : 0)) || b.acc - a.acc);
     rows.forEach((r, i) => {
@@ -3645,9 +3657,9 @@ function drawOpps(t, x1){
     });
     g.globalAlpha = 1; return;
   }
-  const gap = 12, pw = Math.min(260, (area - gap * (Math.min(n, 3) - 1)) / Math.min(n, 3)), x0p = W - px - (pw * Math.min(n, 3) + gap * (Math.min(n, 3) - 1));
+  const nP = Math.min(n, 4), gap = R.spec ? 20 : 12, pw = Math.min(R.spec ? 320 : 260, (area - gap * (nP - 1)) / nP), totW = pw * nP + gap * (nP - 1), x0p = R.spec ? (W - totW) / 2 : W - px - totW;
   const ph = Math.min(H - y0 - 24, 620);
-  MP.opp.slice(0, 3).forEach((o, i) => {
+  MP.opp.slice(0, 4).forEach((o, i) => {
     const x = x0p + i * (pw + gap), y = y0, out = o.gone || o.quit;
     g.globalAlpha = out ? .4 : 1;
     g.fillStyle = 'rgba(10,10,20,.8)'; g.fillRect(x, y, pw, ph);
@@ -3694,6 +3706,17 @@ function drawOpps(t, x1){
     g.restore();
     g.fillStyle = o.col; g.shadowColor = o.col; g.shadowBlur = 8; g.fillRect(gx, jy, gw, 3); g.shadowBlur = 0;
     for (let l = 0; l < k; l++) { g.fillStyle = o.press[l] ? a2(o.col, .85) : '#1a1d33'; g.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
+    // hit bursts on the judge line
+    if (!o.failed) for (let l = 0; l < k; l++) { const h = o.hit[l]; if (!h) continue; const p = (now - h.t) / 260; if (p >= 1) { o.hit[l] = null; continue; }
+      const cx = gx + (l + .5) * lw, c = JCOL(h.j), r = lw * (.35 + p * .55);
+      g.globalAlpha = (out ? .4 : 1) * (1 - p); const rg = g.createRadialGradient(cx, jy, 0, cx, jy, r); rg.addColorStop(0, '#ffffff'); rg.addColorStop(.35, c); rg.addColorStop(1, a2(c, 0));
+      g.fillStyle = rg; g.beginPath(); g.arc(cx, jy, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = a2(c, .5); g.fillRect(gx + l * lw + 1, jy - gh * .18 * (1 - p), lw - 2, gh * .18 * (1 - p)); g.globalAlpha = out ? .4 : 1; }
+    // combo in the middle of the gear, like the big one on your own gear
+    if (!o.failed && o.cb >= 2) { const pp = Math.min(1, (now - o.cbT) / 120), sc = 1 + .18 * (1 - pp), fs = Math.max(18, Math.min(40, gw / 4.2));
+      g.save(); g.translate(gx + gw / 2, gy + gh * .32); g.scale(sc, sc); g.textAlign = 'center'; g.globalAlpha = (out ? .4 : 1) * .85;
+      g.font = FONT(fs, true); g.fillStyle = '#eef1ff'; g.shadowColor = o.col; g.shadowBlur = 10; g.fillText(o.cb, 0, 0); g.shadowBlur = 0;
+      g.font = FONT(Math.max(8, fs * .28)); g.fillStyle = a2(o.col, .9); g.fillText('COMBO', 0, fs * .42); g.restore(); g.globalAlpha = out ? .4 : 1; }
     if (o.jud && !o.failed && now - o.jud.t < 450) { g.globalAlpha = (out ? .4 : 1) * (1 - (now - o.jud.t) / 450); g.textAlign = 'center'; g.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); g.fillStyle = JCOL(o.jud.j); g.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); g.globalAlpha = out ? .4 : 1; }
     if (o.failed) {
       g.fillStyle = 'rgba(6,4,12,.62)'; g.fillRect(gx, gy, gw, gh);
@@ -3709,7 +3732,24 @@ function drawOpps(t, x1){
   });
 }
 const KCOLS = { 4: '#3a2a8a', 5: '#1f6a8a', 6: '#8a3a2a', 7: '#1f6a3a' };
+// watching only: no gear of your own, every player's gear across the screen
+function specFrame(t){
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = '#060816'; g.fillRect(0, 0, W, H);
+  if (R.bgImg && S.bgDim > 0) { const iw = R.bgImg.width, ih = R.bgImg.height, z = 1.03 * Math.max(W / iw, H / ih); g.globalAlpha = S.bgDim / 100; g.drawImage(R.bgImg, (W - iw * z) / 2, (H - ih * z) / 2, iw * z, ih * z); g.globalAlpha = 1; }
+  const px = W < 600 ? 14 : Math.min(32, W * 0.025);
+  g.textAlign = 'left'; g.font = FONT(16, true); g.fillStyle = '#eef1ff'; g.fillText(R.song.title, px, 34);
+  const tm = `${fmtT(Math.max(0, t))} / ${fmtT(R.buf ? R.buf.duration : R.song.duration || 0)}`;
+  g.font = FONT(12); g.fillStyle = '#35d6ff'; const w0 = g.measureText(R.song.title).width; g.font = FONT(16, true); const tw = g.measureText(R.song.title).width; g.font = FONT(12);
+  g.fillText('관전 중', px + tw + 14, 33); g.fillStyle = '#8d96c4'; g.fillText(tm, px + tw + 74, 33);
+  if (t < 0) { g.textAlign = 'center'; const c = Math.ceil(-t), f = -t - Math.floor(-t); g.globalAlpha = f; g.font = FONT(Math.round(80 + (1 - f) * 30), true); g.fillStyle = R.col; g.fillText(c, W / 2, H * 0.45); g.globalAlpha = 1; }
+  drawOpps(t, px);
+  const endT = R.buf ? R.buf.duration : (R.song.duration || 0);
+  const allDone = MP.opp.length && MP.opp.every(o => o.done || o.gone || o.quit || o.failed);
+  if (!R.finishing && (t > endT + 1.5 || (allDone && t > 2))) { R.finishing = true; const run = R; $('game').classList.add('fadeout'); if (R.gain) { const a0 = actx.currentTime; R.gain.gain.cancelScheduledValues(a0); R.gain.gain.setValueAtTime(R.gain.gain.value, a0); R.gain.gain.linearRampToValueAtTime(0.0001, a0 + 1.4); } setTimeout(() => { if (R === run && curScreen() === 'game') finish(); }, 1500); }
+}
 function mpFinish(){
+  if (R.spec || R.mp.finSent) return; R.mp.finSent = true;
   const m = R.mp, acc = R.wsum / R.total * 100, score = Math.round(R.wsum / R.total * 1e6);
   mpFlush(songTime(), true);
   NET.be.set(`rooms/fin/${MP.rid}/${m.round}/${MP.me}`, { name: myNick(), keys: R.keys, diff: R.diff, acc, score, cnt: R.cnt, maxCombo: R.maxCombo, failed: !!R.failed });
@@ -3717,7 +3757,7 @@ function mpFinish(){
 function mpQuit(){
   if (!R || !R.mp) return;
   const m = R.mp;
-  NET.be.set(`rooms/fin/${MP.rid}/${m.round}/${MP.me}`, { name: myNick(), keys: R.keys, diff: R.diff, acc: R.done ? R.wsum / R.total * 100 : 0, quit: true });
+  if (!R.spec && !m.finSent) NET.be.set(`rooms/fin/${MP.rid}/${m.round}/${MP.me}`, { name: myNick(), keys: R.keys, diff: R.diff, acc: R.done ? R.wsum / R.total * 100 : 0, quit: true });
   stopAudio(); R = null; enterLobby();
 }
 function renderMpRes(){
@@ -3725,7 +3765,7 @@ function renderMpRes(){
   const so = songs.find(x => x.id === MP.round.song);
   $('mrHead').innerHTML = `${so ? jacketHTML(so.id) : ''}<div><p>MULTI RESULT · ${esc((MP.info && MP.info.name) || '')}</p><h1>${esc(so ? so.title : '')}</h1><small>${so ? esc(so.artist || '') + (so.bpm ? ' · BPM ' + esc(so.bpm) : '') + ' · ' + fmtT(so.duration) : ''}</small></div>`;
   for (const o of MP.opp) oppStep(o, 1e9);
-  const rows = Object.entries(MP.round.who).map(([uid, p]) => {
+  const rows = Object.entries(MP.round.who).filter(([, p]) => !p.spec).map(([uid, p]) => {
     const f = MP.fin[uid], o = MP.opp.find(q => q.uid === uid);
     const gone = uid !== MP.me && o && o.gone && !f;
     return { uid, p, f, o, gone, state: f ? (f.quit ? 'quit' : f.failed ? 'fail' : 'done') : gone ? 'gone' : 'play', acc: f ? f.acc : o ? o.st.acc : 0 };
@@ -3781,6 +3821,7 @@ $('rmNew').onclick = () => createRoom();
 $('nick').addEventListener('change', () => { const n = $('nick').value.trim().slice(0, 10); if (n) store.set('nick', n); });
 $('rmList').addEventListener('click', e => { const b = e.target.closest('.rmi'); if (!b) return; joinRoom(b.dataset.rid); });
 $('rpBtn').onclick = () => mpAction();
+$('rpSpec').onclick = () => { const me = MP.players[MP.me]; if (!MP.on || !MP.inLobby || !me) return; NET.be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { spec: !me.spec, ready: false }); };
 $('mrBack').onclick = () => { clearInterval(MP.resTimer); enterLobby(); };
 $('mrLeave').onclick = () => leaveRoom();
 addEventListener('pagehide', () => { if (MP.on && NET.be && MP.rid) { NET.be.remove(`rooms/list/${MP.rid}/players/${MP.me}`); } });
