@@ -638,18 +638,25 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .sP{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 .php{margin:0;font:italic 800 30px "Chakra Petch",sans-serif;letter-spacing:.06em;color:rgb(255 255 255/.2)}
 .rpl{display:grid;gap:10px}
-.rpc{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;position:relative}
-.rpc .c{min-height:72px;padding:10px 14px;background:linear-gradient(90deg,color-mix(in oklab,var(--c) 30%,#141020),#141020);border-left:4px solid var(--c);display:flex;flex-direction:column;justify-content:center;min-width:0}
-.rpc .c b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpc .c small{font:700 12px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.08em}
-.rpc .ok{color:#9fe870}.rpc .no{color:var(--mute)}.rpc .ld{color:#ffc46b}
-.rpc .tg2{position:absolute;top:6px;right:90px;font:800 10px "Noto Sans KR",sans-serif;padding:1px 7px;background:#ffc46b;color:#000}
-.rpc .m{display:grid;gap:4px;align-content:center}
-.rpc .m span{height:24px;display:grid;place-items:center;font:800 11px "Chakra Petch",sans-serif}
-.rpc .m .k{background:#2f6bff}.rpc .m .d{color:#000}
-.rpc.me .c{outline:2px solid #ffc46b;outline-offset:-2px}
-.rpc .you{position:absolute;left:-6px;top:-7px;font:800 10px "Chakra Petch",sans-serif;background:#ffc46b;color:#000;padding:1px 5px;z-index:1}
-.rpc.empty .c{background:rgb(255 255 255/.04);border-left-color:#444;color:var(--mute);align-items:center}
+.rpc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:92px;padding:12px 14px 12px 16px;overflow:hidden;isolation:isolate;border-left:4px solid var(--c);background:linear-gradient(90deg,#120e1e 30%,color-mix(in oklab,var(--c) 22%,#120e1e))}
+.rpc > *{position:relative;z-index:1}
+.rpc .eq{position:absolute;z-index:0;right:0;bottom:0;height:100%;width:62%;display:flex;align-items:flex-end;gap:4px;padding-right:6px;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.rpc .eq i{flex:1;height:var(--h);background:linear-gradient(to top,color-mix(in oklab,var(--c) 70%,transparent),transparent);opacity:.55;transform-origin:bottom;animation:rpeq var(--t) ease-in-out infinite alternate}
+@keyframes rpeq{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+.rpc .nm{min-width:0}
+.rpc .nm b{display:flex;align-items:center;gap:6px;font-size:17px;white-space:nowrap;overflow:hidden}
+.rpc .nm b span{overflow:hidden;text-overflow:ellipsis}
+.rpc .tg2{flex:none;font:800 10px "Noto Sans KR",sans-serif;padding:1px 6px;background:#ffc46b;color:#000}
+.rpc .tg2.you{background:#fff}
+.rpc .bds{display:flex;gap:4px;margin:6px 0 5px}
+.rpc .bds span{font:700 11px "Chakra Petch",sans-serif;padding:3px 8px;color:#0b0d1c}
+.rpc .bds .k{background:#2f6bff;color:#fff}
+.rpc .nm small{font:600 12px "Chakra Petch","Noto Sans KR",sans-serif;color:#c3c8e6}.rpc .nm small em{font-style:normal;color:#ffd24a}
+.rpc .st{font:italic 700 15px "Chakra Petch","Noto Sans KR",sans-serif;letter-spacing:.08em;white-space:nowrap}
+.rpc .ok{color:#9fe870;text-shadow:0 0 12px #9fe87088}.rpc .no{color:var(--mute)}.rpc .ld{color:#ffc46b}
+.rpc.me{outline:2px solid #ffc46b;outline-offset:-2px}
+.rpc.empty{display:grid;place-items:center;grid-template-columns:1fr;background:none;border:2px dashed rgb(255 255 255/.14);color:rgb(255 255 255/.4);font:600 14px "Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){.rpc .eq i{animation:none}}
 .rpBtn{margin-top:auto;width:100%;padding:18px;font:italic 800 24px "Chakra Petch",sans-serif;letter-spacing:.06em;background:rgb(255 255 255/.12);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,0 100%)}
 .rpBtn.go{--gs:var(--song);--gk:var(--ink);background:linear-gradient(90deg,var(--gs),color-mix(in oklab,var(--gs) 50%,#b23cff));color:var(--gk);box-shadow:0 0 24px color-mix(in oklab,var(--gs) 35%,transparent);transition:--gs .5s,--gk .5s}
 .rpBtn.on{background:#9fe870;color:#0b1a05}
@@ -3499,8 +3506,9 @@ function mpSelChanged(){
     if (now - MP.songT > 120) { MP.songT = now; send(); } else { clearTimeout(MP.songTm); MP.songTm = setTimeout(() => { MP.songT = performance.now(); send(); }, 130); }
   }
   if (MP.host && MP.info && MP.info.mode !== S.mode) { MP.info.mode = S.mode; be.update(`rooms/list/${MP.rid}/info`, { mode: S.mode }); }
-  const mine = `${S.keys}|${S.diff}|${S.mode}`;
-  if (mine !== MP.mineSent) { MP.mineSent = mine; be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { keys: S.keys, diff: S.diff, mode: S.mode }); }
+  const bst = bestOf(S.song), best = bst && bst.acc != null ? Math.round(bst.acc * 100) / 100 : null;
+  const mine = `${S.keys}|${S.diff}|${S.mode}|${best}|${S.song}`;
+  if (mine !== MP.mineSent) { MP.mineSent = mine; be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { keys: S.keys, diff: S.diff, mode: S.mode, best }); }
   // preload the song once the cursor settles, then tell the room we can start
   clearTimeout(MP.loadTimer);
   const id = S.song, tok = ++MP.loadTok, me = MP.players[MP.me];
@@ -3522,9 +3530,10 @@ function mpPane(){
   let html = '';
   for (let i = 0; i < 4; i++) {
     const p = ps[i];
-    if (!p) { html += '<div class="rpc empty"><div class="c">빈 자리</div><div class="m"></div></div>'; continue; }
-    const isH = p.uid === h, st = p.loaded !== song ? ['곡 불러오는 중…', 'ld'] : isH ? ['READY', 'ok'] : p.ready ? ['READY', 'ok'] : ['준비 안 됨', 'no'];
-    html += `<div class="rpc${p.uid === MP.me ? ' me' : ''}" style="--c:${colOf(p)}">${p.uid === MP.me ? '<span class="you">YOU</span>' : ''}<div class="c">${isH ? '<span class="tg2">방장</span>' : ''}<b>${esc(p.name || '')}</b><small class="${st[1]}">${st[0]}</small></div><div class="m"><span class="k">${p.keys}K</span><span class="d" style="background:${DCOL[p.diff] || '#888'}">${p.diff}</span></div></div>`;
+    if (!p) { html += '<div class="rpc empty">빈 자리</div>'; continue; }
+    const isH = p.uid === h, st = p.loaded !== song ? ['불러오는 중…', 'ld'] : (isH || p.ready) ? ['READY', 'ok'] : ['준비 안 됨', 'no'];
+    const eq = Array.from({ length: 22 }, (_, k) => `<i style="--h:${(30 + Math.abs(Math.sin(k * 1.7 + (p.slot || 0) * 2)) * 62 + (k % 3) * 4).toFixed(0)}%;--t:${(0.5 + ((k * 7 + (p.slot || 0) * 3) % 9) / 10).toFixed(2)}s"></i>`).join('');
+    html += `<div class="rpc${p.uid === MP.me ? ' me' : ''}" style="--c:${colOf(p)}"><div class="eq" aria-hidden="true">${eq}</div><div class="nm"><b><span>${esc(p.name || '')}</span>${isH ? '<i class="tg2">방장</i>' : ''}${p.uid === MP.me ? '<i class="tg2 you">YOU</i>' : ''}</b><div class="bds"><span class="k">${p.keys}K</span><span style="background:${DCOL[p.diff] || '#888'}">${p.diff}</span></div><small>이 채보 최고 <em>${p.best != null ? (+p.best).toFixed(2) + '%' : '기록 없음'}</em></small></div><span class="st ${st[1]}">${st[0]}</span></div>`;
   }
   $('rpList').innerHTML = html;
   const b = $('rpBtn'), me = MP.players[MP.me];
