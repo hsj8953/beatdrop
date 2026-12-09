@@ -635,6 +635,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 #select.room .gowrap,#select.room .cact{display:none!important}
 #select.room.guest .cats,#select.room.guest #sortBtn{pointer-events:none;opacity:.35}
 #select.room.guest .list2{pointer-events:none}
+#select.room.guest #modeSeg{opacity:.55}#select.room.guest #modeSeg button{cursor:default}
 #select.room.guest .si2:not(.on){opacity:.45}
 .sP{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 .php{margin:0;font:italic 800 30px "Chakra Petch",sans-serif;letter-spacing:.06em;color:rgb(255 255 255/.2)}
@@ -1014,7 +1015,7 @@ $('list').addEventListener('click', e => {
   if (S.song === b.dataset.id && e.detail >= 2 && !MP.on) { startGame(); return; }
   S.song = b.dataset.id; renderSide(); uiTick();
 });
-$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; renderSide(); uiTick(); });
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (MP.on && !MP.host) { gToast('모드는 방장이 정해요.'); return; } S.mode = b.dataset.m; renderSide(); uiTick(); });
 $('keySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.keys = +b.dataset.k; renderList(); renderSide(); uiTick(); });
 $('catSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.c === 'all' || b.dataset.c === 'fav' ? b.dataset.c : +b.dataset.c; if (KS.includes(S.cat)) S.keys = S.cat; const v = visSongs(); if (v.length && !v.some(x => x.id === S.song)) S.song = v[0].id; renderAll(); uiTick(); });
 $('sortBtn').addEventListener('click', () => { const ks = Object.keys(SORTS); S.sort = ks[(ks.indexOf(S.sort) + 1) % ks.length]; renderAll(); uiTick(); });
@@ -3395,7 +3396,7 @@ function needNick(){
 async function createRoom(){
   const nick = needNick(); if (!nick) return;
   const be = NET.be, now = be.now();
-  const rid = be.push('rooms/list', { info: { name: `${nick}의 방`, host: be.uid, song: S.song || (songs[0] && songs[0].id) || '', state: 'wait', round: 0, startAt: 0, created: now } });
+  const rid = be.push('rooms/list', { info: { name: `${nick}의 방`, host: be.uid, song: S.song || (songs[0] && songs[0].id) || '', state: 'wait', round: 0, startAt: 0, created: now, mode: S.mode } });
   await joinRoom(rid, true);
 }
 async function joinRoom(rid, made){
@@ -3406,6 +3407,7 @@ async function joinRoom(rid, made){
   if (!made && r.info.state === 'play') { gToast('지금 플레이 중인 방이에요. 끝나면 들어갈 수 있어요.'); return; }
   if (!ps[be.uid] && Object.keys(ps).length >= 4) { gToast('방이 꽉 찼어요 (최대 4명).'); return; }
   const used = new Set(Object.values(ps).map(p => p.slot)); let slot = 0; while (used.has(slot)) slot++;
+  if (!MP.on) MP.modeBefore = S.mode;
   MP.on = true; MP.rid = rid; MP.me = be.uid; MP.leaving = false; MP.played = r.info.round || 0; MP.songSent = null; MP.mineSent = '';
   const me = { name: nick, slot, keys: S.keys, diff: S.diff, mode: S.mode, ready: false, loaded: '', joined: be.now() };
   await be.set(`rooms/list/${rid}/players/${be.uid}`, me);
@@ -3458,6 +3460,7 @@ function onRoom(v){
   if (MP.inLobby) {
     $('select').querySelector('.shead p').textContent = 'MULTIPLAY · ' + (v.info.name || '');
     if (!MP.host && v.info.song && v.info.song !== S.song && songs.some(x => x.id === v.info.song)) { S.song = v.info.song; renderSide(); }
+    if (!MP.host && v.info.mode && v.info.mode !== S.mode) { S.mode = v.info.mode; renderSide(); }
     if (prevSong && prevSong !== v.info.song && !MP.host && MP.players[MP.me].ready) be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { ready: false });
     if (v.info.state === 'play' && (v.info.round || 0) > MP.played) { mpStart(v); return; }
     if (MP.host && v.info.state === 'play' && (v.info.round || 0) <= MP.played) be.update(`rooms/list/${MP.rid}/info`, { state: 'wait' });
@@ -3475,6 +3478,7 @@ function mpSelChanged(){
     MP.songSent = S.song; const send = () => { if (MP.on && MP.host) be.update(`rooms/list/${MP.rid}/info`, { song: S.song }); };
     if (now - MP.songT > 120) { MP.songT = now; send(); } else { clearTimeout(MP.songTm); MP.songTm = setTimeout(() => { MP.songT = performance.now(); send(); }, 130); }
   }
+  if (MP.host && MP.info && MP.info.mode !== S.mode) { MP.info.mode = S.mode; be.update(`rooms/list/${MP.rid}/info`, { mode: S.mode }); }
   const mine = `${S.keys}|${S.diff}|${S.mode}`;
   if (mine !== MP.mineSent) { MP.mineSent = mine; be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { keys: S.keys, diff: S.diff, mode: S.mode }); }
   // preload the song once the cursor settles, then tell the room we can start
@@ -3527,7 +3531,7 @@ function mpAction(){
 function mpStart(v){
   MP.inLobby = false; MP.played = v.info.round;
   const be = NET.be, round = v.info.round, rid = MP.rid;
-  S.song = v.info.song; cur = songs.find(x => x.id === S.song) || cur;
+  S.song = v.info.song; cur = songs.find(x => x.id === S.song) || cur; if (v.info.mode) S.mode = v.info.mode;
   MP.round = { n: round, startAt: v.info.startAt, song: S.song, who: JSON.parse(JSON.stringify(v.players || {})) };
   MP.fin = {};
   MP.opp = [];
@@ -3560,7 +3564,7 @@ function oppStep(o, tv){
     if (ty === 0) { o.press[a] = true; o.flash[a] = now; }
     else if (ty === 1) o.press[a] = false;
     else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) n.j = j; else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; } }
-    else if (ty === 9) { o.st = { acc: a[0] / 100, miss: a[1], combo: a[2] }; if (a[3]) o.done = true; if (a[4]) o.failed = true; }
+    else if (ty === 9) { o.st = { acc: a[0] / 100, miss: a[1], combo: a[2] }; if (a[3]) o.done = true; if (a[4] && !o.failed) { o.failed = true; o.failT = t / 1000; o.press.fill(false); o.jud = null; } }
   }
   if (k) o.ev.splice(0, k);
 }
@@ -3579,14 +3583,14 @@ function mpFlush(t, force){
 }
 function mpRank(){
   const me = { uid: MP.me, acc: R.done ? R.wsum / R.done * 100 : 100 };
-  const all = [me, ...MP.opp.filter(o => !o.gone && !o.quit).map(o => ({ uid: o.uid, acc: o.st.acc }))].sort((a, b) => b.acc - a.acc);
+  const all = [{ ...me, f: R.failed ? 1 : 0 }, ...MP.opp.filter(o => !o.gone && !o.quit).map(o => ({ uid: o.uid, acc: o.st.acc, f: o.failed ? 1 : 0 }))].sort((a, b) => a.f - b.f || b.acc - a.acc);
   return { rank: all.findIndex(x => x.uid === MP.me) + 1, of: all.length, order: all.map(x => x.uid) };
 }
 const ORD = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 function drawOpps(t, x1){
   if (!MP.opp.length) return;
-  const tv = t - 0.35, now = performance.now();
-  for (const o of MP.opp) oppStep(o, tv);
+  const tvAll = t - 0.35, now = performance.now();
+  for (const o of MP.opp) oppStep(o, tvAll);
   const rk = mpRank(), px = W < 600 ? 14 : Math.min(32, W * 0.025), area = W - px - x1, n = MP.opp.length;
   const y0 = W < 520 ? 116 : 88;
   const gears = S.oppGear && area >= 180 * Math.min(n, 3) && H > 420;
@@ -3594,8 +3598,8 @@ function drawOpps(t, x1){
     if (area < 170) return;
     const w = Math.min(380, area), x = W - px - w;
     const rows = [{ uid: MP.me, name: myNick() + ' (나)', col: colOf(MP.players[MP.me]), acc: R.done ? R.wsum / R.done * 100 : 100, miss: R.cnt.MISS, combo: R.combo, k: R.keys, d: R.diff, me: true },
-      ...MP.opp.map(o => ({ uid: o.uid, name: o.name, col: o.col, acc: o.st.acc, miss: o.st.miss, combo: o.st.combo, k: o.keys, d: o.diff, gone: o.gone || o.quit }))];
-    rows.sort((a, b) => (a.gone - b.gone) || b.acc - a.acc);
+      ...MP.opp.map(o => ({ uid: o.uid, name: o.name, col: o.col, acc: o.st.acc, miss: o.st.miss, combo: o.st.combo, k: o.keys, d: o.diff, gone: o.gone || o.quit, over: o.failed }))];
+    rows.sort((a, b) => (a.gone - b.gone) || ((a.over ? 1 : 0) - (b.over ? 1 : 0)) || b.acc - a.acc);
     rows.forEach((r, i) => {
       const y = y0 + 40 + i * 64;
       g.globalAlpha = r.gone ? .45 : 1;
@@ -3603,7 +3607,7 @@ function drawOpps(t, x1){
       if (r.me) { g.strokeStyle = '#ffc46b'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, 54); }
       g.textAlign = 'left'; g.font = FONT(22, true); g.fillStyle = r.col; g.fillText(r.gone ? '–' : String(i + 1), x + 14, y + 36);
       g.font = '700 16px "Noto Sans KR",sans-serif'; g.fillStyle = '#eef1ff'; g.fillText(r.name, x + 46, y + 26);
-      g.font = FONT(11); g.fillStyle = '#8d96c4'; g.fillText(r.gone ? '나감' : `${r.k}K ${r.d}`, x + 46, y + 44);
+      g.font = FONT(11); g.fillStyle = '#8d96c4'; if (r.over) g.fillStyle = '#ff5a6e'; g.fillText(r.gone ? '나감' : r.over ? 'GAME OVER' : `${r.k}K ${r.d}`, x + 46, y + 44);
       g.textAlign = 'right'; g.font = FONT(22, true); g.fillStyle = '#ffd24a'; g.fillText(r.acc.toFixed(2) + '%', x + w - 14, y + 28);
       g.font = FONT(11); g.fillStyle = '#8d96c4'; g.fillText(`MISS ${r.miss} · ${r.combo} COMBO`, x + w - 14, y + 46);
     });
@@ -3619,7 +3623,7 @@ function drawOpps(t, x1){
     let hg = g.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, a2(o.col, .45)); hg.addColorStop(1, 'rgba(20,16,32,.9)');
     g.fillStyle = hg; g.fillRect(x, y, pw, 36); g.fillStyle = o.col; g.fillRect(x, y, 4, 36);
     g.textAlign = 'left'; g.font = '700 15px "Noto Sans KR",sans-serif'; g.fillStyle = '#eef1ff';
-    let nm = o.name + (o.gone ? ' · 연결 끊김' : o.quit ? ' · 나감' : o.failed ? ' · FAILED' : '');
+    let nm = o.name + (o.gone ? ' · 연결 끊김' : o.quit ? ' · 나감' : '');
     while (nm.length > 1 && g.measureText(nm).width > pw - 60) nm = nm.slice(0, -1);
     g.fillText(nm, x + 12, y + 24);
     const ri = rk.order.indexOf(o.uid);
@@ -3637,6 +3641,7 @@ function drawOpps(t, x1){
     g.fillStyle = '#fff'; g.fillText(o.st.combo, x + pw - 14, sy + 57);
     // mini gear
     const gx = x + 8, gw = pw - 16, gy = sy + 72, gh = ph - (gy - y) - 40, k = o.keys, lw = gw / k, jy = gy + gh - 22, pps = (gh - 22) / 1.1;
+    const tv = o.failed && o.failT != null ? Math.min(tvAll, o.failT) : tvAll;
     g.fillStyle = '#0b0d1d'; g.fillRect(gx, gy, gw, gh);
     g.strokeStyle = 'rgba(150,165,230,.1)'; g.lineWidth = 1;
     for (let l = 1; l < k; l++) { g.beginPath(); g.moveTo(gx + l * lw, gy); g.lineTo(gx + l * lw, gy + gh); g.stroke(); }
@@ -3657,7 +3662,12 @@ function drawOpps(t, x1){
     g.restore();
     g.fillStyle = o.col; g.shadowColor = o.col; g.shadowBlur = 8; g.fillRect(gx, jy, gw, 3); g.shadowBlur = 0;
     for (let l = 0; l < k; l++) { g.fillStyle = o.press[l] ? a2(o.col, .85) : '#1a1d33'; g.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
-    if (o.jud && now - o.jud.t < 450) { g.globalAlpha = (out ? .4 : 1) * (1 - (now - o.jud.t) / 450); g.textAlign = 'center'; g.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); g.fillStyle = JCOL(o.jud.j); g.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); g.globalAlpha = out ? .4 : 1; }
+    if (o.jud && !o.failed && now - o.jud.t < 450) { g.globalAlpha = (out ? .4 : 1) * (1 - (now - o.jud.t) / 450); g.textAlign = 'center'; g.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); g.fillStyle = JCOL(o.jud.j); g.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); g.globalAlpha = out ? .4 : 1; }
+    if (o.failed) {
+      g.fillStyle = 'rgba(6,4,12,.62)'; g.fillRect(gx, gy, gw, gh);
+      g.textAlign = 'center'; g.font = FONT(Math.max(16, Math.min(26, pw / 9)), true);
+      g.shadowColor = '#ff3a5a'; g.shadowBlur = 14; g.fillStyle = '#ff5a6e'; g.fillText('GAME OVER', gx + gw / 2, gy + gh * 0.46); g.shadowBlur = 0;
+    }
     // key count / difficulty strip
     const by = y + ph - 32;
     g.fillStyle = KCOLS[k] || '#3a2a8a'; g.fillRect(x, by, pw, 32);
@@ -3724,6 +3734,7 @@ async function leaveRoom(silent){
     const left = Object.keys(MP.players || {}).filter(u => u !== MP.me);
     if (!left.length) { be.remove('rooms/list/' + rid); be.remove('rooms/live/' + rid); be.remove('rooms/fin/' + rid); }
   }
+  if (MP.modeBefore) { S.mode = MP.modeBefore; store.set('mode', S.mode); MP.modeBefore = null; }
   MP.on = false; MP.rid = null; MP.info = null; MP.players = {}; MP.inLobby = false; MP.round = null; MP.opp = []; MP.host = false;
   if (R && R.mp) { stopAudio(); R = null; }
   const sel = $('select'); sel.classList.remove('room', 'guest'); $('roomPane').hidden = true; $('btnMulti').hidden = false;
