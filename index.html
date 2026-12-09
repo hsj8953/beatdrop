@@ -1416,6 +1416,7 @@ async function cloudInit(){
     });
   } catch (err) { console.error(err); CLOUD.authErr = String(err.message || err); updateAdminUI(); }
 }
+const SAVED_CHART = '저장된 채보';
 async function cloudLoad(){
   CLOUD.ready = false; CLOUD.err = ''; if (curScreen() === 'select') renderAll();
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 12000);
@@ -1428,7 +1429,7 @@ async function cloudLoad(){
         for (const [diff, str] of Object.entries(c.data)) if (str) { try { charts[K][diff] = JSON.parse(str); } catch (e) {} }
       }
       const src = Object.assign(emptyK(), v.src || {}), slotsRaw = emptyK();
-      for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: '저장된 채보', notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
+      for (const K of KS) for (const diff of DIFFS) if (charts[K][diff] && src[K] && src[K][diff] === 'file') slotsRaw[K][diff] = { name: (v.srcNames && v.srcNames[K] && v.srcNames[K][diff]) || SAVED_CHART, notes: charts[K][diff], bpm: v.bpm, beat0: v.beat0, keys: K };
       META[id] = { jacket: v.thumbPath || null, song: v.color || '#9aa4ff', ink: '#0a0c22' };
       return { id, custom: true, cloud: true, title: v.title, artist: v.artist || '', bpm: v.bpm || 0, beat0: v.beat0 || 0, duration: v.duration || 0, levels: fixLevels(v.levels), charts, src, slotsRaw,
         audioName: v.audioName || '', autoFill: v.autoFill !== false, file: v.audioPath, audioPath: v.audioPath, audioParts: v.audioParts || 0, gainDb: v.gainDb ?? null, thumbPath: v.thumbPath || null,
@@ -1495,7 +1496,8 @@ async function cloudSave(song, up){
   step('곡 정보 저장 중', 0.97);
   const m = META[song.id] || {};
   const chartDoc = K => Object.fromEntries(DIFFS.map(d => [d, song.charts[K][d] ? JSON.stringify(song.charts[K][d]) : null]));
-  await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src,
+  const srcNames = {}; for (const K of KS) for (const d of DIFFS) { const sl = song.slotsRaw && song.slotsRaw[K] && song.slotsRaw[K][d]; if (sl && sl.name && sl.name !== SAVED_CHART) (srcNames[K] = srcNames[K] || {})[d] = String(sl.name).slice(0, 200); }
+  await F.setDoc(F.doc(db, 'songs', song.id), { title: song.title, artist: song.artist, bpm: song.bpm, beat0: song.beat0, duration: song.duration, levels: song.levels, src: song.src, srcNames,
     audioName: song.audioName, autoFill: song.autoFill, audioPath: song.audioPath, audioParts: song.audioParts || 0, gainDb: song.gainDb ?? null, thumbPath: song.thumbPath || null, videoPath: song.videoPath || null, videoParts: song.videoParts || 0, videoName: song.videoName || '',
     color: m.song || '#9aa4ff', createdAt: song.createdAt || Date.now(), updatedAt: Date.now() });
   for (const K of KS) await F.setDoc(F.doc(db, 'songs', song.id, 'charts', String(K)), chartDoc(K));
