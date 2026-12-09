@@ -757,6 +757,23 @@ function fixLevels(lv){
   for (const d of DIFFS) { const v = +out[d]; if (out[d] == null || !(v > 0)) continue; out[d] = Math.min(21, Math.max(v, prev + 1)); prev = out[d]; }
   return out;
 }
+// level per key count: each K's own chart density, then the same "higher difficulty shows higher" rule within that K
+const LVC = new WeakMap();
+function lvOf(song, K, d){
+  if (!song) return null;
+  let m = LVC.get(song); if (!m) LVC.set(song, m = {});
+  if (!m[K]) {
+    const raw = {};
+    for (const dd of DIFFS) {
+      const c = song.charts && song.charts[K] && song.charts[K][dd];
+      if (c && c.length) { const last = c[c.length - 1], dur = song.duration || (last[0] + (last[2] || 0) + 2); raw[dd] = AutoChart.level(c, dur, song.bpm || 120); }
+      else raw[dd] = null;
+    }
+    if (Object.values(raw).every(v => v == null)) return song.levels ? song.levels[d] : null;
+    m[K] = fixLevels(raw);
+  }
+  return m[K][d] ?? (song.levels ? song.levels[d] : null);
+}
 const hasC = (s, k, d) => !!(s && s.charts && s.charts[k] && s.charts[k][d] && s.charts[k][d].length);
 const hasK = (s, k) => DIFFS.some(d => hasC(s, k, d));
 
@@ -898,7 +915,7 @@ const SORTS = { title: '곡 제목 (A to Z)', recent: '최근 추가 순', level
 const DCOL = { EASY: '#7ee06b', NORMAL: '#ffcf5a', HARD: '#ff6b7a', EXPERT: '#c38bff', MASTER: '#ff3ea5' };
 function visSongs(){
   let v = songs.filter(x => S.cat === 'all' ? true : S.cat === 'fav' ? FAV.has(x.id) : hasK(x, +S.cat));
-  const lv = x => { for (const d of DIFFS) if (hasC(x, S.keys, d)) return x.levels[d] || 0; return 99; };
+  const lv = x => { for (const d of DIFFS) if (hasC(x, S.keys, d)) return lvOf(x, S.keys, d) || 0; return 99; };
   if (S.sort === 'title') v.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
   else if (S.sort === 'recent') v.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   else v.sort((a, b) => lv(a) - lv(b) || a.title.localeCompare(b.title, 'ko'));
@@ -914,7 +931,7 @@ function renderList(){
     : songs.length && !v.length ? `<li class="lnote">${S.cat === 'fav' ? '즐겨찾기한 곡이 없어요. 곡 줄 오른쪽 ☆를 눌러 추가해요.' : `${S.cat}키 채보가 있는 곡이 없어요.`}</li>` : '';
   $('list').innerHTML = v.map(x => {
     const m = meta(x.id);
-    return `<li><button class="si si2${x.id === S.song ? ' on' : ''}" data-id="${esc(x.id)}" aria-pressed="${x.id === S.song}">${jacketHTML(x.id, 'th')}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.artist || '')}${x.bpm ? ' · ' + esc(x.bpm) + ' BPM' : ''}</small></span>${DIFFS.map(d => `<span class="lv${hasC(x, S.keys, d) ? '' : ' x'}" data-d="${d}">${hasC(x, S.keys, d) ? (x.levels[d] ?? '?') : '–'}</span>`).join('')}<span class="fav${FAV.has(x.id) ? ' on' : ''}" data-fav="${esc(x.id)}" role="button" aria-label="즐겨찾기">${FAV.has(x.id) ? '★' : '☆'}</span></button></li>`;
+    return `<li><button class="si si2${x.id === S.song ? ' on' : ''}" data-id="${esc(x.id)}" aria-pressed="${x.id === S.song}">${jacketHTML(x.id, 'th')}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.artist || '')}${x.bpm ? ' · ' + esc(x.bpm) + ' BPM' : ''}</small></span>${DIFFS.map(d => `<span class="lv${hasC(x, S.keys, d) ? '' : ' x'}" data-d="${d}">${hasC(x, S.keys, d) ? (lvOf(x, S.keys, d) ?? '?') : '–'}</span>`).join('')}<span class="fav${FAV.has(x.id) ? ' on' : ''}" data-fav="${esc(x.id)}" role="button" aria-label="즐겨찾기">${FAV.has(x.id) ? '★' : '☆'}</span></button></li>`;
   }).join('') + note + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si si2 add" id="addMine"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>곡 추가${CLOUD.on ? ' (관리자)' : ''} · 음원 · 채보 · 썸네일 · 영상</span></button></li>`);
 }
 let lastCenter = '';
@@ -982,9 +999,9 @@ function renderSide(){
     const sb = document.getElementById('sbg'); if (m.jacket) sb.style.setProperty('--sbg', `url("${m.jacket}")`); else sb.style.removeProperty('--sbg');
   }
   $('diffSeg').innerHTML = DIFFS.map(d => hasC(cur, S.keys, d)
-    ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.${cur.levels[d] ?? '?'}${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></button>`
+    ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.${lvOf(cur, S.keys, d) ?? '?'}${cur.src && cur.src[S.keys] && cur.src[S.keys][d] === 'auto' ? ' · 자동' : ''}</small></button>`
     : `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled title="채보 없음">${d}<small>채보 없음</small></button>`).join('');
-  const lv = Math.max(0, Math.min(21, +(cur.levels[S.diff] || 0)));
+  const lv = Math.max(0, Math.min(21, +(lvOf(cur, S.keys, S.diff) || 0)));
   $('lvStars').innerHTML = Array.from({ length: 21 }, (_, i) => `<i style="color:${i >= lv ? '#ffffff30' : i < 10 ? '#ff3aa8' : i < 15 ? '#3a8bff' : '#ffcf3a'}">★</i>`).join('') + `<b>${lv || '?'}</b>`;
   const best = bestOf(cur.id), n = hasC(cur, S.keys, S.diff) ? cur.charts[S.keys][S.diff].length : 0;
   $('best').innerHTML = best
@@ -3201,7 +3218,7 @@ function loop(ts){
   {
     // always top-left, on a row that sits above the gear's top decorations
     const scoreW = narrow ? 250 : 260, hx = px, avail = Math.max(120, W - 2*px - scoreW);
-    const tag = `${R.diff} ${R.song.levels[R.diff] ?? ''}${R.mode === 'nofail' ? ' · 무적' : ''}`, tm = `${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`;
+    const tag = `${R.diff} ${lvOf(R.song, R.keys, R.diff) ?? ''}${R.mode === 'nofail' ? ' · 무적' : ''}`, tm = `${fmtT(Math.max(0, t))} / ${fmtT(R.song.duration)}`;
     g.font = FONT(12); const tw = g.measureText(tag).width + 26, tmw = g.measureText(tm).width;
     const two = avail < 230; // phones: no free strip beside the gear -> title on top, difficulty/time on a second line (gear starts lower there)
     const showTm = two || avail - tw - tmw - 110 >= 0;
@@ -3279,7 +3296,7 @@ function finish(){
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.wsum / R.total * 100;
   const rank = R.failed ? 'F' : acc >= 99 ? 'S+' : acc >= 95 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : 'D';
   const ap = R.cnt.PERFECT === R.total, fc = R.cnt.MISS === 0;
-  $('rHead').innerHTML = `${jacketHTML(R.song.id, 'cut-sm')}<div><p>RESULT</p><h1>${esc(R.song.title)}</h1><small>${R.keys}KEY · ${R.diff} Lv.${R.song.levels[R.diff] ?? '—'} · ${R.mode === 'nofail' ? '무적 모드' : '일반 모드'}</small></div>`;
+  $('rHead').innerHTML = `${jacketHTML(R.song.id, 'cut-sm')}<div><p>RESULT</p><h1>${esc(R.song.title)}</h1><small>${R.keys}KEY · ${R.diff} Lv.${lvOf(R.song, R.keys, R.diff) ?? '—'} · ${R.mode === 'nofail' ? '무적 모드' : '일반 모드'}</small></div>`;
   $('rRank').innerHTML = rank === 'S+' ? 'S<sup>+</sup>' : rank;
   $('rBadge').innerHTML = R.failed ? '<span class="badge skew" style="background:var(--miss);color:#fff">FAILED</span>' : ap ? '<span class="badge skew shine">ALL PERFECT</span>' : fc ? '<span class="badge skew shine">FULL COMBO</span>' : '';
   $('rAcc').textContent = acc.toFixed(2) + '%';
