@@ -246,6 +246,11 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
 .si2::before{display:none}.si2.on{animation:none}.si2.on .tx b{color:#fff}
 @media(min-width:961px){#select{overflow:hidden;overflow:clip}.sL{min-height:0}.jcard{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:150px}}
 @media(min-width:961px) and (max-height:820px){.lvstars{display:none}.rec{padding:8px 14px}.go2{padding:12px}.kn b{font-size:42px}}.si2.on .fav:not(.on){color:rgb(255 255 255/.5)}
+.si2 .rth{display:grid;place-items:center;font:800 22px "Chakra Petch",sans-serif;color:#fff;background:#0b0d24;border:2px solid rgb(255 255 255/.4)}
+.jcard.rcard{background:#0b0d24}
+.rcard .mos{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;opacity:.35;filter:blur(2px) saturate(1.2)}
+.rcard .mos img{width:100%;height:100%;object-fit:cover}
+.rcard .q{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:800 clamp(90px,12vw,150px)/1 "Chakra Petch",sans-serif;color:#fff;text-shadow:0 0 40px #b23cff,0 4px 20px #000;padding-bottom:40px}
 .si2.add{display:flex;gap:12px;justify-content:flex-start;margin-top:8px;border:1px dashed rgb(255 255 255/.3);color:#ccc;font-size:13px;padding:12px}
 .si2.add:hover{border-color:#ffcf5a;color:#fff}
 .lnote{padding:14px 4px;font-size:13px;color:var(--mute)}
@@ -734,7 +739,7 @@ const store = {
 const KS = [4, 5, 6, 7];
 const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
 const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
-  keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null),
+  keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null), rnd: store.get('rnd', false),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), oppGear: store.get('oppGear', true), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
 const DEFKEYS = { 4: ['KeyD','KeyF','KeyJ','KeyK'], 5: ['KeyD','KeyF','Space','KeyJ','KeyK'], 6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'], 7: ['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'] };
@@ -931,6 +936,11 @@ function visSongs(){
 // keep the EZ/NM/HD/EX/MX header over the level columns: the list has its own right padding and, when long, a scrollbar
 function alignLhd(){ const l = $('list'), h = document.querySelector('.lhd'); if (!l || !h) return; h.style.paddingRight = (10 + 6 + (l.offsetWidth - l.clientWidth)) + 'px'; }
 new ResizeObserver(alignLhd).observe($('list'));
+const RND = '__rnd';
+const rndOn = () => S.rnd && !MP.on && visSongs().length > 0;
+const rndPool = () => visSongs().filter(x => hasC(x, S.keys, S.diff));
+const kOK = k => rndOn() ? visSongs().some(x => hasK(x, k)) : !!cur && hasK(cur, k);
+const dOK = d => rndOn() ? visSongs().some(x => hasC(x, S.keys, d)) : !!cur && hasC(cur, S.keys, d);
 function renderList(){
   const v = visSongs();
   $('listLbl').textContent = `곡 ${v.length}개${v.length !== songs.length ? ` / 전체 ${songs.length}` : ''}`;
@@ -939,7 +949,7 @@ function renderList(){
   const note = CLOUD.on && CLOUD.err ? `<li class="lnote">곡 목록을 불러오지 못했어요 (${esc(CLOUD.err)}). <button class="tbtn cut-sm" id="cloudRetry" style="margin-top:8px">다시 시도</button></li>`
     : !songs.length && CLOUD.on && !CLOUD.admin ? `<li class="lnote">${CLOUD.ready ? '아직 올라온 곡이 없어요.' : '곡 목록을 불러오는 중이에요…'}</li>`
     : songs.length && !v.length ? `<li class="lnote">${S.cat === 'fav' ? '즐겨찾기한 곡이 없어요. 곡 줄 오른쪽 ☆를 눌러 추가해요.' : `${S.cat}키 채보가 있는 곡이 없어요.`}</li>` : '';
-  $('list').innerHTML = v.map(x => {
+  $('list').innerHTML = (v.length && !MP.on ? `<li><button class="si si2 rnd${rndOn() ? ' on' : ''}" data-id="${RND}" aria-pressed="${rndOn()}"><div class="ph th rth">?</div><span class="tx"><b>랜덤</b><small id="rndN"></small></span>${DIFFS.map(d => `<span class="lv" data-d="${d}">?</span>`).join('')}<span></span></button></li>` : '') + v.map(x => {
     const m = meta(x.id);
     return `<li><button class="si si2${x.id === S.song ? ' on' : ''}" data-id="${esc(x.id)}" aria-pressed="${x.id === S.song}">${jacketHTML(x.id, 'th')}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.artist || '')}${x.bpm ? ' · ' + esc(x.bpm) + ' BPM' : ''}</small></span>${DIFFS.map(d => `<span class="lv${hasC(x, S.keys, d) ? '' : ' x'}" data-d="${d}">${hasC(x, S.keys, d) ? (lvOf(x, S.keys, d) ?? '?') : '–'}</span>`).join('')}<span class="fav${FAV.has(x.id) ? ' on' : ''}" data-fav="${esc(x.id)}" role="button" aria-label="즐겨찾기">${FAV.has(x.id) ? '★' : '☆'}</span></button></li>`;
   }).join('') + note + (CLOUD.on && !CLOUD.admin ? '' : `<li><button class="si si2 add" id="addMine"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>곡 추가${CLOUD.on ? ' (관리자)' : ''} · 음원 · 채보 · 썸네일 · 영상</span></button></li>`);
@@ -992,6 +1002,7 @@ PV.el.addEventListener('ended', () => { if (PV.id && PV.seg) { PV.looping = fals
 function renderSide(){
   const v = visSongs();
   cur = songs.find(x => x.id === S.song) || v[0] || songs[0];
+  if (rndOn()) return renderRnd(v);
   if (curScreen() === 'select') pvPlay(cur);
   for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !cur || !hasK(cur, +b.dataset.k); }
   $('kNum').textContent = S.keys;
@@ -1002,7 +1013,7 @@ function renderSide(){
   if (!hasC(cur, S.keys, S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(d => hasC(cur, S.keys, d)); if (alt) S.diff = alt; }
   const m = meta(cur.id);
   if (lastCenter !== cur.id) {
-    const c = $('center');
+    const c = $('center'); c.classList.remove('rcard');
     c.innerHTML = `${jacketHTML(cur.id)}<h2 class="jt" title="${esc(cur.title)}">${esc(cur.title)}</h2><span class="ja">${esc(cur.artist || '')}</span><span class="jb">${cur.bpm ? 'BPM ' + esc(cur.bpm) + ' · ' : ''}${fmtT(cur.duration)}</span>`
       + (cur.custom && (!CLOUD.on || CLOUD.admin) ? `<div class="cact"><button class="tbtn cut-sm" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>수정</button><button class="tbtn cut-sm del" id="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>삭제</span></button></div>` : '');
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = cur.id;
@@ -1018,12 +1029,62 @@ function renderSide(){
     ? `<span>Score</span><b>${score7(best.score)}</b><span>Rate</span><b>${best.acc != null ? best.acc.toFixed(2) + '%' : '—'}</b><span>Max Combo</span><b>${best.combo ?? '—'}</b><span>Notes</span><b>${n}</b><span class="rk">${esc(best.rank)}</span>`
     : `<span>Score</span><b>-------</b><span>Notes</span><b>${n}</b><span class="none" style="grid-column:1/-1">${S.keys}KEY ${S.diff} 기록 없음</span>`;
   for (const el of $('list').querySelectorAll('.si2[data-id]')) {
-    const on = el.dataset.id === S.song; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    const on = el.dataset.id === S.song && !rndOn(); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
     for (const l of el.querySelectorAll('.lv')) l.classList.toggle('sel', on && l.dataset.d === S.diff);
   }
   const on = $('list').querySelector('.si2.on'); if (on) on.scrollIntoView({ block: 'nearest' });
-  ['keys','diff','song','mode','sort','cat'].forEach(k => store.set(k, S[k]));
+  ['keys','diff','song','mode','sort','cat','rnd'].forEach(k => store.set(k, S[k]));
   if (MP.on) mpSelChanged();
+}
+// RANDOM row selected: the pool is the visible songs that have a chart for the chosen key count and difficulty
+function renderRnd(v){
+  pvStop();
+  if (!v.some(x => hasK(x, S.keys))) { const alt = KS.find(k => v.some(x => hasK(x, k))); if (alt) S.keys = alt; }
+  if (!dOK(S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(dOK); if (alt) S.diff = alt; }
+  for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !kOK(+b.dataset.k); }
+  $('kNum').textContent = S.keys;
+  for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.m === S.mode);
+  const pool = rndPool();
+  if (lastCenter !== RND) {
+    const c = $('center'), jk = v.filter(x => meta(x.id).jacket).slice(0, 9);
+    c.classList.add('rcard');
+    c.innerHTML = `<div class="mos">${jk.map(x => `<img src="${meta(x.id).jacket}" alt="">`).join('')}</div><span class="q">?</span><h2 class="jt">RANDOM</h2><span class="jb" id="rndK"></span>`;
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; lastCenter = RND;
+    document.getElementById('sbg').style.removeProperty('--sbg');
+    document.documentElement.style.setProperty('--song', '#b23cff'); document.documentElement.style.setProperty('--ink', '#0a0c22');
+  }
+  $('rndK').textContent = `${S.keys}KEY`;
+  const n = $('rndN'); if (n) n.textContent = `${S.keys}KEY ${S.diff} 곡 ${pool.length}개 중 하나`;
+  $('diffSeg').innerHTML = DIFFS.map(d => dOK(d)
+    ? `<button data-d="${d}" style="--dc:${DCOL[d]}" class="${d === S.diff ? 'on' : ''}" role="radio" aria-checked="${d === S.diff}">${d}<small>Lv.?</small></button>`
+    : `<button data-d="${d}" style="--dc:${DCOL[d]}" disabled title="채보 없음">${d}<small>채보 없음</small></button>`).join('');
+  $('lvStars').innerHTML = '';
+  $('best').innerHTML = `<span>Score</span><b>-------</b><span>Notes</span><b>—</b>`;
+  for (const el of $('list').querySelectorAll('.si2[data-id]')) {
+    const on = el.dataset.id === RND; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    for (const l of el.querySelectorAll('.lv')) l.classList.toggle('sel', on && l.dataset.d === S.diff);
+  }
+  const on = $('list').querySelector('.si2.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  ['keys','diff','song','mode','sort','cat','rnd'].forEach(k => store.set(k, S[k]));
+}
+// GAME START on RANDOM: shuffle the jackets in the card, slow down, land on the pick, then start it
+let rolling = false;
+async function startRandom(){
+  if (rolling) return; const pool = rndPool(); if (!pool.length) { gToast('고른 키와 난이도로 칠 수 있는 곡이 없어요.'); return; }
+  rolling = true; $('btnGo').disabled = true;
+  const pick = pool[Math.floor(Math.random() * pool.length)], c = $('center');
+  c.classList.remove('rcard');
+  const show = x => { c.innerHTML = `${jacketHTML(x.id)}<h2 class="jt">${esc(x.title)}</h2><span class="ja">${esc(x.artist || '')}</span><span class="jb">${x.bpm ? 'BPM ' + esc(x.bpm) + ' · ' : ''}${fmtT(x.duration)}</span>`; setAcc(x.id); };
+  const seq = []; for (let i = 0; i < 12; i++) seq.push(pool.length > 1 ? pool[(Math.floor(Math.random() * pool.length))] : pick);
+  for (let i = 0; i < seq.length; i++) { show(seq[i]); await new Promise(r => setTimeout(r, 50 + i * i * 2.2)); if (curScreen() !== 'select') { rolling = false; $('btnGo').disabled = false; return; } }
+  show(pick); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+  const m = meta(pick.id); if (m.jacket) document.getElementById('sbg').style.setProperty('--sbg', `url("${m.jacket}")`);
+  await new Promise(r => setTimeout(r, 650));
+  rolling = false; lastCenter = '';
+  if (curScreen() !== 'select') { $('btnGo').disabled = false; return; }
+  cur = pick; S.song = pick.id; store.set('song', S.song);
+  $('btnGo').disabled = false;
+  startGame({ picked: true });
 }
 function renderAll(){ renderList(); lastCenter = ''; renderSide(); }
 let delArm = 0;
@@ -1044,8 +1105,9 @@ $('list').addEventListener('click', e => {
   const fv = e.target.closest('[data-fav]'); if (fv) { e.stopPropagation(); toggleFav(fv.dataset.fav); uiTick(); return; }
   const b = e.target.closest('.si'); if (!b) return;
   if (b.id === 'addMine') { openAdd(); return; }
-  if (S.song === b.dataset.id && e.detail >= 2 && !MP.on) { startGame(); return; }
-  S.song = b.dataset.id; renderSide(); uiTick();
+  if (b.dataset.id === RND) { if (rndOn() && e.detail >= 2) { startGame(); return; } S.rnd = true; renderSide(); uiTick(); return; }
+  if (S.song === b.dataset.id && !rndOn() && e.detail >= 2 && !MP.on) { startGame(); return; }
+  S.rnd = false; S.song = b.dataset.id; renderSide(); uiTick();
 });
 $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (MP.on && !MP.host) { gToast('모드는 방장이 정해요.'); return; } S.mode = b.dataset.m; renderSide(); uiTick(); });
 $('keySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.keys = +b.dataset.k; renderList(); renderSide(); uiTick(); });
@@ -1053,8 +1115,14 @@ $('catSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('sortBtn').addEventListener('click', () => { const ks = Object.keys(SORTS); S.sort = ks[(ks.indexOf(S.sort) + 1) % ks.length]; renderAll(); uiTick(); });
 function toggleFav(id){ if (FAV.has(id)) FAV.delete(id); else FAV.add(id); store.set('favs', [...FAV]); renderList(); renderSide(); }
 $('diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.diff = b.dataset.d; renderSide(); uiTick(); });
-function moveSong(dir){ const v = visSongs(); if (!v.length) return; const i = v.findIndex(s => s.id === S.song); S.song = v[(i + dir + v.length) % v.length].id; renderSide(); uiTick(); }
-function moveDiff(dir){ let i = DIFFS.indexOf(S.diff); for (let j = i + dir; j >= 0 && j < DIFFS.length; j += dir) if (hasC(cur, S.keys, DIFFS[j])) { S.diff = DIFFS[j]; break; } renderSide(); uiTick(); }
+function moveSong(dir){
+  const v = visSongs(); if (!v.length) return;
+  if (MP.on) { const i = v.findIndex(s => s.id === S.song); S.song = v[(i + dir + v.length) % v.length].id; renderSide(); uiTick(); return; }
+  const ids = [RND, ...v.map(s => s.id)], i = rndOn() ? 0 : Math.max(0, ids.indexOf(S.song)), nx = ids[(i + dir + ids.length) % ids.length];
+  if (nx === RND) S.rnd = true; else { S.rnd = false; S.song = nx; }
+  renderSide(); uiTick();
+}
+function moveDiff(dir){ let i = DIFFS.indexOf(S.diff); for (let j = i + dir; j >= 0 && j < DIFFS.length; j += dir) if (dOK(DIFFS[j])) { S.diff = DIFFS[j]; break; } renderSide(); uiTick(); }
 
 /* ---------- settings ---------- */
 function fill(el){ el.style.setProperty('--fill', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
@@ -2351,6 +2419,7 @@ const ro = new ResizeObserver(resize); ro.observe(cv);
 async function startGame(mpo){
   const mp = mpo && mpo.round ? mpo : null;
   if (!mp && MP.on) return;
+  if (!mp && rndOn() && !(mpo && mpo.picked)) { if (curScreen() === 'select') startRandom(); return; }
   const spec = !!(mp && mp.spec);
   if (!cur || (!spec && !hasC(cur, S.keys, S.diff))) return;
   pvStop();
@@ -2512,7 +2581,7 @@ addEventListener('keydown', e => {
     if ((k === 'ArrowUp' || k === 'ArrowDown') && MP.host) { e.preventDefault(); moveSong(k === 'ArrowUp' ? -1 : 1); }
     else if (k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault();
     else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); moveDiff(k === 'ArrowLeft' ? -1 : 1); }
-    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
+    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(kOK); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
     else if (k === 'Enter' && !document.activeElement?.closest('.shead')) { e.preventDefault(); mpAction(); }
     else if (k === 'Escape') { e.preventDefault(); if (Date.now() - MP.escArm < 2500) { MP.escArm = 0; leaveRoom(); } else { MP.escArm = Date.now(); gToast('한 번 더 Esc를 누르면 방에서 나가요.', 2500); } }
     return;
@@ -2523,8 +2592,8 @@ addEventListener('keydown', e => {
     else if (k === 'ArrowDown') { e.preventDefault(); moveSong(1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); moveDiff(-1); }
     else if (k === 'ArrowRight') { e.preventDefault(); moveDiff(1); }
-    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(q => hasK(cur, q)); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
-    else if (e.code === 'KeyF' && cur) { e.preventDefault(); toggleFav(cur.id); uiTick(); }
+    else if (k === 'Tab') { e.preventDefault(); const av = KS.filter(kOK); if (av.length > 1) { S.keys = av[(av.indexOf(S.keys) + 1) % av.length]; renderList(); renderSide(); uiTick(); } }
+    else if (e.code === 'KeyF' && cur && !rndOn()) { e.preventDefault(); toggleFav(cur.id); uiTick(); }
     else if (k === 'Enter' && !document.activeElement?.closest('.shead, #addMine')) { e.preventDefault(); startGame(); }
     else if (k === 'Escape') { e.preventDefault(); push('ovMenu'); }
     return;
