@@ -2052,7 +2052,7 @@ function renderSlots(){
   for (const k of KS) $('aK' + k).textContent = filled(k) + '/' + DIFFS.length;
   $('aSlots').innerHTML = DIFFS.map(d => {
     const p = ADD.slots[K][d], e = ADD.err[K][d];
-    const info = e ? `<small class="e">${esc(e)}</small>` : p ? `<small>${esc(p.name)} · ${p.notes.length}노트${p.notes.some(n => n[2] > 0) ? ` · 롱노트 ${p.notes.filter(n => n[2] > 0).length}` : ''}</small>` : `<small>${auto ? '비우면 자동 채보' : '비우면 이 난이도 없음'} · 눌러서 JSON·osu 넣기</small>`;
+    const info = e ? `<small class="e">${esc(e)}</small>` : p ? `<small>${esc(p.name)} · 노트 ${p.notes.length}개 · 롱노트 ${p.notes.filter(n => n[2] > 0).length}개 · 롱노트 비율 ${p.notes.length ? Math.round(p.notes.filter(n => n[2] > 0).length / p.notes.length * 100) : 0}%</small>` : `<small>${auto ? '비우면 자동 채보' : '비우면 이 난이도 없음'} · 눌러서 JSON·osu 넣기</small>`;
     return `<div class="slot cut-sm${p ? ' ok' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${K}키 ${d} 채보 칸"><b>${d}</b>${info}<button class="x cut-sm" aria-label="${d} 채보 비우기">✕</button></div>`;
   }).join('');
 }
