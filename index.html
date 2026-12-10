@@ -2511,10 +2511,13 @@ function press(lane, ts){
   R.press[lane] = true; R.flash[lane] = performance.now(); hitSound();
   const t = songTime() - lagOf(ts);
   if (R.mp) mpEv(0, t, lane);
+  // judge the note in this lane closest to the press, so a missed earlier note in a fast run doesn't swallow the press meant for the next one
+  let best = null;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t - t > WIN.D) break;
-    if (n.l === lane && !n.j && Math.abs(n.t - t) <= WIN.D) { judgeNote(n, t - n.t); break; }
+    if (n.l === lane && !n.j && Math.abs(n.t - t) <= WIN.D && (!best || Math.abs(n.t - t) < Math.abs(best.t - t))) best = n;
   }
+  if (best) judgeNote(best, t - best.t);
 }
 function release(lane, ts){
   if (!R) return;
