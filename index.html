@@ -3737,77 +3737,89 @@ function drawOpps(t, x1){
   // same size as before, just centred: in the whole screen when watching, in the space below the HUD when playing
   const ph = Math.min(H - y0 - 24, 620);
   if (R.spec) y0 = Math.max(56, (H - ph) / 2); else y0 += Math.max(0, (H - y0 - 24 - ph) / 2);
-  MP.opp.slice(0, 4).forEach((o, i) => {
-    const x = x0p + i * (pw + gap), y = y0, out = o.gone || o.quit;
-    g.globalAlpha = out ? .4 : 1;
-    g.fillStyle = 'rgba(10,10,20,.8)'; g.fillRect(x, y, pw, ph);
-    // header: name + live rank
-    let hg = g.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, a2(o.col, .45)); hg.addColorStop(1, 'rgba(20,16,32,.9)');
-    g.fillStyle = hg; g.fillRect(x, y, pw, 36); g.fillStyle = o.col; g.fillRect(x, y, 4, 36);
-    g.textAlign = 'left'; g.font = '700 15px "Noto Sans KR",sans-serif'; g.fillStyle = '#eef1ff';
-    let nm = o.name + (o.gone ? ' · 연결 끊김' : o.quit ? ' · 나감' : '');
-    while (nm.length > 1 && g.measureText(nm).width > pw - 60) nm = nm.slice(0, -1);
-    g.fillText(nm, x + 12, y + 24);
-    const ri = rk.order.indexOf(o.uid);
-    g.textAlign = 'right'; g.font = FONT(20, true); g.fillStyle = o.col; g.fillText(out || ri < 0 ? '–' : ORD(ri + 1), x + pw - 10, y + 26);
-    // stats
-    const sy = y + 44;
-    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x + 8, sy, pw - 16, 32); g.fillRect(x + 8, sy + 36, (pw - 20) / 2, 28); g.fillRect(x + 12 + (pw - 20) / 2, sy + 36, (pw - 20) / 2, 28);
-    g.textAlign = 'left'; g.font = FONT(10);
-    g.fillStyle = '#c9a23a'; g.fillRect(x + 14, sy + 9, 40, 14); g.fillStyle = '#000'; g.fillText('RATE', x + 19, sy + 20);
-    g.fillStyle = '#c8384a'; g.fillRect(x + 14, sy + 43, 38, 14); g.fillStyle = '#fff'; g.fillText('MISS', x + 19, sy + 54);
-    const cx2 = x + 16 + (pw - 20) / 2;
-    g.fillStyle = '#3a5ac8'; g.fillRect(cx2, sy + 43, 50, 14); g.fillStyle = '#fff'; g.fillText('COMBO', cx2 + 4, sy + 54);
-    g.textAlign = 'right'; g.font = FONT(20, true); g.fillStyle = '#ffd24a'; g.fillText(o.st.acc.toFixed(2) + '%', x + pw - 14, sy + 24);
-    g.font = FONT(16, true); g.fillStyle = '#ff6b6b'; g.fillText(o.st.miss, x + 8 + (pw - 20) / 2 - 6, sy + 57);
-    g.fillStyle = '#fff'; g.fillText(o.st.combo, x + pw - 14, sy + 57);
-    // mini gear
-    const gx = x + 8, gw = pw - 16, gy = sy + 72, gh = ph - (gy - y) - 40, k = o.keys, lw = gw / k, jy = gy + gh - 22, pps = (gh - 22) / 1.1;
-    const tv = o.failed && o.failT != null ? Math.min(tvAll, o.failT) : tvAll;
-    g.fillStyle = '#0b0d1d'; g.fillRect(gx, gy, gw, gh);
-    g.strokeStyle = 'rgba(150,165,230,.1)'; g.lineWidth = 1;
-    for (let l = 1; l < k; l++) { g.beginPath(); g.moveTo(gx + l * lw, gy); g.lineTo(gx + l * lw, gy + gh); g.stroke(); }
-    for (let l = 0; l < k; l++) if (o.press[l]) { const bg2 = g.createLinearGradient(0, jy, 0, jy - gh * 0.5); bg2.addColorStop(0, a2(o.col, .45)); bg2.addColorStop(1, a2(o.col, 0)); g.fillStyle = bg2; g.fillRect(gx + l * lw, jy - gh * 0.5, lw, gh * 0.5); }
-    g.save(); g.beginPath(); g.rect(gx, gy, gw, jy - gy + 2); g.clip();
-    const nh = Math.max(5, gh * 0.018);
-    for (const nn of o.notes) {
-      if (nn.t - tv > 1.15) break;
-      const end = nn.t + nn.h; if (end < tv - 0.4) continue;
-      const hit = nn.j && nn.j !== 'MISS';
-      if (hit && (!nn.h || nn.tj)) continue;
-      const xl = gx + nn.l * lw + 2, ww = lw - 4;
-      let yh = jy - (nn.t - tv) * pps; const yt = jy - (end - tv) * pps;
-      if (nn.h > 0) { if (hit) yh = jy; g.fillStyle = nn.j === 'MISS' || nn.tj === 'MISS' ? 'rgba(150,150,170,.35)' : a2(o.col, .55); g.fillRect(xl + ww * 0.2, Math.min(yt, yh), ww * 0.6, Math.abs(yh - yt)); }
-      g.fillStyle = nn.j === 'MISS' ? 'rgba(200,200,215,.5)' : (WHITE_LANE[k] && WHITE_LANE[k][nn.l] ? '#eef1ff' : o.col);
-      g.fillRect(xl, yh - nh, ww, nh);
-    }
-    g.restore();
-    g.fillStyle = o.col; g.shadowColor = o.col; g.shadowBlur = 8; g.fillRect(gx, jy, gw, 3); g.shadowBlur = 0;
-    for (let l = 0; l < k; l++) { g.fillStyle = o.press[l] ? a2(o.col, .85) : '#1a1d33'; g.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
-    // hit bursts on the judge line
-    if (!o.failed) for (let l = 0; l < k; l++) { const h = o.hit[l]; if (!h) continue; const p = (now - h.t) / 260; if (p >= 1) { o.hit[l] = null; continue; }
-      const cx = gx + (l + .5) * lw, c = JCOL(h.j), r = lw * (.35 + p * .55);
-      g.globalAlpha = (out ? .4 : 1) * (1 - p); const rg = g.createRadialGradient(cx, jy, 0, cx, jy, r); rg.addColorStop(0, '#ffffff'); rg.addColorStop(.35, c); rg.addColorStop(1, a2(c, 0));
-      g.fillStyle = rg; g.beginPath(); g.arc(cx, jy, r, 0, Math.PI * 2); g.fill();
-      g.fillStyle = a2(c, .5); g.fillRect(gx + l * lw + 1, jy - gh * .18 * (1 - p), lw - 2, gh * .18 * (1 - p)); g.globalAlpha = out ? .4 : 1; }
-    // combo in the middle of the gear, like the big one on your own gear
-    if (!o.failed && o.cb >= 2) { const pp = Math.min(1, (now - o.cbT) / 120), sc = 1 + .18 * (1 - pp), fs = Math.max(18, Math.min(40, gw / 4.2));
-      g.save(); g.translate(gx + gw / 2, gy + gh * .32); g.scale(sc, sc); g.textAlign = 'center'; g.globalAlpha = (out ? .4 : 1) * .85;
-      g.font = FONT(fs, true); g.fillStyle = '#eef1ff'; g.shadowColor = o.col; g.shadowBlur = 10; g.fillText(o.cb, 0, 0); g.shadowBlur = 0;
-      g.font = FONT(Math.max(8, fs * .28)); g.fillStyle = a2(o.col, .9); g.fillText('COMBO', 0, fs * .42); g.restore(); g.globalAlpha = out ? .4 : 1; }
-    if (o.jud && !o.failed && now - o.jud.t < 450) { g.globalAlpha = (out ? .4 : 1) * (1 - (now - o.jud.t) / 450); g.textAlign = 'center'; g.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); g.fillStyle = JCOL(o.jud.j); g.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); g.globalAlpha = out ? .4 : 1; }
-    if (o.failed) {
-      g.fillStyle = 'rgba(6,4,12,.62)'; g.fillRect(gx, gy, gw, gh);
-      g.textAlign = 'center'; g.font = FONT(Math.max(16, Math.min(26, pw / 9)), true);
-      g.shadowColor = '#ff3a5a'; g.shadowBlur = 14; g.fillStyle = '#ff5a6e'; g.fillText('GAME OVER', gx + gw / 2, gy + gh * 0.46); g.shadowBlur = 0;
-    }
-    // key count / difficulty strip
-    const by = y + ph - 32;
-    g.fillStyle = KCOLS[k] || '#3a2a8a'; g.fillRect(x, by, pw, 32);
-    g.textAlign = 'left'; g.font = FONT(18, true); g.fillStyle = '#fff'; g.fillText(k + 'K', x + 12, by + 23);
-    g.textAlign = 'right'; g.font = FONT(11); const dw = g.measureText(o.diff).width + 14; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + pw - 10 - dw, by + 8, dw, 17); g.fillStyle = DCOL[o.diff] || '#fff'; g.fillText(o.diff, x + pw - 17, by + 21);
-    g.globalAlpha = 1;
-  });
+  MP.opp.slice(0, 4).forEach((o, i) => { const x = x0p + i * (pw + gap); oppStatic(g, o, x, y0, pw, ph); oppDyn(g, o, x, y0, pw, ph, tvAll, now, rk); });
+}
+// panel frame: background, name, labels, empty gear, judge line, key/difficulty strip
+function oppStatic(c, o, x, y, pw, ph){
+  const out = o.gone || o.quit;
+  c.globalAlpha = out ? .4 : 1;
+  c.fillStyle = 'rgba(10,10,20,.8)'; c.fillRect(x, y, pw, ph);
+  const hg = c.createLinearGradient(x, 0, x + pw, 0); hg.addColorStop(0, a2(o.col, .45)); hg.addColorStop(1, 'rgba(20,16,32,.9)');
+  c.fillStyle = hg; c.fillRect(x, y, pw, 36); c.fillStyle = o.col; c.fillRect(x, y, 4, 36);
+  c.textAlign = 'left'; c.font = '700 15px "Noto Sans KR",sans-serif'; c.fillStyle = '#eef1ff';
+  const nk = o.name + (o.gone ? ' · 연결 끊김' : o.quit ? ' · 나감' : '') + '|' + pw;
+  if (o.nmK !== nk) { let nm = nk.slice(0, nk.lastIndexOf('|')); while (nm.length > 1 && c.measureText(nm).width > pw - 60) nm = nm.slice(0, -1); o.nm = nm; o.nmK = nk; }
+  c.fillText(o.nm, x + 12, y + 24);
+  const sy = y + 44;
+  c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x + 8, sy, pw - 16, 32); c.fillRect(x + 8, sy + 36, (pw - 20) / 2, 28); c.fillRect(x + 12 + (pw - 20) / 2, sy + 36, (pw - 20) / 2, 28);
+  c.textAlign = 'left'; c.font = FONT(10);
+  c.fillStyle = '#c9a23a'; c.fillRect(x + 14, sy + 9, 40, 14); c.fillStyle = '#000'; c.fillText('RATE', x + 19, sy + 20);
+  c.fillStyle = '#c8384a'; c.fillRect(x + 14, sy + 43, 38, 14); c.fillStyle = '#fff'; c.fillText('MISS', x + 19, sy + 54);
+  const cx2 = x + 16 + (pw - 20) / 2;
+  c.fillStyle = '#3a5ac8'; c.fillRect(cx2, sy + 43, 50, 14); c.fillStyle = '#fff'; c.fillText('COMBO', cx2 + 4, sy + 54);
+  const gx = x + 8, gw = pw - 16, gy = sy + 72, gh = ph - (gy - y) - 40, k = o.keys, lw = gw / k, jy = gy + gh - 22;
+  c.fillStyle = '#0b0d1d'; c.fillRect(gx, gy, gw, gh);
+  c.strokeStyle = 'rgba(150,165,230,.1)'; c.lineWidth = 1;
+  for (let l = 1; l < k; l++) { c.beginPath(); c.moveTo(gx + l * lw, gy); c.lineTo(gx + l * lw, gy + gh); c.stroke(); }
+  // judge line with a cheap glow (two translucent bands instead of shadowBlur)
+  c.fillStyle = a2(o.col, .18); c.fillRect(gx, jy - 5, gw, 13); c.fillStyle = a2(o.col, .35); c.fillRect(gx, jy - 2, gw, 7);
+  c.fillStyle = o.col; c.fillRect(gx, jy, gw, 3);
+  for (let l = 0; l < k; l++) { c.fillStyle = '#1a1d33'; c.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
+  const by = y + ph - 32;
+  c.fillStyle = KCOLS[k] || '#3a2a8a'; c.fillRect(x, by, pw, 32);
+  c.textAlign = 'left'; c.font = FONT(18, true); c.fillStyle = '#fff'; c.fillText(k + 'K', x + 12, by + 23);
+  c.textAlign = 'right'; c.font = FONT(11); const dw = c.measureText(o.diff).width + 14; c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x + pw - 10 - dw, by + 8, dw, 17); c.fillStyle = DCOL[o.diff] || '#fff'; c.fillText(o.diff, x + pw - 17, by + 21);
+  c.globalAlpha = 1;
+}
+// moving parts: rank, numbers, notes, key presses, hits, combo, judgement, game over
+function oppDyn(c, o, x, y, pw, ph, tvAll, now, rk){
+  const out = o.gone || o.quit, A = out ? .4 : 1;
+  c.globalAlpha = A;
+  const ri = rk.order.indexOf(o.uid);
+  c.textAlign = 'right'; c.font = FONT(20, true); c.fillStyle = o.col; c.fillText(out || ri < 0 ? '–' : ORD(ri + 1), x + pw - 10, y + 26);
+  const sy = y + 44;
+  c.font = FONT(20, true); c.fillStyle = '#ffd24a'; c.fillText(o.st.acc.toFixed(2) + '%', x + pw - 14, sy + 24);
+  c.font = FONT(16, true); c.fillStyle = '#ff6b6b'; c.fillText(o.st.miss, x + 8 + (pw - 20) / 2 - 6, sy + 57);
+  c.fillStyle = '#fff'; c.fillText(o.st.combo, x + pw - 14, sy + 57);
+  const gx = x + 8, gw = pw - 16, gy = sy + 72, gh = ph - (gy - y) - 40, k = o.keys, lw = gw / k, jy = gy + gh - 22, pps = (gh - 22) / 1.1;
+  const tv = o.failed && o.failT != null ? Math.min(tvAll, o.failT) : tvAll;
+  for (let l = 0; l < k; l++) if (o.press[l]) { const bg2 = c.createLinearGradient(0, jy, 0, jy - gh * 0.5); bg2.addColorStop(0, a2(o.col, .45)); bg2.addColorStop(1, a2(o.col, 0)); c.fillStyle = bg2; c.fillRect(gx + l * lw, jy - gh * 0.5, lw, gh * 0.5); }
+  c.save(); c.beginPath(); c.rect(gx, gy, gw, jy - gy + 2); c.clip();
+  const nh = Math.max(5, gh * 0.018);
+  // start from the first note that can still be on screen instead of the top of the chart
+  if (o.maxH == null) { o.maxH = 0; for (const nn of o.notes) o.maxH = Math.max(o.maxH, nn.h || 0); o.np = 0; }
+  while (o.np < o.notes.length && o.notes[o.np].t + o.maxH < tv - 0.4) o.np++;
+  for (let q = o.np; q < o.notes.length; q++) {
+    const nn = o.notes[q];
+    if (nn.t - tv > 1.15) break;
+    const end = nn.t + nn.h; if (end < tv - 0.4) continue;
+    const hit = nn.j && nn.j !== 'MISS';
+    if (hit && (!nn.h || nn.tj)) continue;
+    const xl = gx + nn.l * lw + 2, ww = lw - 4;
+    let yh = jy - (nn.t - tv) * pps; const yt = jy - (end - tv) * pps;
+    if (nn.h > 0) { if (hit) yh = jy; c.fillStyle = nn.j === 'MISS' || nn.tj === 'MISS' ? 'rgba(150,150,170,.35)' : a2(o.col, .55); c.fillRect(xl + ww * 0.2, Math.min(yt, yh), ww * 0.6, Math.abs(yh - yt)); }
+    c.fillStyle = nn.j === 'MISS' ? 'rgba(200,200,215,.5)' : (WHITE_LANE[k] && WHITE_LANE[k][nn.l] ? '#eef1ff' : o.col);
+    c.fillRect(xl, yh - nh, ww, nh);
+  }
+  c.restore();
+  for (let l = 0; l < k; l++) if (o.press[l]) { c.fillStyle = a2(o.col, .85); c.fillRect(gx + l * lw + 1, jy + 5, lw - 2, gy + gh - jy - 7); }
+  // hit bursts: plain fading circles
+  if (!o.failed) for (let l = 0; l < k; l++) { const h = o.hit[l]; if (!h) continue; const p = (now - h.t) / 260; if (p >= 1) { o.hit[l] = null; continue; }
+    const cx = gx + (l + .5) * lw, cl = JCOL(h.j), r = lw * (.35 + p * .55);
+    c.globalAlpha = A * (1 - p) * .55; c.fillStyle = cl; c.beginPath(); c.arc(cx, jy, r, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = A * (1 - p) * .9; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, jy, r * .4, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = A * (1 - p); c.fillStyle = a2(cl, .5); c.fillRect(gx + l * lw + 1, jy - gh * .18 * (1 - p), lw - 2, gh * .18 * (1 - p)); c.globalAlpha = A; }
+  if (!o.failed && o.cb >= 2) { const pp = Math.min(1, (now - o.cbT) / 120), sc = 1 + .18 * (1 - pp), fs = Math.max(18, Math.min(40, gw / 4.2));
+    c.save(); c.translate(gx + gw / 2, gy + gh * .32); c.scale(sc, sc); c.textAlign = 'center'; c.globalAlpha = A * .85;
+    c.font = FONT(fs, true); c.lineWidth = 4; c.strokeStyle = a2(o.col, .45); c.strokeText(o.cb, 0, 0); c.fillStyle = '#eef1ff'; c.fillText(o.cb, 0, 0);
+    c.font = FONT(Math.max(8, fs * .28)); c.fillStyle = a2(o.col, .9); c.fillText('COMBO', 0, fs * .42); c.restore(); c.globalAlpha = A; }
+  if (o.jud && !o.failed && now - o.jud.t < 450) { c.globalAlpha = A * (1 - (now - o.jud.t) / 450); c.textAlign = 'center'; c.font = FONT(Math.max(12, Math.min(16, pw / 13)), true); c.fillStyle = JCOL(o.jud.j); c.fillText(o.jud.j, gx + gw / 2, gy + gh * 0.58); c.globalAlpha = A; }
+  if (o.failed) {
+    c.fillStyle = 'rgba(6,4,12,.62)'; c.fillRect(gx, gy, gw, gh);
+    c.textAlign = 'center'; c.font = FONT(Math.max(16, Math.min(26, pw / 9)), true);
+    c.lineWidth = 6; c.strokeStyle = 'rgba(255,58,90,.35)'; c.strokeText('GAME OVER', gx + gw / 2, gy + gh * 0.46); c.fillStyle = '#ff5a6e'; c.fillText('GAME OVER', gx + gw / 2, gy + gh * 0.46);
+  }
+  c.globalAlpha = 1;
 }
 const KCOLS = { 4: '#3a2a8a', 5: '#1f6a8a', 6: '#8a3a2a', 7: '#1f6a3a' };
 // watching only: no gear of your own, every player's gear across the screen
