@@ -2347,8 +2347,12 @@ $('addGo').onclick = async () => {
   const editing = ADD.editId && songs.some(x => x.id === ADD.editId);
   ensureCtx(); push('ovLoad'); loadUI(editing ? 'EDIT' : 'IMPORT', editing ? '곡 저장 중' : '곡 추가 중', '음원 읽는 중'); $('ldBar').style.width = '5%';
   try {
-    const buf = ADD.audio ? await actx.decodeAudioData(await ADD.audio.arrayBuffer()) : ADD.oszAudio ? await actx.decodeAudioData(ADD.oszAudio.bytes.slice().buffer) : bufCache[ADD.editId];
-    if (!buf) throw new Error('음원을 다시 넣어주세요.');
+    // keeping the current audio: use the decoded copy if this session has one, otherwise fetch it from the server like a play would
+    const kept = editing && !ADD.audio && !ADD.oszAudio ? songs.find(x => x.id === ADD.editId) : null;
+    const buf = ADD.audio ? await actx.decodeAudioData(await ADD.audio.arrayBuffer()) : ADD.oszAudio ? await actx.decodeAudioData(ADD.oszAudio.bytes.slice().buffer)
+      : bufCache[ADD.editId] || (kept && (kept.file || kept.audioPath) ? await fetchBuf(kept, true).catch(() => null) : null);
+    if (!buf) throw new Error('지금 음원을 불러오지 못했어요. 인터넷 연결을 확인하거나 음원을 다시 넣어주세요.');
+    loadUI(editing ? 'EDIT' : 'IMPORT', editing ? '곡 저장 중' : '곡 추가 중', '음원 읽는 중');
     const charts = emptyK(), src = emptyK();
     for (const K of KS) for (const d of DIFFS) if (ADD.slots[K][d]) { charts[K][d] = ADD.slots[K][d].notes; src[K][d] = 'file'; }
     let autoR = null;
