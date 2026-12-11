@@ -1187,6 +1187,11 @@ function ensureCtx(){
   return actx;
 }
 const lat = () => (actx.outputLatency || actx.baseLatency || 0);
+// Output latency as used for judging. Browsers can change the reported value mid-song (Windows, Bluetooth),
+// which would shift every judgement; so it follows the browser only during the lead-in and is frozen once the song starts.
+const LAT = { v: 0, lock: false };
+const latReset = () => { LAT.lock = false; LAT.v = actx ? lat() : 0; };
+function latRun(t){ if (!LAT.lock) { LAT.v = lat(); if (t != null && t > -0.25) LAT.lock = true; } return LAT.v; }
 // smooth audio clock: AudioContext.currentTime only advances in ~10–20ms steps, which makes notes stutter.
 // Extrapolate with performance.now() and keep it locked to the audio clock with a slow low-pass.
 const CLK = { base: null, at: 0 };
@@ -1664,10 +1669,10 @@ function calClick(when, accent){
   gn.gain.setValueAtTime(0.0001, when); gn.gain.exponentialRampToValueAtTime(0.5 * (S.hv / 100 + .2), when + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
   o.connect(gn); gn.connect(actx.destination); o.start(when); o.stop(when + 0.08);
 }
-const calNow = () => clockNow() - lat() - S.offset / 1000;   // same "song time" rule the game uses
+const calNow = () => { const c = clockNow() - S.offset / 1000; return c - latRun(c - LAT.v - (CAL.t0 || 0)); };   // same "song time" rule the game uses
 function calStart(){
   ensureCtx(); actx.resume();
-  CAL.running = true; CAL.done = false; CAL.taps = []; CAL.all = []; CAL.last = null; CAL.t0 = actx.currentTime + 1.2; CAL.sched = 0; $('calBar').querySelectorAll('i').forEach(i => i.remove());
+  latReset(); CAL.running = true; CAL.done = false; CAL.taps = []; CAL.all = []; CAL.last = null; CAL.t0 = actx.currentTime + 1.2; CAL.sched = 0; $('calBar').querySelectorAll('i').forEach(i => i.remove());
   calUI(); cancelAnimationFrame(CAL.raf); CAL.raf = requestAnimationFrame(calFrame);
 }
 function calStop(){ CAL.running = false; cancelAnimationFrame(CAL.raf); }
@@ -1679,7 +1684,7 @@ function calFrame(ts){
   if (cv.width !== Math.round(w*d)) { cv.width = Math.round(w*d); cv.height = Math.round(h*d); }
   const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
   const col = getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
-  const jy = h - 56, sp = (h - 70) / 1.1, t = clockNow(ts) - lat() - S.offset / 1000 - CAL.t0, lanes = 4, lw = (w - 40) / lanes, x0 = 20;
+  const jy = h - 56, sp = (h - 70) / 1.1, t = clockNow(ts) - latRun() - S.offset / 1000 - CAL.t0, lanes = 4, lw = (w - 40) / lanes, x0 = 20;
   g.fillStyle = '#05060f'; g.fillRect(x0, 0, lw * lanes, h);
   g.strokeStyle = 'rgba(238,241,255,.08)'; for (let i = 1; i < lanes; i++) { g.beginPath(); g.moveTo(x0 + i*lw, 0); g.lineTo(x0 + i*lw, h); g.stroke(); }
   // beat lines + notes (one note per beat, walking across the lanes)
@@ -1698,7 +1703,7 @@ function calFrame(ts){
 function calTap(ts){
   if (!CAL.running) return;
   CAL.flash = performance.now(); hitSound();
-  const t = clockNow() - lat() - lagOf(ts) - S.offset / 1000 - CAL.t0;
+  const t = clockNow() - latRun() - lagOf(ts) - S.offset / 1000 - CAL.t0;
   if (t < -0.3) return;
   const k = Math.round(t / CAL_IV), dd = t - k * CAL_IV;
   if (Math.abs(dd) > 0.2) return;
@@ -2444,6 +2449,7 @@ async function startGame(mpo){
     const notes = spec ? [] : cur.charts[S.keys][S.diff].map(([t, l, h], i) => ({ t, l, h, i, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
+    latReset();
     R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
@@ -2469,7 +2475,7 @@ async function startGame(mpo){
   $('btnGo').disabled = false;
 }
 function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.disconnect(); R.src = null; } }
-const songTime = atMs => clockNow(atMs) - R.t0 - lat() - S.offset/1000;
+const songTime = atMs => { const c = clockNow(atMs) - R.t0 - S.offset/1000; return c - latRun(c - LAT.v); };
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
 function addJudge(j, lane, dt, pct){
