@@ -290,6 +290,7 @@ kbd{font:700 12px "Chakra Petch",sans-serif;padding:2px 8px;background:rgb(238 2
       <div class="dtabs" id="diffSeg"></div>
       <div class="lvstars" id="lvStars" aria-hidden="true"></div>
       <div class="rec" id="best"></div>
+      <div class="tofs" id="tofs" hidden></div>
       <div class="sbot"><div class="mseg" id="modeSeg"><button data-m="normal" title="HP가 0이 되면 실패해요">일반 모드</button><button data-m="nofail" title="HP 없이 끝까지 칠 수 있어요">무적 모드</button></div>
         <div class="gowrap"><button class="go2" id="btnGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>GAME START</button></div></div>
     </div>
@@ -476,11 +477,13 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
       <div class="seg hsGrid" id="hsSeg"><button class="skew" data-h="off">끄기</button><button class="skew" data-h="tick">클릭</button><button class="skew" data-h="snap">스냅</button><button class="skew" data-h="kick">킥</button><button class="skew" data-h="drum">드럼</button><button class="skew" data-h="clap">박수</button><button class="skew" data-h="rim">림샷</button><button class="skew" data-h="metal">메탈</button><button class="skew" data-h="wood">우드</button><button class="skew" data-h="hat">하이햇</button></div></div>
   </div>
   <div class="pane" id="pSync">
+    <label class="tg">곡별 자동 보정 (채보마다 내 타이밍을 기억해서 맞춰요) <input type="checkbox" id="optAuto"></label>
     <div class="sl"><div class="h"><label for="joff">판정 보정</label><b id="vJoff"></b></div><input class="rr" type="range" id="joff" min="-150" max="150" step="1"></div>
     <p class="note">노트 화면은 그대로 두고 판정 기준만 옮겨요. 결과 화면 평균이 +(늦음)로 나오면 + 쪽으로, −(빠름)이면 − 쪽으로 옮기세요. 결과 화면의 추천 버튼이나 아래 버튼으로 맞출 수 있어요.</p>
     <div class="sl"><div class="h"><label for="off">싱크 보정</label><b id="vOff"></b></div><input class="rr" type="range" id="off" min="-200" max="200" step="5"></div>
     <p class="note">음악과 노트가 어긋나 보일 때만 조절하세요. 노트가 떨어지는 타이밍 자체를 음악에 맞춰 옮겨요.</p>
     <button class="mbtn cut" id="btnCal" style="align-self:flex-start">노트 보면서 판정 맞추기</button>
+    <button class="mbtn cut" id="tofsReset" style="align-self:flex-start">곡별 보정 기록 초기화</button>
   </div>
   <div class="pane" id="pAdmin">
     <p class="note" id="admState" style="margin:0"></p>
@@ -619,6 +622,16 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .hist i{flex:1;min-height:3%}
 .hx{display:flex;justify-content:space-between;font:500 11px "Chakra Petch",sans-serif;color:var(--mute)}
 .tip{margin:0;font-size:13px;line-height:1.6}
+.tip .sub{display:block;color:var(--mute)}
+.tofs{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 12px;background:rgb(10 12 40/.7);border:1px solid rgb(120 140 255/.22);font-size:13px;color:#cfd6ff;cursor:pointer;width:100%;box-sizing:border-box;text-align:left}
+.tofs[hidden]{display:none}
+.tofs b{font:700 15px "Chakra Petch",sans-serif;color:#fff;min-width:52px;text-align:center}
+.tofs i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:3px;background:rgb(53 214 255/.18);color:var(--song)}
+.tofs i.man{background:rgb(255 164 92/.2);color:#ffa45c}
+.tofs .sp{flex:1}
+.tofs .hint{color:var(--mute);font-size:12px}
+.tofs .stp{width:30px;height:28px;border:1px solid rgb(255 255 255/.2);background:rgb(255 255 255/.06);color:#fff;font:700 16px sans-serif;cursor:pointer}
+.tofs .rs{font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
 .tgr{width:min(470px,100%);display:flex;flex-direction:column;gap:6px;text-align:left}
 .tgr[hidden]{display:none}
 .tgr svg{display:block;width:100%;height:120px;background:rgb(10 12 40/.75);border:1px solid rgb(120 140 255/.2)}
@@ -753,7 +766,7 @@ const store = {
 };
 const KS = [4, 5, 6, 7];
 const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
-const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), joff: store.get('joff', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
+const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), joff: store.get('joff', 0), autoOfs: store.get('autoOfs', true), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null), rnd: store.get('rnd', false),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), oppGear: store.get('oppGear', true), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
@@ -1043,6 +1056,7 @@ function renderSide(){
   $('best').innerHTML = best
     ? `<span>Score</span><b>${score7(best.score)}</b><span>Rate</span><b>${best.acc != null ? best.acc.toFixed(2) + '%' : '—'}</b><span>Max Combo</span><b>${best.combo ?? '—'}</b><span>Notes</span><b>${n}</b><span class="rk">${esc(best.rank)}</span>`
     : `<span>Score</span><b>-------</b><span>Notes</span><b>${n}</b><span class="none" style="grid-column:1/-1">${S.keys}KEY ${S.diff} 기록 없음</span>`;
+  renderTofs();
   for (const el of $('list').querySelectorAll('.si2[data-id]')) {
     const on = el.dataset.id === S.song && !rndOn(); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
     for (const l of el.querySelectorAll('.lv')) l.classList.toggle('sel', on && l.dataset.d === S.diff);
@@ -1051,9 +1065,20 @@ function renderSide(){
   ['keys','diff','song','mode','sort','cat','rnd'].forEach(k => store.set(k, S[k]));
   if (MP.on) mpSelChanged();
 }
+// per-chart timing chip under the record panel; click to switch to manual −/+ editing
+let tofsEdit = false, tofsKey = '';
+function renderTofs(){
+  const el = $('tofs'), ok = S.autoOfs && cur && hasC(cur, S.keys, S.diff);
+  const k0 = cur ? cKey(cur.id, S.keys, S.diff) : ''; if (k0 !== tofsKey) { tofsKey = k0; tofsEdit = false; }
+  el.hidden = !ok; if (!ok) return;
+  const e = chartOfs(cur.id, S.keys, S.diff), sv = (e.v > 0 ? '+' : '') + e.v + 'ms';
+  el.innerHTML = tofsEdit || e.man
+    ? `<span>타이밍 보정</span><button class="stp" data-d="-1" aria-label="1ms 줄이기">−</button><b>${sv}</b><button class="stp" data-d="1" aria-label="1ms 늘리기">+</button><i class="${e.man ? 'man' : ''}">${e.man ? '수동' : '자동'}</i><span class="sp"></span>${e.man ? '<button class="rs" data-r="1">자동으로 되돌리기</button>' : ''}`
+    : `<span>타이밍 보정</span><b>${sv}</b><i>자동</i><span class="sp"></span><span class="hint">눌러서 직접 조절</span>`;
+}
 // RANDOM row selected: the pool is the visible songs that have a chart for the chosen key count and difficulty
 function renderRnd(v){
-  pvStop();
+  pvStop(); $('tofs').hidden = true;
   if (!v.some(x => hasK(x, S.keys))) { const alt = KS.find(k => v.some(x => hasK(x, k))); if (alt) S.keys = alt; }
   if (!dOK(S.diff)) { const i0 = DIFFS.indexOf(S.diff); const alt = DIFFS.slice().sort((a, b) => Math.abs(DIFFS.indexOf(a) - i0) - Math.abs(DIFFS.indexOf(b) - i0)).find(dOK); if (alt) S.diff = alt; }
   for (const b of $('keySeg').children) { b.classList.toggle('on', +b.dataset.k === S.keys); b.disabled = !kOK(+b.dataset.k); }
@@ -1159,7 +1184,7 @@ function syncSet(){
   for (const b of $('gearSeg').children) b.classList.toggle('on', b.dataset.g === S.gear);
   for (const b of $('gposSeg').children) b.classList.toggle('on', b.dataset.p === S.gpos);
   document.querySelector('.gctl').classList.toggle('r', S.gpos === 'left');
-  $('optOpp').checked = S.oppGear; $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
+  $('optOpp').checked = S.oppGear; $('optAuto').checked = S.autoOfs; $('optShake').checked = S.shake; $('optFlash').checked = S.flash; $('optBgv').checked = S.bgv;
   $('gSpd').textContent = sp; $('gVol').textContent = S.mv;
   if (R && R.gain) R.gain.gain.value = S.mv / 100 * (R.norm || 1);
   if (PV.id && !PV.looping) { cancelAnimationFrame(PV.fade); PV.el.volume = pvVol(); }
@@ -1190,6 +1215,15 @@ for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['joff
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
 $('optOpp').onchange = e => setS('oppGear', e.target.checked);
+$('optAuto').onchange = e => { setS('autoOfs', e.target.checked); renderTofs(); };
+$('tofsReset').onclick = () => { for (const k in COFS) delete COFS[k]; saveCofs(); renderTofs(); gToast('곡별 보정 기록을 초기화했어요.'); };
+$('tofs').addEventListener('click', e => {
+  if (!cur) return; const key = cKey(cur.id, S.keys, S.diff), d = e.target.closest('[data-d]'), r = e.target.closest('[data-r]');
+  if (d) { const c = chartOfs(cur.id, S.keys, S.diff); COFS[key] = { v: clamp(c.v + +d.dataset.d, -150, 150), n: c.n || 0, man: true }; saveCofs(); }
+  else if (r) { if (COFS[key]) COFS[key].man = false; saveCofs(); tofsEdit = false; }
+  else tofsEdit = !tofsEdit;
+  renderTofs();
+});
 $('optBgv').onchange = e => setS('bgv', e.target.checked);
 $('gposSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gpos', b.dataset.p); uiTick(); });
 $('gearSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setS('gear', b.dataset.g); uiTick(); });
@@ -2469,7 +2503,7 @@ async function startGame(mpo){
     for (const n of notes) if (n.h > 0) { n.tk = 0; n.nt = Math.max(0, Math.floor((n.h - 0.02) / TI)); ticks += n.nt; }
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     latReset();
-    R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, TI, comboTotal: total + ticks, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
+    R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, TI, joff: S.joff + (S.autoOfs && !spec ? chartOfs(cur.id, S.keys, S.diff).v : 0), comboTotal: total + ticks, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [], offT: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
@@ -2497,6 +2531,25 @@ function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.d
 const songTime = atMs => { const c = clockNow(atMs) - R.t0 - S.offset/1000; return c - latRun(c - LAT.v); };
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
+// ---- per-chart timing offset (learned from my own plays, kept in this browser) ----
+const COFS = store.get('cofs', {});
+const cKey = (id, k, d) => `${id}:${k}:${d}`;
+// value for a chart: its own learned/manual value, else the average of the charts learned so far
+function chartOfs(id, k, d){
+  const e = COFS[cKey(id, k, d)]; if (e) return e;
+  const vs = Object.values(COFS).filter(x => x.n > 0 && !x.man).map(x => x.v);
+  return { v: vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : 0, n: 0, man: false, def: true };
+}
+const saveCofs = () => store.set('cofs', COFS);
+// after a run: move the chart's value half-way toward centring the average, only when it is off by 10ms or more
+function learnOfs(run, avg){
+  if (!S.autoOfs || run.offs.length < 20) return null;
+  const key = cKey(run.song.id, run.keys, run.diff), e = chartOfs(run.song.id, run.keys, run.diff);
+  if (e.man) return null;
+  const ms = avg * 1000, step = Math.abs(ms) >= 10 ? clamp(Math.round(ms / 2), -20, 20) : 0, v = clamp(e.v + step, -150, 150);
+  COFS[key] = { v, n: (e.n || 0) + 1, man: false }; saveCofs();
+  return step ? v : null;
+}
 const holdTick = bpm => clamp((bpm ? 60 / bpm : 0.5) / 4, 0.07, 0.15);
 function comboUp(now){ R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); R.comboT = now; if (R.combo % 100 === 0) R.mile = { n: R.combo, t: now }; }
 function addJudge(j, lane, dt, pct){
@@ -2535,7 +2588,7 @@ const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
 function press(lane, ts){
   if (!R || R.paused || R.ended || R.spec) return;
   R.press[lane] = true; R.flash[lane] = performance.now(); hitSound();
-  const tv = songTime() - lagOf(ts), t = tv - S.joff / 1000;   // tv: what the screen showed; t: shifted by the judgement offset
+  const tv = songTime() - lagOf(ts), t = tv - R.joff / 1000;   // tv: what the screen showed; t: shifted by the judgement offset
   if (R.mp) mpEv(0, tv, lane);
   // judge the note in this lane closest to the press, so a missed earlier note in a fast run doesn't swallow the press meant for the next one
   let best = null;
@@ -2552,7 +2605,7 @@ function release(lane, ts){
   const n = R.holding[lane];
   if (n && !R.paused) {
     R.holding[lane] = null; n.hold = false;
-    const ok = (n.t + n.h - (songTime() - lagOf(ts) - S.joff / 1000)) <= PCT_EDGE[9];
+    const ok = (n.t + n.h - (songTime() - lagOf(ts) - R.joff / 1000)) <= PCT_EDGE[9];
     n.tailJ = ok ? n.j : 'MISS';
     if (R.mp) mpEv(3, songTime(), (n.i << 3) | JC.indexOf(n.tailJ));
     addJudge(n.tailJ, lane, 0, ok ? n.pct : 0);
@@ -2953,7 +3006,7 @@ function loop(ts){
   const t = songTime(ts), now = performance.now();
   if (R.spec) { specFrame(t); return; }
   const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
-  const tj = t - S.joff / 1000;
+  const tj = t - R.joff / 1000;
   for (let i = R.ptr; i < R.notes.length; i++) {
     const n = R.notes[i]; if (n.t > tj) break;
     if (!n.j && tj - n.t > WIN.D) { n.j = 'MISS'; if (R.mp) mpEv(2, t, (n.i << 3) | 4); addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; if (R.mp) mpEv(3, t, (n.i << 3) | 4); addJudge('MISS', null, 0); } }
@@ -3410,7 +3463,7 @@ function failRun(){
 /* ---------- result ---------- */
 let lastAvg = 0;
 // timing analysis of a finished run: average offset, spread, drift over the song, histogram and per-note graph
-function timingInfo(run){
+function timingInfo(run, auto){
   const offs = run.offs, ts = run.offT || [], n = offs.length;
   const avg = n ? offs.reduce((a, b) => a + b, 0) / n : 0, sd = n ? Math.sqrt(offs.reduce((a, b) => a + (b - avg) ** 2, 0) / n) : 0;
   const fast = offs.filter(d => d < 0).length, ms = v => (v >= 0 ? '+' : '') + (v * 1000).toFixed(1) + 'ms';
@@ -3428,6 +3481,7 @@ function timingInfo(run){
   if (n < 20) parts.push('판정 데이터가 적어서 분석은 참고만 해요.');
   else {
     if (Math.abs(avg) < 0.012) parts.push('평균 타이밍은 거의 정확해요.');
+    else if (auto) parts.push(avg > 0 ? '전체적으로 늦게 치고 있어요.' : '전체적으로 일찍 치고 있어요.');
     else parts.push(avg > 0 ? `전체적으로 늦게 치고 있어요. 판정 보정을 +${rec}ms 옮기면 편해질 수 있어요.` : `전체적으로 일찍 치고 있어요. 판정 보정을 ${rec}ms 옮기면 편해질 수 있어요.`);
     if (Math.abs(drift) >= 0.025) parts.push(`곡 뒤로 갈수록 ${drift > 0 ? '늦게' : '일찍'} 치게 돼요(${ms(drift)}). 채보 BPM이 음악과 조금 어긋났을 수 있어요.`);
     if (sd >= 0.035) parts.push(`노트마다 흔들림이 커요(±${Math.round(sd * 1000)}ms). 싱크보다는 화면 끊김이나 입력 지연을 의심해 보세요.`);
@@ -3444,7 +3498,7 @@ function timingInfo(run){
     svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
   }
   const nv = clamp(S.joff + rec, -150, 150), sg = v => (v > 0 ? '+' : '') + v;
-  return { sum, hist, hx, tip: parts.join(' '), svg, rec, canApply: n >= 20 && Math.abs(avg) >= 0.012, applyTxt: `판정 보정 ${sg(S.joff)} → ${sg(nv)}ms 적용` };
+  return { sum, hist, hx, tip: parts.join(' '), svg, rec, avg, canApply: !auto && n >= 20 && Math.abs(avg) >= 0.012, applyTxt: `판정 보정 ${sg(S.joff)} → ${sg(nv)}ms 적용` };
 }
 function finish(){
   R.ended = true;
@@ -3466,8 +3520,11 @@ function finish(){
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${JNAME[j]}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
-  const ta = timingInfo(R);
-  $('rSum').textContent = ta.sum; $('hist').innerHTML = ta.hist; $('hx').innerHTML = ta.hx; $('rTip').textContent = ta.tip;
+  const autoOn = S.autoOfs && !chartOfs(R.song.id, R.keys, R.diff).man;
+  const ta = timingInfo(R, autoOn), learned = learnOfs(R, ta.avg);
+  if (learned != null) ta.autoLine = `이 채보는 다음 판부터 ${learned > 0 ? '+' : ''}${learned}ms로 자동 보정돼요.`;
+  $('rSum').textContent = ta.sum; $('hist').innerHTML = ta.hist; $('hx').innerHTML = ta.hx;
+  $('rTip').innerHTML = esc(ta.tip) + (ta.autoLine ? `<span class="sub">${esc(ta.autoLine)}</span>` : '');
   $('tgSvg').innerHTML = ta.svg; $('rTg').hidden = !ta.svg;
   lastAvg = ta.rec;
   $('rApply').hidden = !ta.canApply;
@@ -3981,7 +4038,7 @@ $('mrTim').onclick = () => {
   const ta = MP.tim; if (!ta) return;
   $('timBody').innerHTML = `<div class="hh"><p class="lbl">타이밍 분포</p><span>${ta.sum}</span></div><div class="hist">${ta.hist}</div><div class="hx">${ta.hx}</div>`
     + (ta.svg ? `<div class="tgr"><div class="hh"><p class="lbl">곡 진행에 따른 타이밍</p><span>위: 느림 · 아래: 빠름 · 파란 띠: PERFECT</span></div><svg viewBox="0 0 470 120" preserveAspectRatio="none">${ta.svg}</svg></div>` : '')
-    + `<p class="tip" id="timTip">${esc(ta.tip)}</p>`;
+    + `<p class="tip" id="timTip">${esc(ta.tip)}${ta.autoLine ? `<span class="sub">${esc(ta.autoLine)}</span>` : ''}</p>`;
   $('timApply').hidden = !ta.canApply; $('timApply').textContent = ta.applyTxt;
   push('ovTim');
 };
