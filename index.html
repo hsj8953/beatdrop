@@ -2464,9 +2464,12 @@ async function startGame(mpo){
     if (topOv() === 'ovLoad') pop();
     const notes = spec ? [] : cur.charts[S.keys][S.diff].map(([t, l, h], i) => ({ t, l, h, i, j: null, hold: false, tailJ: null }));
     const total = Math.max(1, notes.length + notes.filter(n => n.h > 0).length);
+    // long notes also give combo while held: one tick every 1/4 beat (clamped to 70–150ms)
+    const TI = holdTick(cur.bpm); let ticks = 0;
+    for (const n of notes) if (n.h > 0) { n.tk = 0; n.nt = Math.max(0, Math.floor((n.h - 0.02) / TI)); ticks += n.nt; }
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     latReset();
-    R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
+    R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, TI, comboTotal: total + ticks, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
       cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [], offT: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
@@ -2494,6 +2497,8 @@ function stopAudio(){ if (R && R.src) { try { R.src.stop(); } catch(e){} R.src.d
 const songTime = atMs => { const c = clockNow(atMs) - R.t0 - S.offset/1000; return c - latRun(c - LAT.v); };
 
 const HP_MISS = { EASY: 4, NORMAL: 5, HARD: 6.5, EXPERT: 8, MASTER: 9 };
+const holdTick = bpm => clamp((bpm ? 60 / bpm : 0.5) / 4, 0.07, 0.15);
+function comboUp(now){ R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); R.comboT = now; if (R.combo % 100 === 0) R.mile = { n: R.combo, t: now }; }
 function addJudge(j, lane, dt, pct){
   if (R.failed) return;
   if (pct == null) pct = j === 'PERFECT' ? 100 : j === 'GREAT' ? 80 : j === 'GOOD' ? 30 : j === 'BAD' ? 1 : 0;
@@ -2509,8 +2514,7 @@ function addJudge(j, lane, dt, pct){
     if (R.combo >= 10 && S.shake) R.trauma = Math.min(1, R.trauma + 0.35);
     R.combo = 0; if (lane != null) R.miss[lane] = now;
   } else {
-    R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); R.comboT = now;
-    if (R.combo % 100 === 0) R.mile = { n: R.combo, t: now };
+    comboUp(now);
   }
   R.judge = { j, t: now, dt, pct };
   if (j !== 'MISS' && lane != null) {
@@ -2954,6 +2958,7 @@ function loop(ts){
     const n = R.notes[i]; if (n.t > tj) break;
     if (!n.j && tj - n.t > WIN.D) { n.j = 'MISS'; if (R.mp) mpEv(2, t, (n.i << 3) | 4); addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; if (R.mp) mpEv(3, t, (n.i << 3) | 4); addJudge('MISS', null, 0); } }
   }
+  if (!R.failed) for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n) while (n.tk < n.nt && tj >= n.t + (n.tk + 1) * R.TI) { n.tk++; comboUp(now); } }
   for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && tj >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; if (R.mp) mpEv(3, t, (n.i << 3) | JC.indexOf(n.j)); addJudge(n.j, l, 0, n.pct); } }
   while (R.ptr < R.notes.length) { const n = R.notes[R.ptr]; if (n.j && (n.h === 0 || n.tailJ) && n.t + n.h < t - 0.3) R.ptr++; else break; }
 
@@ -3453,7 +3458,7 @@ function finish(){
   $('rRank').innerHTML = rank === 'S+' ? 'S<sup>+</sup>' : rank;
   $('rBadge').innerHTML = R.failed ? '<span class="badge skew" style="background:var(--miss);color:#fff">FAILED</span>' : ap ? '<span class="badge skew shine">ALL PERFECT</span>' : fc ? '<span class="badge skew shine">FULL COMBO</span>' : '';
   $('rAcc').textContent = acc.toFixed(2) + '%';
-  $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.total}</span>`;
+  $('rMax').innerHTML = `${R.maxCombo}<span> / ${R.comboTotal || R.total}</span>`;
   const key = `best:${R.song.id}:${R.keys}:${R.diff}`, prev = bestOf(R.song.id, R.keys, R.diff), fp = chartFP(R.song.charts[R.keys][R.diff]);
   MP.newRec = false;
   if (R.failed) { $('rNew').textContent = '실패한 판은 기록에 저장하지 않아요'; $('rNew').style.color = 'var(--mute)'; }
@@ -3733,11 +3738,16 @@ function oppStep(o, tv){
   for (; k < o.ev.length; k++) {
     const [ty, t, a] = o.ev[k]; if (t > lim) break;
     if (ty === 0) { o.press[a] = true; o.flash[a] = now; }
-    else if (ty === 1) o.press[a] = false;
-    else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) n.j = j; else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; if (j === 'MISS') o.cb = 0; else { o.cb = (o.cb || 0) + 1; o.cbT = now; if (ty === 2) o.hit[n.l] = { t: now, j }; } } }
+    else if (ty === 1) { o.press[a] = false; if (o.hold) o.hold[a] = null; }
+    else if (ty === 2 || ty === 3) { const n = o.notes[a >> 3], j = JC[a & 7]; if (n) { if (ty === 2) { n.j = j; if (n.h > 0 && j !== 'MISS') (o.hold || (o.hold = {}))[n.l] = n; } else n.tj = j; if (ty === 2 || j === 'MISS') o.jud = { j, t: now }; if (j === 'MISS') o.cb = 0; else { o.cb = (o.cb || 0) + 1; o.cbT = now; if (ty === 2) o.hit[n.l] = { t: now, j }; } } }
     else if (ty === 9) { o.st = { acc: a[0] / 100, miss: a[1], combo: a[2] }; if (a[3]) o.done = true; if (a[4] && !o.failed) { o.failed = true; o.failT = t / 1000; o.press.fill(false); o.jud = null; } }
   }
   if (k) o.ev.splice(0, k);
+  // the same hold ticks for an opponent's held long notes
+  if (!o.failed) for (const l in o.hold) { const n = o.hold[l]; if (!n) continue;
+    if (n.nt == null) { n.nt = Math.max(0, Math.floor((n.h - 0.02) / (R.TI || 0.1))); n.tk = 0; }
+    while (n.tk < n.nt && tv >= n.t + (n.tk + 1) * (R.TI || 0.1)) { n.tk++; o.cb = (o.cb || 0) + 1; o.cbT = now; }
+    if (n.tj || tv >= n.t + n.h) o.hold[l] = null; }
 }
 function mpEv(ty, a, b){ if (R && R.mp) R.mp.buf.push(ty, Math.round(a * 1000), b); }
 function mpFlush(t, force){
