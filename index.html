@@ -425,6 +425,11 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
     <button class="mbtn cut" id="mTitle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>시작 화면으로</button>
   </div>
 </div></div></div>
+<div class="ov" id="ovTim"><div class="mod cut-lg tmod"><div class="cut-lg">
+  <h3 class="tglow">내 타이밍 분석</h3>
+  <div id="timBody"></div>
+  <div class="bs"><button class="mbtn cut" id="timApply" hidden></button><button class="mbtn pri cut" id="timClose">닫기</button></div>
+</div></div></div>
 <div class="ov" id="ovPause"><div class="mod sm cut-lg"><div class="cut-lg pz">
   <h3 class="tglow">PAUSED</h3>
   <div class="col" style="gap:18px">
@@ -612,6 +617,13 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 .hist i{flex:1;min-height:3%}
 .hx{display:flex;justify-content:space-between;font:500 11px "Chakra Petch",sans-serif;color:var(--mute)}
 .tip{margin:0;font-size:13px;line-height:1.6}
+.tgr{width:min(470px,100%);display:flex;flex-direction:column;gap:6px;text-align:left}
+.tgr[hidden]{display:none}
+.tgr svg{display:block;width:100%;height:120px;background:rgb(10 12 40/.75);border:1px solid rgb(120 140 255/.2)}
+.tmod{width:min(640px,100%)}
+.tmod #timBody{display:flex;flex-direction:column;gap:14px;margin:6px 0 18px}
+.tmod .hist{height:84px}
+.tmod .tgr{width:100%}
 .racts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .racts .mbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;font-size:16px}
 @media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr);gap:24px}.rl{align-items:center;text-align:center}}
@@ -709,7 +721,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
   <div class="sbg" id="mrbg" aria-hidden="true"></div>
   <div class="mrhead" id="mrHead"></div>
   <div class="mrl" id="mrList"></div>
-  <div class="mrbot"><span class="t" id="mrT"></span><button class="mbtn cut" id="mrLeave">방 나가기</button><button class="mbtn pri cut" id="mrBack">대기실로</button></div>
+  <div class="mrbot"><span class="t" id="mrT"></span><button class="mbtn cut" id="mrTim" hidden>내 타이밍 분석</button><button class="mbtn cut" id="mrLeave">방 나가기</button><button class="mbtn pri cut" id="mrBack">대기실로</button></div>
 </section>
 <section id="result" class="screen" aria-label="결과">
   <div class="rgrid">
@@ -718,11 +730,12 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
       <div class="rank tglow" id="rRank">S</div>
       <div id="rBadge"></div>
       <div class="rsc"><small>점수</small><b id="rScore">0000000</b><i id="rNew"></i></div>
+      <div class="tgr" id="rTg" hidden><div class="hh"><p class="lbl">곡 진행에 따른 타이밍</p><span>위: 느림 · 아래: 빠름 · 파란 띠: PERFECT</span></div><svg id="tgSvg" viewBox="0 0 470 120" preserveAspectRatio="none" role="img" aria-label="곡 진행에 따른 타이밍"></svg></div>
     </div>
     <div class="rr2">
       <div class="pan rp cut"><div class="cut"><p class="lbl">판정</p><ul class="jl" id="rJudge"></ul></div></div>
       <div class="st2"><div class="pan rp cut"><div class="cut"><small>정확도</small><b id="rAcc" style="color:var(--song)"></b></div></div><div class="pan rp cut"><div class="cut"><small>최대 콤보</small><b id="rMax"></b></div></div></div>
-      <div class="pan rp cut"><div class="cut"><div class="hh"><p class="lbl">타이밍 분포</p><span id="rSum"></span></div><div class="hist" id="hist" role="img" aria-label="타이밍 분포"></div><div class="hx"><span>-180ms 빠름</span><span>0</span><span>느림 +180ms</span></div><p class="tip" id="rTip"></p></div></div>
+      <div class="pan rp cut"><div class="cut"><div class="hh"><p class="lbl">타이밍 분포</p><span id="rSum"></span></div><div class="hist" id="hist" role="img" aria-label="타이밍 분포"></div><div class="hx" id="hx"></div><p class="tip" id="rTip"></p></div></div>
       <div class="racts"><button class="mbtn cut" id="rRetry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button><button class="mbtn cut" id="rApply" hidden>추천 싱크 적용</button><button class="mbtn pri cut glow" id="rBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12M3 12h9M3 18h7"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>곡 선택으로</button></div>
     </div>
   </div>
@@ -2451,7 +2464,7 @@ async function startGame(mpo){
     if (R && R.src) { try { R.src.stop(); } catch(e){} }
     latReset();
     R = { song: cur, keys: S.keys, diff: S.diff, buf, notes, total, src: null, gain: null, t0: 0, paused: false, resuming: false, ended: false,
-      cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [],
+      cnt: { PERFECT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 }, combo: 0, maxCombo: 0, wsum: 0, done: 0, offs: [], offT: [],
       press: new Array(S.keys).fill(false), flash: new Array(S.keys).fill(0), miss: new Array(S.keys).fill(0), fx: [], sparks: [],
       judge: null, comboT: 0, ptr: 0, holding: new Array(S.keys).fill(null), touch: new Map(), trauma: 0, mile: null,
       beat0: cur.beat0 ?? 0.6, beatLen: cur.bpm ? 60 / cur.bpm : 0.5, shownScore: 0, mode: S.mode, hp: 100, hpShown: 100, failed: false, failT: 0, col: meta(cur.id).song, ink: meta(cur.id).ink, bgImg,
@@ -2508,7 +2521,7 @@ function addJudge(j, lane, dt, pct){
 }
 function judgeNote(n, dt){
   const pct = Math.max(1, pctOf(Math.abs(dt))), j = bucketOf(pct);
-  n.j = j; n.pct = pct; R.offs.push(dt); if (R.mp) mpEv(2, n.t + dt, (n.i << 3) | JC.indexOf(j)); addJudge(j, n.l, dt, pct);
+  n.j = j; n.pct = pct; R.offs.push(dt); R.offT.push(n.t); if (R.mp) mpEv(2, n.t + dt, (n.i << 3) | JC.indexOf(j)); addJudge(j, n.l, dt, pct);
   if (n.h > 0) { n.hold = true; R.holding[n.l] = n; }
 }
 const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
@@ -3387,8 +3400,46 @@ function failRun(){
 }
 /* ---------- result ---------- */
 let lastAvg = 0;
+// timing analysis of a finished run: average offset, spread, drift over the song, histogram and per-note graph
+function timingInfo(run){
+  const offs = run.offs, ts = run.offT || [], n = offs.length;
+  const avg = n ? offs.reduce((a, b) => a + b, 0) / n : 0, sd = n ? Math.sqrt(offs.reduce((a, b) => a + (b - avg) ** 2, 0) / n) : 0;
+  const fast = offs.filter(d => d < 0).length, ms = v => (v >= 0 ? '+' : '') + (v * 1000).toFixed(1) + 'ms';
+  const sum = n ? `평균 ${ms(avg)} · 흔들림 ±${Math.round(sd * 1000)}ms · 빠름 ${Math.round(fast / n * 100)}% / 느림 ${100 - Math.round(fast / n * 100)}%` : '';
+  const bins = 27, cnt = new Array(bins).fill(0);
+  for (const o of offs) cnt[clamp(Math.floor((o + WIN.D) / (2 * WIN.D) * bins), 0, bins - 1)]++;
+  const mx = Math.max(1, ...cnt);
+  const hist = cnt.map((c, i) => { const a = Math.abs((i + .5) / bins * 2 * WIN.D - WIN.D), cl = a <= WIN.P ? 'var(--song)' : a <= WIN.G ? 'rgb(159 232 112/.7)' : 'rgb(245 215 110/.6)'; return `<i style="height:${Math.max(c / mx * 100, 3)}%;background:${cl}"></i>`; }).join('');
+  const D = Math.round(WIN.D * 1000), hx = `<span>-${D}ms 빠름</span><span>0</span><span>느림 +${D}ms</span>`;
+  // drift: first third vs last third of the song
+  let drift = 0;
+  if (n >= 30) { const k = Math.floor(n / 3), m = a => a.reduce((p, q) => p + q, 0) / a.length; drift = m(offs.slice(-k)) - m(offs.slice(0, k)); }
+  const rec = Math.round(avg * 1000 / 5) * 5;
+  const parts = [];
+  if (n < 20) parts.push('판정 데이터가 적어서 분석은 참고만 해요.');
+  else {
+    if (Math.abs(avg) < 0.012) parts.push('평균 타이밍은 거의 정확해요.');
+    else parts.push(avg > 0 ? `전체적으로 늦게 치고 있어요. 싱크를 +${rec}ms 옮기면 편해질 수 있어요.` : `전체적으로 일찍 치고 있어요. 싱크를 ${rec}ms 옮기면 편해질 수 있어요.`);
+    if (Math.abs(drift) >= 0.025) parts.push(`곡 뒤로 갈수록 ${drift > 0 ? '늦게' : '일찍'} 치게 돼요(${ms(drift)}). 채보 BPM이 음악과 조금 어긋났을 수 있어요.`);
+    if (sd >= 0.035) parts.push(`노트마다 흔들림이 커요(±${Math.round(sd * 1000)}ms). 싱크보다는 화면 끊김이나 입력 지연을 의심해 보세요.`);
+  }
+  // per-note graph: x = song time, y = offset (late up), clipped to the GREAT window
+  let svg = '';
+  if (n >= 5) {
+    const W = 470, H = 120, t0 = Math.min(...ts), t1 = Math.max(...ts), sp = Math.max(1, t1 - t0), cap = WIN.G;
+    const X = t => ((t - t0) / sp * (W - 12) + 6).toFixed(1), Y = v => (H / 2 - clamp(v / cap, -1, 1) * (H / 2 - 6)).toFixed(1);
+    svg = `<rect x="0" y="${Y(WIN.P)}" width="${W}" height="${(Y(-WIN.P) - Y(WIN.P)).toFixed(1)}" fill="rgb(53 214 255/.09)"/><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="rgb(255 255 255/.25)"/>`;
+    svg += offs.map((o, i) => { const a = Math.abs(o), c = a <= WIN.P ? 'var(--song)' : a <= WIN.G ? '#9fe870' : '#f5d76e'; return `<circle cx="${X(ts[i] ?? t0)}" cy="${Y(o)}" r="2.4" fill="${c}"/>`; }).join('');
+    const w = Math.max(3, Math.round(n / 40)), pts = [];
+    for (let i = 0; i < n; i++) { const a = offs.slice(Math.max(0, i - w), i + w + 1); pts.push(`${X(ts[i] ?? t0)},${Y(a.reduce((p, q) => p + q, 0) / a.length)}`); }
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
+  }
+  const nv = clamp(S.offset + rec, -200, 200);
+  return { sum, hist, hx, tip: parts.join(' '), svg, rec, canApply: n >= 20 && Math.abs(avg) >= 0.012, applyTxt: `싱크 ${nv > 0 ? '+' : ''}${nv}ms 적용` };
+}
 function finish(){
   R.ended = true;
+  MP.tim = null;
   const mpRun = !!R.mp; if (mpRun && R.spec) { stopAudio(); const run = R; $('game').classList.remove('fadeout'); if (MP.on) showMpRes(); return; } if (mpRun) mpFinish();
   const endSrc = R.src; R.src = null; setTimeout(() => { try { endSrc && endSrc.stop(); } catch(e){} }, 600);
   const score = Math.round(R.wsum / R.total * 1e6), acc = R.wsum / R.total * 100;
@@ -3406,22 +3457,13 @@ function finish(){
   else { $('rNew').textContent = `최고 기록 ${score7(prev.score)}`; $('rNew').style.color = 'var(--mute)'; }
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${JNAME[j]}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
-  const offs = R.offs, avg = offs.length ? offs.reduce((a,b) => a+b, 0) / offs.length : 0;
-  const fast = offs.filter(d => d < 0).length, slow = offs.length - fast;
-  $('rSum').textContent = offs.length ? `평균 ${avg >= 0 ? '+' : ''}${(avg*1000).toFixed(1)}ms · 빠름 ${Math.round(fast/offs.length*100)}% / 느림 ${Math.round(slow/offs.length*100)}%` : '';
-  const bins = 27, cnt = new Array(bins).fill(0);
-  for (const o of offs) cnt[clamp(Math.floor((o + WIN.D) / (2 * WIN.D) * bins), 0, bins-1)]++;
-  const mx = Math.max(1, ...cnt);
-  $('hist').innerHTML = cnt.map((c, i) => { const a = Math.abs((i + .5)/bins*2*WIN.D - WIN.D), cl = a <= WIN.P ? 'var(--song)' : a <= WIN.G ? 'rgb(159 232 112/.7)' : 'rgb(245 215 110/.6)'; return `<i style="height:${Math.max(c/mx*100, 3)}%;background:${cl}"></i>`; }).join('');
-  lastAvg = Math.round(avg*1000/5)*5;
-  let tip = '';
-  if (offs.length < 20) tip = '판정 데이터가 적어서 분석은 참고만 해요.';
-  else if (Math.abs(avg) < 0.012) tip = '타이밍이 거의 정확해요!';
-  else tip = avg > 0 ? `전체적으로 늦게 치고 있어요. 싱크를 +${lastAvg}ms 옮기면 편해질 수 있어요.` : `전체적으로 일찍 치고 있어요. 싱크를 ${lastAvg}ms 옮기면 편해질 수 있어요.`;
-  $('rTip').textContent = tip;
-  const nv = clamp(S.offset + lastAvg, -200, 200);
-  $('rApply').hidden = !(offs.length >= 20 && Math.abs(avg) >= 0.012);
-  $('rApply').textContent = `싱크 ${nv > 0 ? '+' : ''}${nv}ms 적용`;
+  const ta = timingInfo(R);
+  $('rSum').textContent = ta.sum; $('hist').innerHTML = ta.hist; $('hx').innerHTML = ta.hx; $('rTip').textContent = ta.tip;
+  $('tgSvg').innerHTML = ta.svg; $('rTg').hidden = !ta.svg;
+  lastAvg = ta.rec;
+  $('rApply').hidden = !ta.canApply;
+  $('rApply').textContent = ta.applyTxt;
+  MP.tim = ta;
   setTimeout(() => {
     $('game').classList.remove('fadeout');
     if (mpRun) { if (MP.on) showMpRes(); return; }
@@ -3880,6 +3922,7 @@ function renderMpRes(){
   $('mrT').textContent = waiting ? '다른 사람이 끝날 때까지 기다리는 중이에요' : `${MP.resLeft}초 뒤 자동으로 대기실로 돌아가요`;
 }
 function showMpRes(){
+  $('mrTim').hidden = !MP.tim;
   MP.resLeft = 0; show('mpres');
   const so = songs.find(x => x.id === MP.round.song), jk = so && meta(so.id).jacket;
   if (jk) $('mrbg').style.setProperty('--sbg', `url("${jk}")`); else $('mrbg').style.removeProperty('--sbg');
@@ -3887,7 +3930,7 @@ function showMpRes(){
   clearInterval(MP.resTimer);
   MP.resTimer = setInterval(() => {
     if (curScreen() !== 'mpres') { clearInterval(MP.resTimer); return; }
-    if (MP.resLeft > 0) { MP.resLeft--; if (MP.resLeft <= 0) { clearInterval(MP.resTimer); enterLobby(); return; } }
+    if (MP.resLeft > 0) { MP.resLeft--; if (MP.resLeft <= 0) { clearInterval(MP.resTimer); if (topOv() === 'ovTim') pop(); enterLobby(); return; } }
     renderMpRes();
   }, 1000);
 }
@@ -3918,8 +3961,18 @@ $('nick').addEventListener('change', () => { const n = $('nick').value.trim().sl
 $('rmList').addEventListener('click', e => { const b = e.target.closest('.rmi'); if (!b) return; joinRoom(b.dataset.rid); });
 $('rpBtn').onclick = () => mpAction();
 $('rpSpec').onclick = () => { const me = MP.players[MP.me]; if (!MP.on || !MP.inLobby || !me) return; NET.be.update(`rooms/list/${MP.rid}/players/${MP.me}`, { spec: !me.spec, ready: false }); };
-$('mrBack').onclick = () => { clearInterval(MP.resTimer); enterLobby(); };
+$('mrBack').onclick = () => { clearInterval(MP.resTimer); if (topOv() === 'ovTim') pop(); enterLobby(); };
 $('mrLeave').onclick = () => leaveRoom();
+$('mrTim').onclick = () => {
+  const ta = MP.tim; if (!ta) return;
+  $('timBody').innerHTML = `<div class="hh"><p class="lbl">타이밍 분포</p><span>${ta.sum}</span></div><div class="hist">${ta.hist}</div><div class="hx">${ta.hx}</div>`
+    + (ta.svg ? `<div class="tgr"><div class="hh"><p class="lbl">곡 진행에 따른 타이밍</p><span>위: 느림 · 아래: 빠름 · 파란 띠: PERFECT</span></div><svg viewBox="0 0 470 120" preserveAspectRatio="none">${ta.svg}</svg></div>` : '')
+    + `<p class="tip" id="timTip">${esc(ta.tip)}</p>`;
+  $('timApply').hidden = !ta.canApply; $('timApply').textContent = ta.applyTxt;
+  push('ovTim');
+};
+$('timClose').onclick = () => pop();
+$('timApply').onclick = () => { setS('offset', clamp(S.offset + MP.tim.rec, -200, 200)); MP.tim.canApply = false; $('timApply').hidden = true; $('timTip').textContent += ` → ${S.offset}ms로 적용했어요.`; };
 addEventListener('pagehide', () => { if (MP.on && NET.be && MP.rid) { NET.be.remove(`rooms/list/${MP.rid}/players/${MP.me}`); } });
 
 /* ---------- boot ---------- */
