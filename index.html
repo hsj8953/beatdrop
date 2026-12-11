@@ -476,9 +476,11 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
       <div class="seg hsGrid" id="hsSeg"><button class="skew" data-h="off">끄기</button><button class="skew" data-h="tick">클릭</button><button class="skew" data-h="snap">스냅</button><button class="skew" data-h="kick">킥</button><button class="skew" data-h="drum">드럼</button><button class="skew" data-h="clap">박수</button><button class="skew" data-h="rim">림샷</button><button class="skew" data-h="metal">메탈</button><button class="skew" data-h="wood">우드</button><button class="skew" data-h="hat">하이햇</button></div></div>
   </div>
   <div class="pane" id="pSync">
+    <div class="sl"><div class="h"><label for="joff">판정 보정</label><b id="vJoff"></b></div><input class="rr" type="range" id="joff" min="-150" max="150" step="1"></div>
+    <p class="note">노트 화면은 그대로 두고 판정 기준만 옮겨요. 결과 화면 평균이 +(늦음)로 나오면 + 쪽으로, −(빠름)이면 − 쪽으로 옮기세요. 결과 화면의 추천 버튼이나 아래 버튼으로 맞출 수 있어요.</p>
     <div class="sl"><div class="h"><label for="off">싱크 보정</label><b id="vOff"></b></div><input class="rr" type="range" id="off" min="-200" max="200" step="5"></div>
-    <p class="note">노트보다 늦게 치는 느낌이면 +, 일찍 치는 느낌이면 − 쪽으로 옮기세요. 잘 모르겠으면 아래 버튼으로 노트를 직접 쳐보면서 맞추세요.</p>
-    <button class="mbtn cut" id="btnCal" style="align-self:flex-start">노트 보면서 싱크 맞추기</button>
+    <p class="note">음악과 노트가 어긋나 보일 때만 조절하세요. 노트가 떨어지는 타이밍 자체를 음악에 맞춰 옮겨요.</p>
+    <button class="mbtn cut" id="btnCal" style="align-self:flex-start">노트 보면서 판정 맞추기</button>
   </div>
   <div class="pane" id="pAdmin">
     <p class="note" id="admState" style="margin:0"></p>
@@ -501,16 +503,16 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
 </div></div></div>
 
 <div class="ov" id="ovCal"><div class="mod cal cut-lg"><div class="cut-lg">
-  <div class="mh"><div><p>SYNC</p><h3>싱크 조절</h3></div><button class="ibtn cut-sm" id="calClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mh"><div><p>TIMING</p><h3>판정 맞추기</h3></div><button class="ibtn cut-sm" id="calClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="calwrap">
     <canvas id="calCv" width="300" height="360"></canvas>
     <div class="calside">
-      <p class="note" style="margin:0">노트가 판정선에 닿는 순간 아무 키나 누르세요. 16번 치면 멈추고, 평균에 맞춰 싱크를 자동으로 맞춰요. 값은 아래에서 직접 바꿀 수도 있어요.</p>
+      <p class="note" style="margin:0">노트가 판정선에 닿는 순간 아무 키나 누르세요. 16번 치면 멈추고, 평균에 맞춰 판정 보정을 자동으로 맞춰요. 값은 아래에서 직접 바꿀 수도 있어요.</p>
       <div class="callast"><b id="calLast">—</b><span id="calLastJ"></span></div>
       <div class="calbar" id="calBar"><span class="z"></span><em>FAST</em><em>SLOW</em></div>
       <div class="calavg">평균 <b id="calAvg">—</b> <span id="calCnt" style="float:right"></span></div>
-      <div class="sl"><div class="h"><label>싱크 보정</label><b id="calVal"></b></div>
-        <div class="slr"><button type="button" class="stp" id="calM">−</button><input class="rr" type="range" id="calOff" min="-200" max="200" step="1"><button type="button" class="stp" id="calP">+</button></div></div>
+      <div class="sl"><div class="h"><label>판정 보정</label><b id="calVal"></b></div>
+        <div class="slr"><button type="button" class="stp" id="calM">−</button><input class="rr" type="range" id="calOff" min="-150" max="150" step="1"><button type="button" class="stp" id="calP">+</button></div></div>
       <button class="mbtn pri cut" id="calApply" disabled>측정 중…</button>
     </div>
   </div>
@@ -736,7 +738,7 @@ html.ovon .screen *,html.ovon .screen *::before,html.ovon .screen *::after{anima
       <div class="pan rp cut"><div class="cut"><p class="lbl">판정</p><ul class="jl" id="rJudge"></ul></div></div>
       <div class="st2"><div class="pan rp cut"><div class="cut"><small>정확도</small><b id="rAcc" style="color:var(--song)"></b></div></div><div class="pan rp cut"><div class="cut"><small>최대 콤보</small><b id="rMax"></b></div></div></div>
       <div class="pan rp cut"><div class="cut"><div class="hh"><p class="lbl">타이밍 분포</p><span id="rSum"></span></div><div class="hist" id="hist" role="img" aria-label="타이밍 분포"></div><div class="hx" id="hx"></div><p class="tip" id="rTip"></p></div></div>
-      <div class="racts"><button class="mbtn cut" id="rRetry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button><button class="mbtn cut" id="rApply" hidden>추천 싱크 적용</button><button class="mbtn pri cut glow" id="rBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12M3 12h9M3 18h7"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>곡 선택으로</button></div>
+      <div class="racts"><button class="mbtn cut" id="rRetry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button><button class="mbtn cut" id="rApply" hidden>추천 판정 보정 적용</button><button class="mbtn pri cut glow" id="rBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12M3 12h9M3 18h7"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>곡 선택으로</button></div>
     </div>
   </div>
 </section>
@@ -751,7 +753,7 @@ const store = {
 };
 const KS = [4, 5, 6, 7];
 const emptyK = () => Object.fromEntries(KS.map(k => [k, {}]));
-const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
+const S = { speed: store.get('speed', 4), offset: store.get('offset', 0), joff: store.get('joff', 0), jgap: store.get('jgap', 72), gpos: store.get('gpos', 'center'),
   keys: KS.includes(store.get('keys', 4)) ? store.get('keys', 4) : 4, diff: store.get('diff', 'NORMAL'), song: store.get('song', null), rnd: store.get('rnd', false),
   hs: store.get('hs', 'snap'), hv: store.get('hv', 60), mv: store.get('mv', 90),
   shake: store.get('shake', true), flash: store.get('flash', true), bgDim: (() => { const v = store.get('bgDim2', null); if (v != null) return v; const old = store.get('bgDim', 30); return old === 30 ? 55 : old; })(), gear: ['wing', 'blade', 'moon'].includes(store.get('gear2', 'wing')) ? store.get('gear2', 'wing') : 'wing', mode: store.get('mode', 'normal'), oppGear: store.get('oppGear', true), sort: store.get('sort', 'title'), cat: store.get('cat', 'all'), bgv: store.get('bgv', true) };
@@ -1145,6 +1147,7 @@ function syncSet(){
   set('speed', S.speed); $('vSpeed').textContent = 'x' + sp;
   set('jgap', S.jgap); $('vJudge').textContent = S.jgap + 'px'; $('prevBox').style.setProperty('--jb', (46 + S.jgap / 2) + 'px'); $('prevGapT').textContent = S.jgap ? '간격 ' + S.jgap + 'px' : '간격 없음'; $('prevDim').style.display = S.jgap ? '' : 'none';
   set('off', S.offset); $('vOff').textContent = (S.offset > 0 ? '+' : '') + S.offset + 'ms';
+  set('joff', S.joff); $('vJoff').textContent = (S.joff > 0 ? '+' : '') + S.joff + 'ms';
   set('mv', S.mv); $('vMv').textContent = S.mv;
   set('hv', S.hv); $('vHv').textContent = S.hv;
   set('pSpd', S.speed); $('pvSpd').textContent = 'x' + sp;
@@ -1183,7 +1186,7 @@ $('mTitle').onclick = () => { pop(); show('title'); };
 $('setClose').onclick = () => { binding = null; pop(); };
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('setTabs').children) x.classList.toggle('on', x === b); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p); });
 $('speed').oninput = $('pSpd').oninput = e => setS('speed', Math.round(+e.target.value * 10) / 10);
-for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
+for (const [id, k] of [['bgDim','bgDim'],['pBg','bgDim'],['off','offset'],['joff','joff'],['jgap','jgap'],['mv','mv'],['pMv','mv'],['hv','hv'],['pHv','hv']]) $(id).oninput = e => setS(k, +e.target.value);
 $('hv').onchange = $('pHv').onchange = () => { ensureCtx(); hitSound(); };
 $('optShake').onchange = e => setS('shake', e.target.checked);
 $('optOpp').onchange = e => setS('oppGear', e.target.checked);
@@ -1720,24 +1723,24 @@ function calTap(ts){
   if (t < -0.3) return;
   const k = Math.round(t / CAL_IV), dd = t - k * CAL_IV;
   if (Math.abs(dd) > 0.2) return;
-  CAL.last = dd; CAL.all.push(dd); if (CAL.all.length > 2) { CAL.taps.push(dd); }
-  const bar = $('calBar'), m = document.createElement('i'), x = clamp(50 + dd * 1000 / 100 * 50, 1, 99);
-  m.style.left = x + '%'; m.style.background = Math.abs(dd) <= WIN.P ? col0() : dd < 0 ? '#7fd8ff' : '#ffa45c';
+  CAL.last = dd - S.joff / 1000; CAL.all.push(dd); if (CAL.all.length > 2) { CAL.taps.push(dd); }
+  const e = CAL.last, bar = $('calBar'), m = document.createElement('i'), x = clamp(50 + e * 1000 / 100 * 50, 1, 99);
+  m.style.left = x + '%'; m.style.background = Math.abs(e) <= WIN.P ? col0() : e < 0 ? '#7fd8ff' : '#ffa45c';
   bar.appendChild(m); setTimeout(() => { m.style.opacity = '0'; setTimeout(() => m.remove(), 400); }, 2200);
   if (CAL.all.length >= CAL_N) calFinish(); else calUI();
 }
 function calFinish(){
   calStop(); CAL.done = true;
-  const a = calAvg(), before = S.offset;
-  if (a != null) setS('offset', clamp(Math.round(before + a * 1000), -200, 200));
+  const a = calAvg(), before = S.joff;
+  if (a != null) setS('joff', clamp(Math.round(a * 1000), -150, 150));
   calUI();
   $('calAvg').textContent = a == null ? '—' : `${(a >= 0 ? '+' : '') + Math.round(a*1000)}ms`;
-  $('calCnt').textContent = a == null ? '측정 끝' : `싱크 ${before > 0 ? '+' : ''}${before} → ${S.offset > 0 ? '+' : ''}${S.offset}ms 적용`;
+  $('calCnt').textContent = a == null ? '측정 끝' : `판정 보정 ${before > 0 ? '+' : ''}${before} → ${S.joff > 0 ? '+' : ''}${S.joff}ms 적용`;
 }
 const col0 = () => getComputedStyle(document.documentElement).getPropertyValue('--song').trim() || '#35d6ff';
 const calAvg = () => { if (CAL.taps.length < 4) return null; const a = CAL.taps.slice().sort((x, y) => x - y), cut = a.slice(Math.floor(a.length*.15), Math.ceil(a.length*.85)); return cut.reduce((p, c) => p + c, 0) / cut.length; };
 function calUI(){
-  const v = S.offset; $('calVal').textContent = (v > 0 ? '+' : '') + v + 'ms'; $('calOff').value = v;
+  const v = S.joff; $('calVal').textContent = (v > 0 ? '+' : '') + v + 'ms'; $('calOff').value = v;
   const l = CAL.last; $('calLast').textContent = l == null ? '—' : (l >= 0 ? '+' : '') + Math.round(l * 1000) + 'ms';
   $('calLastJ').textContent = l == null ? '' : Math.abs(l) <= WIN.P ? 'PERFECT' : l < 0 ? 'FAST' : 'SLOW';
   $('calLastJ').style.color = l == null ? '' : Math.abs(l) <= WIN.P ? col0() : l < 0 ? '#7fd8ff' : '#ffa45c';
@@ -1745,11 +1748,11 @@ function calUI(){
   $('calCnt').textContent = CAL.done ? '측정 끝' : `${Math.min(CAL.all.length, CAL_N)} / ${CAL_N}`;
   $('calApply').disabled = !CAL.done; $('calApply').textContent = CAL.done ? '다시 측정하기' : '측정 중…';
 }
-const calSet = v => { setS('offset', clamp(Math.round(v), -200, 200)); calUI(); };
+const calSet = v => { setS('joff', clamp(Math.round(v), -150, 150)); calUI(); };
 $('calOff').addEventListener('input', e => calSet(+e.target.value));
 for (const [id, dv] of [['calM', -1], ['calP', 1]]) {
   const b = $(id); let hold = 0, rep = 0; const stop = () => { clearTimeout(hold); clearInterval(rep); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); calSet(S.offset + dv); hold = setTimeout(() => { rep = setInterval(() => calSet(S.offset + dv * 5), 80); }, 380); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); calSet(S.joff + dv); hold = setTimeout(() => { rep = setInterval(() => calSet(S.joff + dv * 5), 80); }, 380); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
 }
 $('calApply').onclick = () => { if (CAL.done) calStart(); };
@@ -2528,8 +2531,8 @@ const lagOf = ts => ts ? clamp((performance.now() - ts) / 1000, 0, 0.1) : 0;
 function press(lane, ts){
   if (!R || R.paused || R.ended || R.spec) return;
   R.press[lane] = true; R.flash[lane] = performance.now(); hitSound();
-  const t = songTime() - lagOf(ts);
-  if (R.mp) mpEv(0, t, lane);
+  const tv = songTime() - lagOf(ts), t = tv - S.joff / 1000;   // tv: what the screen showed; t: shifted by the judgement offset
+  if (R.mp) mpEv(0, tv, lane);
   // judge the note in this lane closest to the press, so a missed earlier note in a fast run doesn't swallow the press meant for the next one
   let best = null;
   for (let i = R.ptr; i < R.notes.length; i++) {
@@ -2545,7 +2548,7 @@ function release(lane, ts){
   const n = R.holding[lane];
   if (n && !R.paused) {
     R.holding[lane] = null; n.hold = false;
-    const ok = (n.t + n.h - (songTime() - lagOf(ts))) <= PCT_EDGE[9];
+    const ok = (n.t + n.h - (songTime() - lagOf(ts) - S.joff / 1000)) <= PCT_EDGE[9];
     n.tailJ = ok ? n.j : 'MISS';
     if (R.mp) mpEv(3, songTime(), (n.i << 3) | JC.indexOf(n.tailJ));
     addJudge(n.tailJ, lane, 0, ok ? n.pct : 0);
@@ -2946,11 +2949,12 @@ function loop(ts){
   const t = songTime(ts), now = performance.now();
   if (R.spec) { specFrame(t); return; }
   const { k, lw, x0, jy, kt, top, pps, RW, metal, wing, blade, moon } = geo(), GW = lw*k, col = R.col, gc = metal ? gearColor() : blade ? BR : moon ? MY : col;
+  const tj = t - S.joff / 1000;
   for (let i = R.ptr; i < R.notes.length; i++) {
-    const n = R.notes[i]; if (n.t > t) break;
-    if (!n.j && t - n.t > WIN.D) { n.j = 'MISS'; if (R.mp) mpEv(2, t, (n.i << 3) | 4); addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; if (R.mp) mpEv(3, t, (n.i << 3) | 4); addJudge('MISS', null, 0); } }
+    const n = R.notes[i]; if (n.t > tj) break;
+    if (!n.j && tj - n.t > WIN.D) { n.j = 'MISS'; if (R.mp) mpEv(2, t, (n.i << 3) | 4); addJudge('MISS', n.l, 0); if (n.h > 0) { n.tailJ = 'MISS'; if (R.mp) mpEv(3, t, (n.i << 3) | 4); addJudge('MISS', null, 0); } }
   }
-  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && t >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; if (R.mp) mpEv(3, t, (n.i << 3) | JC.indexOf(n.j)); addJudge(n.j, l, 0, n.pct); } }
+  for (let l = 0; l < k; l++) { const n = R.holding[l]; if (n && tj >= n.t + n.h) { R.holding[l] = null; n.hold = false; n.tailJ = n.j; if (R.mp) mpEv(3, t, (n.i << 3) | JC.indexOf(n.j)); addJudge(n.j, l, 0, n.pct); } }
   while (R.ptr < R.notes.length) { const n = R.notes[R.ptr]; if (n.j && (n.h === 0 || n.tailJ) && n.t + n.h < t - 0.3) R.ptr++; else break; }
 
   g.setTransform(DPR,0,0,DPR,0,0);
@@ -3419,7 +3423,7 @@ function timingInfo(run){
   if (n < 20) parts.push('판정 데이터가 적어서 분석은 참고만 해요.');
   else {
     if (Math.abs(avg) < 0.012) parts.push('평균 타이밍은 거의 정확해요.');
-    else parts.push(avg > 0 ? `전체적으로 늦게 치고 있어요. 싱크를 +${rec}ms 옮기면 편해질 수 있어요.` : `전체적으로 일찍 치고 있어요. 싱크를 ${rec}ms 옮기면 편해질 수 있어요.`);
+    else parts.push(avg > 0 ? `전체적으로 늦게 치고 있어요. 판정 보정을 +${rec}ms 옮기면 편해질 수 있어요.` : `전체적으로 일찍 치고 있어요. 판정 보정을 ${rec}ms 옮기면 편해질 수 있어요.`);
     if (Math.abs(drift) >= 0.025) parts.push(`곡 뒤로 갈수록 ${drift > 0 ? '늦게' : '일찍'} 치게 돼요(${ms(drift)}). 채보 BPM이 음악과 조금 어긋났을 수 있어요.`);
     if (sd >= 0.035) parts.push(`노트마다 흔들림이 커요(±${Math.round(sd * 1000)}ms). 싱크보다는 화면 끊김이나 입력 지연을 의심해 보세요.`);
   }
@@ -3434,8 +3438,8 @@ function timingInfo(run){
     for (let i = 0; i < n; i++) { const a = offs.slice(Math.max(0, i - w), i + w + 1); pts.push(`${X(ts[i] ?? t0)},${Y(a.reduce((p, q) => p + q, 0) / a.length)}`); }
     svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
   }
-  const nv = clamp(S.offset + rec, -200, 200);
-  return { sum, hist, hx, tip: parts.join(' '), svg, rec, canApply: n >= 20 && Math.abs(avg) >= 0.012, applyTxt: `싱크 ${nv > 0 ? '+' : ''}${nv}ms 적용` };
+  const nv = clamp(S.joff + rec, -150, 150), sg = v => (v > 0 ? '+' : '') + v;
+  return { sum, hist, hx, tip: parts.join(' '), svg, rec, canApply: n >= 20 && Math.abs(avg) >= 0.012, applyTxt: `판정 보정 ${sg(S.joff)} → ${sg(nv)}ms 적용` };
 }
 function finish(){
   R.ended = true;
@@ -3476,7 +3480,7 @@ function finish(){
 }
 $('rRetry').onclick = () => startGame();
 $('rBack').onclick = () => { show('select'); renderAll(); };
-$('rApply').onclick = () => { setS('offset', clamp(S.offset + lastAvg, -200, 200)); $('rApply').hidden = true; $('rTip').textContent += ` → ${S.offset}ms로 적용했어요.`; };
+$('rApply').onclick = () => { setS('joff', clamp(S.joff + lastAvg, -150, 150)); $('rApply').hidden = true; $('rTip').textContent += ` → 판정 보정 ${S.joff}ms로 적용했어요.`; };
 $('btnGo').onclick = startGame;
 
 /* ---------- multiplayer: rooms (Firebase Realtime Database), lobby on the select screen, live opponents, result ---------- */
@@ -3972,7 +3976,7 @@ $('mrTim').onclick = () => {
   push('ovTim');
 };
 $('timClose').onclick = () => pop();
-$('timApply').onclick = () => { setS('offset', clamp(S.offset + MP.tim.rec, -200, 200)); MP.tim.canApply = false; $('timApply').hidden = true; $('timTip').textContent += ` → ${S.offset}ms로 적용했어요.`; };
+$('timApply').onclick = () => { setS('joff', clamp(S.joff + MP.tim.rec, -150, 150)); MP.tim.canApply = false; $('timApply').hidden = true; $('timTip').textContent += ` → 판정 보정 ${S.joff}ms로 적용했어요.`; };
 addEventListener('pagehide', () => { if (MP.on && NET.be && MP.rid) { NET.be.remove(`rooms/list/${MP.rid}/players/${MP.me}`); } });
 
 /* ---------- boot ---------- */
