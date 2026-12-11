@@ -2541,9 +2541,13 @@ function chartOfs(id, k, d){
   return { v: vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : 0, n: 0, man: false, def: true };
 }
 const saveCofs = () => store.set('cofs', COFS);
-// after a run: move the chart's value half-way toward centring the average, only when it is off by 10ms or more
-function learnOfs(run, avg){
-  if (!S.autoOfs || run.offs.length < 20) return null;
+// after a run: move the chart's value half-way toward centring the average, only when it is off by 10ms or more.
+// Only clean hits count: notes beyond the GREAT window are dropped, then 15% at each end, and failed or messy runs (<85%) are skipped.
+function learnOfs(run){
+  if (!S.autoOfs || run.failed || !run.done || run.wsum / run.done < 0.85) return null;
+  const xs = run.offs.filter(o => Math.abs(o) <= WIN.G).sort((a, b) => a - b);
+  if (xs.length < 20) return null;
+  const cut = xs.slice(Math.floor(xs.length * .15), Math.ceil(xs.length * .85)), avg = cut.reduce((a, b) => a + b, 0) / cut.length;
   const key = cKey(run.song.id, run.keys, run.diff), e = chartOfs(run.song.id, run.keys, run.diff);
   if (e.man) return null;
   const ms = avg * 1000, step = Math.abs(ms) >= 10 ? clamp(Math.round(ms / 2), -20, 20) : 0, v = clamp(e.v + step, -150, 150);
@@ -3521,7 +3525,7 @@ function finish(){
   const tot = R.total;
   $('rJudge').innerHTML = Object.keys(JW).map(j => `<li><span style="color:${JCOL(j)}">${JNAME[j]}</span><span class="m"><i data-w="${Math.max(R.cnt[j]/tot*100, R.cnt[j] ? 2 : 0).toFixed(1)}" style="background:${JCOL(j)}"></i></span><span>${R.cnt[j]}</span></li>`).join('');
   const autoOn = S.autoOfs && !chartOfs(R.song.id, R.keys, R.diff).man;
-  const ta = timingInfo(R, autoOn), learned = learnOfs(R, ta.avg);
+  const ta = timingInfo(R, autoOn), learned = learnOfs(R);
   if (learned != null) ta.autoLine = `이 채보는 다음 판부터 ${learned > 0 ? '+' : ''}${learned}ms로 자동 보정돼요.`;
   $('rSum').textContent = ta.sum; $('hist').innerHTML = ta.hist; $('hx').innerHTML = ta.hx;
   $('rTip').innerHTML = esc(ta.tip) + (ta.autoLine ? `<span class="sub">${esc(ta.autoLine)}</span>` : '');
